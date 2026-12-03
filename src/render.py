@@ -19,14 +19,43 @@ def run(args):
     subprocess.run(args, check=True, capture_output=True)
 
 
-def scene_clip(src, out, seconds, width, height, fps):
-    """Trim/loop a stock clip to exactly `seconds`, cropped to fill the frame."""
+# How far a still travels over its scene. 12% is enough to read as motion
+# without the crop visibly racing across the frame on a long scene.
+ZOOM = 0.12
+
+
+def still_clip(src, out, seconds, width, height, fps, zoom_in=True):
+    """Animate a still into a clip of exactly `seconds` (Ken Burns).
+
+    zoompan resamples the source once per output frame, so feeding it an
+    image already at the target size makes the drifting crop window step
+    visibly. Upscaling to 2x first gives it room to interpolate smoothly.
+
+    Alternating the direction per scene stops a dozen identical slow
+    zoom-ins reading as a slideshow.
+    """
+    frames = max(1, round(seconds * fps))
+    step = ZOOM / frames
+    peak = 1 + ZOOM
+    big_w, big_h = width * 2, height * 2
+
+    if zoom_in:
+        expr = f"min(zoom+{step:.8f},{peak:.4f})"
+    else:
+        # zoompan starts every run at zoom=1, so frame 0 is pinned to the
+        # peak explicitly and the rest walk back down to 1.
+        expr = f"if(eq(on,0),{peak:.4f},max(zoom-{step:.8f},1.0))"
+
     run([
-        "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(src),
+        "ffmpeg", "-y", "-loop", "1", "-i", str(src),
         "-t", f"{seconds:.3f}", "-an",
         "-vf", (
-            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height},fps={fps},setsar=1"
+            f"scale={big_w}:{big_h}:force_original_aspect_ratio=increase,"
+            f"crop={big_w}:{big_h},"
+            f"zoompan=z='{expr}':d={frames}"
+            f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+            f":s={width}x{height}:fps={fps},"
+            f"setsar=1"
         ),
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
         "-pix_fmt", "yuv420p", str(out),

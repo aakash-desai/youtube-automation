@@ -3,7 +3,7 @@
     python setup.py
 
 It collects your keys, mints the YouTube refresh token, validates everything
-against the real APIs, pushes all six secrets into the GitHub repo, and
+against the real APIs, pushes all five secrets into the GitHub repo, and
 optionally triggers the first run. Safe to re-run -- it overwrites secrets
 rather than duplicating them.
 """
@@ -95,19 +95,6 @@ def check_gemini(key):
     )
     if r.status_code != 200:
         return f"HTTP {r.status_code}: {r.text[:200]}"
-    return None
-
-
-def check_pixabay(key):
-    r = requests.get(
-        "https://pixabay.com/api/videos/",
-        params={"key": key, "q": "city", "per_page": 3},
-        timeout=30,
-    )
-    if r.status_code != 200:
-        return f"HTTP {r.status_code}: {r.text[:200]}"
-    if not r.json().get("hits"):
-        return "key works but returned no videos"
     return None
 
 
@@ -280,10 +267,6 @@ def main():
         "GEMINI_API_KEY", "Gemini API key",
         "https://aistudio.google.com/apikey", check_gemini,
     )
-    pixabay = collect(
-        "PIXABAY_API_KEY", "Pixabay API key",
-        "https://pixabay.com/api/docs/", check_pixabay,
-    )
     youtube = collect(
         "YOUTUBE_API_KEY", "YouTube Data API v3 key",
         "https://console.cloud.google.com/apis/credentials", check_youtube,
@@ -305,7 +288,6 @@ def main():
 
     put_secrets(gh, owner, repo, {
         "GEMINI_API_KEY": gemini,
-        "PIXABAY_API_KEY": pixabay,
         "YOUTUBE_API_KEY": youtube,
         "YT_CLIENT_ID": client_id,
         "YT_CLIENT_SECRET": client_secret,

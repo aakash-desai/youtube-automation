@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
 STATE = ROOT / "state" / "published.json"
 
-# Used when the model's own visual_query matches nothing on Pixabay.
+# Used when the model's own visual_query matches nothing on Openverse.
 FALLBACK_QUERY = "abstract technology background"
 
 
@@ -34,6 +34,20 @@ def load_state():
     if STATE.exists():
         return json.loads(STATE.read_text())
     return {"topics": [], "videos": []}
+
+
+def _credits_block(credits):
+    """Image attribution for the description, deduped and length-capped.
+
+    YouTube truncates descriptions at 5000 characters and upload.py trims to
+    4900, so a long credit list must not be allowed to push the actual
+    description out of the field.
+    """
+    unique = list(dict.fromkeys(c for c in credits if c))
+    if not unique:
+        return ""
+    lines = "\n".join(f"- {c}" for c in unique)[:1500]
+    return f"\n\nImage credits (via Openverse):\n{lines}"
 
 
 def main():
@@ -60,10 +74,10 @@ def main():
     scenes = script["scenes"]
     print(f"[script] {script['title']!r} -- {len(scenes)} scenes")
 
-    # 2. Narration and footage, scene by scene.
+    # 2. Narration and imagery, scene by scene.
     model = voice.ensure_voice(cfg["voice"]["name"], ROOT / "voices")
-    vid, stock_key = cfg["video"], need("PIXABAY_API_KEY")
-    used_clips = set()
+    vid = cfg["video"]
+    used_images, credits = set(), []
 
     for i, scene in enumerate(scenes):
         wav = BUILD / f"scene{i:02d}.wav"
@@ -74,23 +88,26 @@ def main():
 
         # The model occasionally invents a query nothing matches. One generic
         # retry keeps an unattended run alive instead of losing the day.
-        stock = BUILD / f"stock{i:02d}.mp4"
+        still = BUILD / f"still{i:02d}.img"
         for query in (scene["visual_query"], FALLBACK_QUERY):
             try:
-                used_clips.add(visuals.fetch_clip(
-                    stock_key, query, stock,
-                    vid["orientation"], scene["duration"], used_clips,
-                ))
+                image_id, credit = visuals.fetch_image(
+                    query, still, vid["orientation"], used_images
+                )
+                used_images.add(image_id)
+                credits.append(credit)
                 break
             except LookupError as exc:
                 print(f"[scene {i:02d}] {exc}")
         else:
-            sys.exit(f"scene {i}: no footage, even for the fallback query")
-        scene["stock"] = stock
+            sys.exit(f"scene {i}: no imagery, even for the fallback query")
+        scene["still"] = still
 
         clip = BUILD / f"clip{i:02d}.mp4"
-        render.scene_clip(
-            stock, clip, scene["duration"], vid["width"], vid["height"], vid["fps"]
+        render.still_clip(
+            still, clip, scene["duration"],
+            vid["width"], vid["height"], vid["fps"],
+            zoom_in=(i % 2 == 0),
         )
         scene["clip"] = clip
         print(f"[scene {i:02d}] {scene['duration']:5.1f}s  {scene['visual_query']}")
@@ -117,7 +134,11 @@ def main():
         need("YT_CLIENT_ID"), need("YT_CLIENT_SECRET"), need("YT_REFRESH_TOKEN")
     )
     privacy = cfg["upload"]["privacy"]
-    description = script["description"] + cfg["upload"]["footer"]
+    # CC-BY imagery has to be credited; cc0/pdm does not, but crediting
+    # everything is simpler than tracking which is which.
+    description = (
+        script["description"] + cfg["upload"]["footer"] + _credits_block(credits)
+    )
 
     long_id = yt.upload(
         youtube, long_mp4, script["title"], description,
@@ -130,12 +151,14 @@ def main():
         if not scene.get("short_worthy"):
             continue
 
-        # Crop vertically from the original download, not the landscape clip,
-        # so we are not upscaling an already-cropped 1080-tall frame.
+        # Re-animate from the original still, not the landscape clip, so the
+        # vertical crop is taken at full resolution rather than upscaled
+        # from an already-cropped 1080-tall frame.
         short_mute = BUILD / f"short{i:02d}_mute.mp4"
-        render.scene_clip(
-            scene["stock"], short_mute, scene["duration"],
+        render.still_clip(
+            scene["still"], short_mute, scene["duration"],
             cfg["shorts"]["width"], cfg["shorts"]["height"], vid["fps"],
+            zoom_in=(i % 2 == 0),
         )
 
         short_srt = BUILD / f"short{i:02d}.srt"

@@ -48,8 +48,8 @@ video:
   width: 1920
   height: 1080
   fps: 30
-  # Stock footage orientation: landscape, portrait, or all. Pixabay's video
-  # endpoint has no orientation filter, so this is applied client-side.
+  # Scene imagery orientation: landscape, portrait, or all. Applied
+  # client-side against each Openverse result's dimensions.
   orientation: landscape
 
 shorts:

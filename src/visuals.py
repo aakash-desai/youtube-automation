@@ -1,117 +1,112 @@
-"""Stock footage from Pixabay (free: 100 requests/minute).
+"""Scene imagery from Openverse (CC-licensed, no API key).
 
-Pexels paused new API key issuance on 1 October 2026 with no reopening date,
-so this targets Pixabay, which still issues keys instantly.
+Stock *video* turned out to be the fragile part of this pipeline: Pexels
+paused new API key issuance on 1 October 2026, and Pixabay rate-limits
+shared outgoing IP ranges, which is what a CI runner is. Both failures cost
+a whole day's video.
 
-Two differences from the Pexels API worth knowing:
-  - the video endpoint has no orientation filter, so landscape vs portrait is
-    chosen client-side from each rendition's dimensions;
-  - a hit always carries all four renditions, but missing ones come back as
-    {"url": "", "width": 0} rather than being left out.
+Openverse needs no key, no signup and no secret. It serves stills rather
+than clips, so render.still_clip gives them motion with a slow pan-and-zoom.
+
+Anonymous limits are 20 requests/minute and 200/day; one run makes about a
+dozen. page_size is capped at 20 without a key -- asking for more returns
+401, not a truncated page.
 """
-
-import time
 
 import requests
 
-SEARCH = "https://pixabay.com/api/videos/"
+SEARCH = "https://api.openverse.org/v1/images/"
 
-# Waits before each attempt. Pixabay rate-limits shared outgoing IP ranges
-# as well as individual keys, so a CI runner can be told "rate limit
-# exceeded" while its own key still reports quota remaining. A few seconds
-# clears it; giving up loses the scene and fails the whole run.
-RETRY_WAITS = (0, 1, 3, 8)
+# cc0 and pdm are public domain; by only requires credit, which main.py
+# writes into the video description. Deliberately excludes by-sa, whose
+# share-alike terms would attach to the finished video, and any nc licence.
+LICENSES = "cc0,pdm,by"
 
-# Pixabay's rendition names. large is usually 1920x1080, tiny 640x360.
-QUALITIES = ("large", "medium", "small", "tiny")
+# Anonymous callers may not exceed this; a larger value is rejected outright.
+PAGE_SIZE = 20
 
-# Matches the long-form render target; anything wider is downscaled cleanly.
-PREFERRED_WIDTH = 1920
+# Below this the upscale needed for a 1920-wide frame turns to mush.
+MIN_WIDTH = 900
+
+# Identifies the client without revealing anything about who is running it.
+HEADERS = {"User-Agent": "yt-autopilot/1.0 (automated video pipeline)"}
 
 
-def _renditions(hit, orientation):
-    """Usable renditions for one hit, widest first.
+def _usable(result, orientation):
+    width, height = result.get("width") or 0, result.get("height") or 0
+    if not result.get("url") or width < MIN_WIDTH:
+        return False
+    if orientation == "landscape":
+        return width >= height
+    if orientation == "portrait":
+        return height >= width
+    return True
 
-    Pixabay pads absent renditions with an empty url and zero dimensions, so
-    those have to be filtered rather than trusted.
+
+def fetch_image(query, out_path, orientation, used_ids):
+    """Download a CC image matching query.
+
+    Returns (id, attribution). Raises LookupError if nothing usable is
+    found, which main.py handles by retrying with a generic query.
     """
-    usable = []
-    for name in QUALITIES:
-        f = (hit.get("videos") or {}).get(name) or {}
-        if not (f.get("url") and f.get("width") and f.get("height")):
+    r = requests.get(
+        SEARCH,
+        params={
+            "q": query,
+            "license": LICENSES,
+            "page_size": PAGE_SIZE,
+            "mature": "false",
+        },
+        headers=HEADERS,
+        timeout=60,
+    )
+    if r.status_code == 429:
+        raise LookupError("Openverse rate limit (20/min, 200/day)")
+    r.raise_for_status()
+    results = r.json().get("results", [])
+
+    if not results:
+        raise LookupError(f"no Openverse result for {query!r}")
+
+    # Prefer an image we have not used yet, but reusing one beats failing
+    # the whole run over a single scene.
+    pool = [x for x in results if x["id"] not in used_ids] or results
+    candidates = [x for x in pool if _usable(x, orientation)]
+
+    if not candidates:
+        raise LookupError(f"no {orientation} image for {query!r}")
+
+    # Source URLs point at Flickr and similar, where links rot, so fall
+    # through the list rather than trusting the first hit to resolve.
+    errors = []
+    for item in candidates:
+        try:
+            with requests.get(
+                item["url"], headers=HEADERS, stream=True, timeout=120
+            ) as resp:
+                resp.raise_for_status()
+                with open(out_path, "wb") as fh:
+                    for chunk in resp.iter_content(1 << 20):
+                        fh.write(chunk)
+        except requests.RequestException as exc:
+            errors.append(f"{item['id']}: {type(exc).__name__}")
             continue
-        if orientation == "landscape" and f["width"] < f["height"]:
-            continue
-        if orientation == "portrait" and f["height"] < f["width"]:
-            continue
-        usable.append(f)
-    return sorted(usable, key=lambda f: f["width"], reverse=True)
+        return item["id"], _credit(item)
 
-
-def _best(renditions):
-    """Smallest rendition at least PREFERRED_WIDTH wide, else the widest."""
-    big_enough = [f for f in renditions if f["width"] >= PREFERRED_WIDTH]
-    return min(big_enough, key=lambda f: f["width"]) if big_enough else renditions[0]
-
-
-def _search(api_key, query):
-    """Query Pixabay, retrying through 429s. Returns the hit list."""
-    remaining = "?"
-    for wait in RETRY_WAITS:
-        if wait:
-            time.sleep(wait)
-        r = requests.get(
-            SEARCH,
-            params={
-                "key": api_key,
-                "q": query,
-                "per_page": 30,
-                "video_type": "film",
-                "safesearch": "true",
-            },
-            timeout=60,
-        )
-        if r.status_code != 429:
-            r.raise_for_status()
-            return r.json().get("hits", [])
-        remaining = r.headers.get("X-RateLimit-Remaining", "?")
-        print(f"[visuals] Pixabay 429 (key quota left: {remaining}), retrying")
-
-    # Quota left on the key but still refused means the limit is on the
-    # runner's IP range, not on us.
     raise LookupError(
-        f"Pixabay rate limit persisted after {len(RETRY_WAITS)} tries "
-        f"(key quota left: {remaining})"
+        f"every candidate for {query!r} failed to download ({'; '.join(errors[:3])})"
     )
 
 
-def fetch_clip(api_key, query, out_path, orientation, min_seconds, used_ids):
-    """Download a stock clip matching query. Returns the Pixabay video id.
+def _credit(item):
+    """One credit line. Openverse supplies a ready-made attribution string."""
+    attribution = (item.get("attribution") or "").strip()
+    if attribution:
+        # It arrives as a full sentence, sometimes spanning lines.
+        return " ".join(attribution.split())
 
-    Prefers clips at least min_seconds long so the scene does not visibly
-    loop, and skips anything already used elsewhere in this video.
-    """
-    hits = _search(api_key, query)
-
-    if not hits:
-        raise LookupError(f"no Pixabay result for {query!r}")
-
-    # Prefer a clip we have not used yet, but reusing one is far better than
-    # failing the whole run over a single scene.
-    pool = [h for h in hits if h["id"] not in used_ids] or hits
-    long_enough = [h for h in pool if h.get("duration", 0) >= min_seconds]
-
-    for hit in long_enough + pool:
-        renditions = _renditions(hit, orientation)
-        if not renditions:
-            continue  # nothing in the right orientation, try the next hit
-        best = _best(renditions)
-
-        with requests.get(best["url"], stream=True, timeout=300) as resp:
-            resp.raise_for_status()
-            with open(out_path, "wb") as fh:
-                for chunk in resp.iter_content(1 << 20):
-                    fh.write(chunk)
-        return hit["id"]
-
-    raise LookupError(f"no {orientation} footage for {query!r}")
+    title = item.get("title") or "Untitled"
+    creator = item.get("creator") or "unknown"
+    licence = (item.get("license") or "").upper()
+    version = item.get("license_version") or ""
+    return f'"{title}" by {creator} is licensed under CC {licence} {version}'.strip()

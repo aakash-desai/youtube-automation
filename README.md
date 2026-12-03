@@ -2,7 +2,7 @@
 
 A faceless YouTube channel that runs itself. Once a day GitHub Actions finds
 the videos that most out-performed their own channel, writes an explainer
-script about the strongest theme, narrates it, cuts it against stock footage,
+script about the strongest theme, narrates it, cuts it against Creative Commons imagery,
 and uploads one long-form video plus two or three Shorts that link back to it.
 
 No servers, no paid APIs, nothing to run on your own machine after setup.
@@ -10,7 +10,7 @@ No servers, no paid APIs, nothing to run on your own machine after setup.
 ## How a run works
 
 ```
-outlier research  ->  script (12 scenes)  ->  narration + stock clip per scene
+outlier research  ->  script (12 scenes)  ->  narration + CC image per scene
                                                       |
                         long-form mp4 + burned captions
                                                       |
@@ -98,21 +98,16 @@ inside all of them with room to spare:
 
 ## Setup
 
-### 1. Collect four things (browser only)
+### 1. Collect three things (browser only)
 
 | What | Where |
 |---|---|
 | Gemini API key | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
-| Pixabay API key | [pixabay.com/api/docs](https://pixabay.com/api/docs/) |
 | YouTube Data API v3 key | Cloud console -> enable the API -> Credentials -> API key |
 | `client_secret.json` | Same project -> Credentials -> OAuth client ID -> **Desktop app** |
 
-The Pixabay key appears on
-[pixabay.com/api/docs](https://pixabay.com/api/docs/) as soon as you are
-logged in — there is no application or approval step. Stock footage used to
-come from Pexels, but **Pexels paused new API key issuance on 1 October 2026**
-with no reopening date, so new installs cannot get a Pexels key at all.
-Pixabay also allows 100 requests/minute against Pexels' 200/hour.
+There is no stock-footage key to collect. See "Why images, not stock
+video" below.
 
 Create the OAuth client through
 [Personal mode](https://console.cloud.google.com/auth/overview/personal) —
@@ -145,7 +140,7 @@ To move the channel later, revoke the app at
 and re-run `python setup.py`.
 
 One run uses roughly 20-30 YouTube Data API units (the free daily quota is
-10,000) and ~12 Pixabay searches. Research deliberately avoids `search.list`,
+10,000) and ~12 Openverse searches. Research deliberately avoids `search.list`,
 which costs 100 units a call; everything it does costs 1.
 
 ### 2. Run setup
@@ -168,6 +163,32 @@ see "The Google gate" above. Do that first.
 in [YouTube Studio](https://studio.youtube.com), because `upload.privacy` is
 `private` by default — not because anything is blocking you. Watch it end to
 end, then flip the config to `public` when you are happy with the output.
+
+## Why images, not stock video
+
+Stock *video* was the least reliable part of this pipeline, and each failure
+cost a whole day's upload:
+
+- **Pexels** paused new API key issuance on 1 October 2026 with no reopening
+  date. Existing keys still work; new installs cannot get one at all.
+- **Pixabay** rate-limits shared outgoing IP ranges as well as keys, which is
+  exactly what a CI runner is — a 429 can arrive with the key's own quota
+  untouched.
+
+So scenes are built from stills instead. [Openverse](https://openverse.org)
+indexes several hundred million Creative Commons images, needs **no API key,
+no signup and no secret**, and allows 20 requests/minute and 200/day
+anonymously against the dozen one run makes.
+
+`render.still_clip` gives each still a slow pan-and-zoom, alternating
+direction per scene so a dozen of them do not read as a slideshow. The source
+is upscaled 2x first: `zoompan` resamples once per output frame, and a source
+already at the target size makes the drifting crop window step visibly.
+
+Only `cc0`, `pdm` and `by` licences are requested. `by-sa` is excluded
+because its share-alike terms would attach to the finished video, and `nc`
+because the channel may be monetised. Every image is credited in the video
+description automatically.
 
 ## How topics are chosen
 
@@ -275,7 +296,7 @@ brew install ffmpeg                       # macOS
 # Linux:   sudo apt install ffmpeg fonts-dejavu-core
 
 pip install -r requirements.txt
-export GEMINI_API_KEY=... PIXABAY_API_KEY=... YOUTUBE_API_KEY=...
+export GEMINI_API_KEY=... YOUTUBE_API_KEY=...
 
 python src/research.py   # topic picking only: seconds, no render, no upload
 python src/main.py       # the whole pipeline
@@ -300,8 +321,8 @@ To render without publishing, comment out the two `yt.upload` calls in
   apportioned by character count rather than force-aligned. It reads naturally
   but drifts slightly within a long scene. A real fix is `faster-whisper` on the
   rendered audio, at the cost of a few minutes per run.
-- **Stock footage repeats.** Pixabay is large but not infinite, and the dedupe
-  set only spans one video. Over months, visuals will start to recur.
+- **Imagery repeats.** Openverse is large but the dedupe set only spans one
+  video. Over months, visuals will start to recur.
 - **Nothing checks the facts.** The script is whatever the model wrote. For a
   Science & Technology channel that is a real risk — skim `build/long.srt` on
   the first few runs before you flip privacy to public.
