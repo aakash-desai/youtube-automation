@@ -44,9 +44,43 @@ account — and sets up the project and the OAuth client in a single step:
 - no home page or privacy policy
 
 Only the Google Account that creates the app can authorize it; anything else
-gets `client_user_mismatch`. It is a **one-time, irreversible** choice, and an
-existing External app cannot be converted — Personal mode needs its own
-project.
+gets `client_user_mismatch` or "this client is restricted to personal use
+only". It is a **one-time, irreversible** choice, and an existing External
+app cannot be converted — Personal mode needs its own project.
+
+### Personal mode does not work with a Brand Account
+
+A YouTube **Brand Account is a separate Google identity**, even when your
+own account manages it. Personal mode allows only the creating account, so
+selecting a Brand Account at the picker is rejected. Brand Accounts cannot
+own Cloud projects either, so there is no way to create the app "as" one.
+
+Check which you have at
+[youtube.com/account_advanced](https://www.youtube.com/account_advanced):
+an offer to *"Move channel to a Brand Account"* means it is a personal
+channel and Personal mode is fine. Otherwise use External mode, published
+to production, as below.
+
+### External mode: unblocking "Publish app"
+
+`Publish app` stays greyed out until Branding has an application home page,
+a privacy policy on the same root domain, and a matching authorized domain.
+`docs/` in this repo contains both pages for that purpose. Enable GitHub
+Pages (Settings -> Pages -> Deploy from branch -> `main` -> `/docs`) and
+fill Branding in with:
+
+| Field | Value |
+|---|---|
+| Application home page | `https://<user>.github.io/<repo>/` |
+| Privacy policy URL | `https://<user>.github.io/<repo>/privacy.html` |
+| Authorized domain | `github.io` |
+
+Leave Terms of service empty. A leftover **empty row** in Authorized
+domains causes `Invalid domain: must not be empty` and blocks the save.
+
+Publishing an unverified app still shows the "Google hasn't verified this
+app" screen at sign-in; click Advanced -> Go to ... (unsafe). Verification
+is only needed past 100 users.
 
 **No billing account is needed anywhere in this setup.** The YouTube Data API
 has no billing meter and no card requirement, and the Gemini key comes from AI

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yt-autopilot</title>
+<style>
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 42rem;
+         margin: 4rem auto; padding: 0 1.5rem; color: #222; }
+  h1 { font-size: 1.6rem; }
+  code { background: #f4f4f4; padding: .1rem .3rem; border-radius: 3px; }
+  a { color: #0b5fff; }
+</style>
+</head>
+<body>
+<h1>yt-autopilot</h1>
+
+<p>yt-autopilot is a personal, self-hosted automation that publishes videos to
+a single YouTube channel owned by the person running it.</p>
+
+<p>Once a day it looks for videos that out-performed their own channel's
+typical view count, writes an explainer script on the strongest theme,
+narrates it, assembles it over Creative Commons imagery, and uploads the
+result to its operator's own channel.</p>
+
+<h2>What it connects to</h2>
+<ul>
+  <li><strong>YouTube Data API</strong> &mdash; to upload videos to the
+      operator's own channel and read public video statistics.</li>
+  <li><strong>Google Gemini API</strong> &mdash; to draft the script.</li>
+  <li><strong>Openverse</strong> &mdash; for Creative Commons imagery.</li>
+</ul>
+
+<p>It has no users other than its operator, no sign-up, and no hosted
+service. It runs as a scheduled GitHub Actions job in the operator's own
+repository.</p>
+
+<p><a href="privacy.html">Privacy policy</a></p>
+</body>
+</html>
