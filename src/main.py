@@ -9,9 +9,11 @@ from pathlib import Path
 import yaml
 
 import demand
+import images
 import render
 import research
 import script_gen
+import speech
 import upload as yt
 import visuals
 import voice
@@ -63,6 +65,68 @@ def _todays_niche(cfg, state):
     return niches[len(state["videos"]) % len(niches)]
 
 
+def _narrate(scenes, cfg, azure):
+    """Narrate every scene, with one engine for the whole run.
+
+    Engines must not be mixed. Azure returns 24kHz and Piper 22.05kHz, and
+    the concat demuxer stream-copies, so a run that switched halfway would
+    produce a video whose audio turns to noise at that point. Azure is
+    tried for all scenes; any failure restarts the pass on Piper.
+    """
+    speech_cfg = (azure.get("speech") or {})
+    key = os.environ.get("AZURE_SPEECH_KEY")
+
+    if key and speech_cfg.get("voice"):
+        try:
+            for i, scene in enumerate(scenes):
+                wav = BUILD / f"scene{i:02d}.wav"
+                scene["duration"] = speech.synth(
+                    key, speech_cfg["region"], speech_cfg["voice"],
+                    scene["narration"], wav, speech_cfg.get("rate", "0%"),
+                )
+                scene["wav"] = wav
+            print(f"[voice] azure {speech_cfg['voice']}")
+            return
+        except Exception as exc:
+            print(f"[voice] azure failed ({exc}); re-narrating with piper")
+
+    model = voice.ensure_voice(cfg["voice"]["name"], ROOT / "voices")
+    for i, scene in enumerate(scenes):
+        wav = BUILD / f"scene{i:02d}.wav"
+        scene["duration"] = voice.synth(
+            model, scene["narration"], wav, cfg["voice"]["length_scale"]
+        )
+        scene["wav"] = wav
+    print(f"[voice] piper {cfg['voice']['name']}")
+
+
+def _scene_image(i, scene, out, vid, azure, image_api, used_ids):
+    """One scene's picture: generated if Azure is configured, else stock.
+
+    Falling back per scene rather than per run is deliberate here, unlike
+    narration. Azure's content filter rejects individual prompts -- combat,
+    weapons, named characters -- and one rejected scene should cost one
+    stock photo, not the whole video's look.
+    """
+    if image_api:
+        cfg = azure["openai"]
+        try:
+            return images.generate(
+                image_api, cfg["image_deployment"], scene["visual_query"],
+                out, vid["orientation"], cfg.get("image_quality", "medium"),
+                cfg.get("image_style", ""),
+            )
+        except Exception as exc:
+            print(f"[scene {i:02d}] generation failed ({str(exc)[:120]})")
+
+    for query in (scene["visual_query"], FALLBACK_QUERY):
+        try:
+            return visuals.fetch_image(query, out, vid["orientation"], used_ids)
+        except LookupError as exc:
+            print(f"[scene {i:02d}] {exc}")
+    return None
+
+
 def _set_thumbnail(youtube, video_id, script, still, brand):
     """Build a thumbnail from the opening still and attach it.
 
@@ -80,6 +144,18 @@ def _set_thumbnail(youtube, video_id, script, still, brand):
         print(f"[thumb] set {text!r}")
     except Exception as exc:
         print(f"[thumb] skipped: {exc}")
+
+
+def _disclosure(pictures):
+    """Say so when the imagery was generated.
+
+    YouTube requires disclosure of synthetic content that could be mistaken
+    for real. Illustrated b-roll is a soft case, but a line in the
+    description costs nothing and settles it.
+    """
+    if not any(p.get("generated") for p in pictures):
+        return ""
+    return "\n\nImagery in this video is AI-generated."
 
 
 def _credits_block(images):
@@ -165,46 +241,49 @@ def main():
         niche.get("searches") or [], cfg["research"]["region"]
     )
 
-    script = script_gen.generate(
-        need("GEMINI_API_KEY"),
-        cfg["script"]["model"],
-        candidates,
-        state["topics"][-40:],
-        cfg["script"]["scenes"],
-        cfg["script"]["shorts"],
-        cfg["script"].get("fallback_models") or (),
-        searched,
+    prompt = script_gen.build_prompt(
+        candidates, state["topics"][-40:],
+        cfg["script"]["scenes"], cfg["script"]["shorts"], searched,
     )
+
+    azure = cfg.get("azure") or {}
+    az_endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT")
+    az_key = os.environ.get("AZURE_OPENAI_KEY")
+
+    script = None
+    if az_endpoint and az_key and (azure.get("openai") or {}).get("chat_deployment"):
+        try:
+            script = script_gen.generate_azure(
+                az_endpoint, az_key, azure["openai"]["chat_deployment"], prompt
+            )
+            print(f"[script] azure {azure['openai']['chat_deployment']}")
+        except Exception as exc:
+            print(f"[script] azure failed ({str(exc)[:160]}); falling back to gemini")
+
+    if script is None:
+        script = script_gen.generate(
+            need("GEMINI_API_KEY"), cfg["script"]["model"], prompt,
+            cfg["script"].get("fallback_models") or (),
+        )
     scenes = script["scenes"]
     print(f"[script] {script['title']!r} -- {len(scenes)} scenes")
 
-    # 2. Narration and imagery, scene by scene.
-    model = voice.ensure_voice(cfg["voice"]["name"], ROOT / "voices")
+    # 2. Narration for the whole run, then imagery scene by scene.
     vid = cfg["video"]
-    used_images, images = set(), []
+    _narrate(scenes, cfg, azure)
 
+    image_api = None
+    if az_endpoint and az_key and (azure.get("openai") or {}).get("image_deployment"):
+        image_api = images.client(az_endpoint, az_key)
+
+    used_images, used = set(), []
     for i, scene in enumerate(scenes):
-        wav = BUILD / f"scene{i:02d}.wav"
-        scene["duration"] = voice.synth(
-            model, scene["narration"], wav, cfg["voice"]["length_scale"]
-        )
-        scene["wav"] = wav
-
-        # The model occasionally invents a query nothing matches. One generic
-        # retry keeps an unattended run alive instead of losing the day.
         still = BUILD / f"still{i:02d}.img"
-        for query in (scene["visual_query"], FALLBACK_QUERY):
-            try:
-                used = visuals.fetch_image(
-                    query, still, vid["orientation"], used_images
-                )
-                used_images.add(used["id"])
-                images.append(used)
-                break
-            except LookupError as exc:
-                print(f"[scene {i:02d}] {exc}")
-        else:
+        picture = _scene_image(i, scene, still, vid, azure, image_api, used_images)
+        if picture is None:
             sys.exit(f"scene {i}: no imagery, even for the fallback query")
+        used_images.add(picture["id"])
+        used.append(picture)
         scene["still"] = still
 
         clip = BUILD / f"clip{i:02d}.mp4"
@@ -214,7 +293,9 @@ def main():
             zoom_in=(i % 2 == 0),
         )
         scene["clip"] = clip
-        print(f"[scene {i:02d}] {scene['duration']:5.1f}s  {scene['visual_query']}")
+        source = "gen" if picture.get("generated") else "cc"
+        print(f"[scene {i:02d}] {scene['duration']:5.1f}s [{source}] "
+              f"{scene['visual_query']}")
 
     # 3. Long-form: cards, concat, burn captions, attach narration.
     brand = cfg.get("branding") or {}
@@ -285,7 +366,8 @@ def main():
     # CC-BY imagery has to be credited; cc0/pdm does not, but crediting
     # everything is simpler than tracking which is which.
     description = (
-        script["description"] + cfg["upload"]["footer"] + _credits_block(images)
+        script["description"] + cfg["upload"]["footer"]
+        + _disclosure(used) + _credits_block(used)
     )
 
     long_id = yt.upload(
@@ -340,7 +422,7 @@ def main():
         "long": long_id,
         "shorts": short_ids,
         # Kept so a copyright dispute months from now has evidence.
-        "images": images,
+        "images": used,
     }
     state["videos"].append(entry)
     if rejected:

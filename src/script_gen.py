@@ -129,16 +129,45 @@ def _ask(client, model, prompt):
     raise RuntimeError(f"{model} failed every attempt")
 
 
-def generate(api_key, model, candidates, covered, scenes, shorts,
-             fallbacks=(), searched=()):
-    client = genai.Client(api_key=api_key)
-    prompt = PROMPT.format(
+def build_prompt(candidates, covered, scenes, shorts, searched=()):
+    """The prompt, independent of which provider will answer it."""
+    return PROMPT.format(
         candidates="\n".join(_candidate_line(c) for c in candidates),
         covered="\n".join(f"- {c}" for c in covered) or "- (nothing yet)",
         searched="\n".join(f"- {s}" for s in searched) or "- (none found)",
         scenes=scenes,
         shorts=shorts,
     )
+
+
+def generate_azure(endpoint, key, deployment, prompt):
+    """Azure OpenAI. One attempt: a paid deployment is not a lottery.
+
+    No temperature or max_tokens is sent. The GPT-5 series rejects
+    temperature outright and renamed the token cap, and neither is worth
+    having an opinion about here.
+    """
+    from openai import OpenAI          # only needed on the Azure path
+
+    base = endpoint.rstrip("/")
+    if not base.endswith("/openai/v1"):
+        base = f"{base}/openai/v1"
+
+    client = OpenAI(base_url=f"{base}/", api_key=key)
+    response = client.chat.completions.create(
+        model=deployment,
+        messages=[{"role": "user", "content": prompt}],
+        response_format={"type": "json_object"},
+    )
+
+    data = _parse(response.choices[0].message.content)
+    if not data.get("scenes"):
+        raise RuntimeError("azure returned no scenes")
+    return data
+
+
+def generate(api_key, model, prompt, fallbacks=()):
+    client = genai.Client(api_key=api_key)
 
     # One overloaded model should not cost a day's video when an equally
     # free sibling is idle.

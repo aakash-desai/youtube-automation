@@ -62,25 +62,60 @@ niches:
     channels: []
     searches: ["how game graphics", "game engine explained", "ps5 vs"]
 
-  # Remote places. Filed under Education rather than Travel & Events: the
-  # Travel trending chart is thin in most regions and sometimes returns
-  # nothing at all, which would cost that day's video.
-  - name: islands
-    category_id: "27"
-    channels: []
-    searches: ["most remote island", "forbidden island", "abandoned island"]
+  # Cut from the rotation to let the three above build a recognisable
+  # channel. Uncomment to put one back; islands and mystery are the better
+  # pair to try first, since cloud-devops shares no audience with the
+  # existing 1.5k gaming subscribers and belongs on its own channel.
+  #
+  # - name: islands
+  #   category_id: "27"          # Education: the Travel chart is too thin
+  #   channels: []
+  #   searches: ["most remote island", "forbidden island", "abandoned island"]
+  #
+  # - name: mystery
+  #   category_id: "24"
+  #   channels: []
+  #   searches: ["unsolved mystery", "what happened to", "disappeared without"]
+  #
+  # - name: cloud-devops
+  #   category_id: "28"
+  #   channels: []
+  #   searches: ["kubernetes explained", "what is devops", "cloud explained"]
 
-  - name: mystery
-    category_id: "24"
-    channels: []
-    searches: ["unsolved mystery", "what happened to", "disappeared without"]
-
-  - name: cloud-devops
-    category_id: "28"
-    channels: []
-    searches: ["kubernetes explained", "what is devops", "cloud computing explained"]
+# Azure does the script, the voice and the pictures when its secrets are
+# present. Everything here is a deployment name or a region -- not secret.
+# The endpoint and the two keys live in GitHub Actions secrets:
+#   AZURE_OPENAI_ENDPOINT  AZURE_OPENAI_KEY  AZURE_SPEECH_KEY
+#
+# Leave a deployment name empty, or omit the secret, and that piece falls
+# back to the free stack below (Gemini / Piper / Openverse). Nothing here
+# is required for the pipeline to run.
+azure:
+  openai:
+    # The deployment NAMES you chose in Microsoft Foundry, not model ids.
+    chat_deployment: ""
+    image_deployment: ""
+    # low | medium | high. medium is ~4 US cents an image; high is ~16 and
+    # is not four times better for background b-roll.
+    image_quality: medium
+    # Prefixed to every scene prompt. Without it twelve independently
+    # generated images have twelve different looks and the video reads as
+    # a collage rather than one piece.
+    image_style: >-
+      cinematic digital illustration, dramatic lighting, rich saturated
+      colour, shallow depth of field, no text, no words, no watermark,
+      no logos, no human faces in close-up
+  speech:
+    # Must match the region of the Speech resource, e.g. eastus.
+    region: eastus
+    # Empty = use Piper. Browse voices at speech.microsoft.com/portal.
+    # AndrewMultilingual reads as a relaxed male narrator; Ava is warmer.
+    voice: ""
+    # SSML prosody rate. "+4%" is slightly brisk, which suits explainers.
+    rate: "+4%"
 
 script:
+  # Used only when Azure is not configured, or when it fails.
   # Free-tier text models as of December 2026: gemini-3.8-flash,
   # gemini-3.6-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite.
   # 3.8-flash writes noticeably better than the Lite models and is still

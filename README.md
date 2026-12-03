@@ -329,6 +329,74 @@ heavy use. One run makes one request per seed, so 2-4 seeds per niche. A
 failing seed is skipped rather than raising — demand is a bonus signal,
 never a reason to lose the day's video.
 
+## Azure: better script, voice and pictures
+
+The free stack has three weak points, and they are the three things a
+viewer notices first: Gemini Flash writes flatly and its free tier returns
+503 under load, Piper sounds like a local TTS model, and Openverse contains
+no gaming or anime b-roll, only "person holding controller".
+
+Azure replaces all three. **Nothing is required** — leave the deployment
+names empty in `config.yaml` and the pipeline runs exactly as before.
+
+| Piece | Service | Per video | 30 videos |
+|---|---|---|---|
+| Script | Azure OpenAI chat deployment | ~$0.05 | ~$1.50 |
+| Narration | Azure Speech neural voice | ~$0.08 | ~$2.50 |
+| Imagery | Azure OpenAI image deployment | ~$0.50 | ~$15 |
+
+### Use first-party services only
+
+Microsoft Foundry also hosts Claude and other partner models, and they are
+tempting. **Do not use them on a Visual Studio credit subscription.** They
+bill through Azure Marketplace, which the monthly credit explicitly
+excludes — and if you touch an excluded service while the spending limit
+is on, Microsoft suspends the subscription for the rest of the billing
+period. Azure OpenAI and Azure Speech are first-party and draw the credit
+normally.
+
+### Setup
+
+Create two resources in the portal — an **Azure OpenAI** (or Microsoft
+Foundry) resource and a **Speech** resource — then deploy a chat model and
+an image model, noting the *deployment names* you chose.
+
+Put the names in `config.yaml` under `azure:`, and the secrets in GitHub:
+
+```bash
+gh secret set AZURE_OPENAI_ENDPOINT   # https://<resource>.openai.azure.com
+gh secret set AZURE_OPENAI_KEY
+gh secret set AZURE_SPEECH_KEY
+```
+
+`gh secret set` prompts for the value and encrypts it client-side, so the
+key never lands in a file or a shell history entry.
+
+### Fallback behaviour differs by piece, deliberately
+
+- **Narration falls back for the whole run.** Azure returns 24kHz and
+  Piper 22.05kHz, and the concat demuxer stream-copies — a run that
+  switched engines halfway would produce audio that turns to noise at that
+  point. If any scene fails, every scene is re-narrated with Piper.
+- **Imagery falls back per scene.** Azure's content filter rejects
+  individual prompts — combat, weapons, named characters, which is routine
+  for a gaming channel. One rejection should cost one stock photo, not the
+  whole video's look.
+- **The script falls back to the Gemini chain**, which still has its own
+  model-to-model retry underneath.
+
+### The style prefix is not decoration
+
+`azure.openai.image_style` is prepended to every scene prompt. Without it,
+twelve independently generated images have twelve different looks and the
+video reads as a collage. It also carries the negatives — no text, no
+watermark, no logos — because image models like to write captions into
+pictures.
+
+Generated imagery adds `Imagery in this video is AI-generated.` to the
+description and produces no attribution block, since no third party holds
+rights in it.
+
 ## Thumbnails
 
 YouTube's auto-picked frame is weak, and on a mixed-niche channel the
@@ -437,7 +505,11 @@ Everything lives in `config.yaml`.
 - **Intro and outro cards** — `branding`. Clear `channel_name` to drop them.
 - **Video length** — `script.scenes`. Each scene is ~35s, so 12 scenes ≈ 7 min.
 - **Number of Shorts** — `script.shorts`.
-- **Voice** — `voice.name`, any ID from
+- **Azure on/off** — `azure.openai.*_deployment` and `azure.speech.voice`.
+  Empty means that piece stays on the free stack.
+- **Look of the imagery** — `azure.openai.image_style`.
+- **Voice** — `azure.speech.voice` when on Azure, otherwise `voice.name`,
+  any ID from
   [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices).
   `en_US-ryan-high` is a deeper male voice; `*-high` models are slower to
   render but noticeably better.
@@ -504,8 +576,8 @@ To render without publishing, comment out the two `yt.upload` calls in
   apportioned by character count rather than force-aligned. It reads naturally
   but drifts slightly within a long scene. A real fix is `faster-whisper` on the
   rendered audio, at the cost of a few minutes per run.
-- **Imagery repeats.** Openverse is large but the dedupe set only spans one
-  video. Over months, visuals will start to recur.
+- **Imagery repeats** on the free stack. Openverse is large but the dedupe
+  set only spans one video. Generated imagery does not have this problem.
 - **Nothing checks the facts.** The script is whatever the model wrote. On the
   explainer niches that is a real risk — skim `build/long.srt` on the first few
   runs before you flip privacy to public. The `mystery` niche is the one to
