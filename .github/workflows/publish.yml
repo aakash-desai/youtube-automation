@@ -52,13 +52,38 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python src/main.py
 
+      # Runs last so a push problem can never be mistaken for a bad video.
+      # By the time this executes the uploads have already happened; all
+      # that is at stake is recording them.
       - name: Record what was published
         run: |
+          set -euo pipefail
           git config user.name  "yt-autopilot"
           git config user.email "yt-autopilot@users.noreply.github.com"
           git add state/published.json
-          git diff --staged --quiet || git commit -m "publish: $(date -u +%Y-%m-%d)"
-          git push
+
+          if git diff --staged --quiet; then
+            echo "nothing to record"
+            exit 0
+          fi
+          git commit -m "publish: $(date -u +%Y-%m-%d)"
+
+          # A render takes ~20 minutes, so main can easily have moved on
+          # since checkout. Rebase onto whatever is there and retry rather
+          # than failing: losing this commit loses the dedupe list, which
+          # makes the next run repeat today's topic.
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" \
+               && git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "recorded on attempt ${attempt}"
+              exit 0
+            fi
+            echo "push attempt ${attempt} failed, retrying"
+            sleep 5
+          done
+
+          echo "::error::could not record state/published.json after 3 attempts"
+          exit 1
 
       # The rendered video is only useful for debugging a bad run.
       - name: Upload render on failure
