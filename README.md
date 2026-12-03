@@ -73,10 +73,24 @@ fill Branding in with:
 |---|---|
 | Application home page | `https://<user>.github.io/<repo>/` |
 | Privacy policy URL | `https://<user>.github.io/<repo>/privacy.html` |
-| Authorized domain | `github.io` |
+| Authorized domain | `<user>.github.io` (**not** bare `github.io`) |
 
-Leave Terms of service empty. A leftover **empty row** in Authorized
-domains causes `Invalid domain: must not be empty` and blocks the save.
+Leave Terms of service empty.
+
+Two errors this field throws:
+
+- `must not be empty` &mdash; a leftover blank row; delete it.
+- `must be a top private domain` &mdash; you entered bare `github.io`, which
+  is a public suffix shared by every GitHub Pages site, so Google will not
+  accept it. Use your own `<user>.github.io`.
+
+Google may additionally require the authorized domain to be verified in
+[Search Console](https://search.google.com/search-console), via the HTML
+file method (DNS is impossible on `github.io`). That file must sit at the
+**domain root**, which a project-pages repo serving under
+`/<repo>/` cannot provide. If you hit that, host these two pages from a
+user-site repo named exactly `<user>.github.io` instead, where the root is
+yours.
 
 Publishing an unverified app still shows the "Google hasn't verified this
 app" screen at sign-in; click Advanced -> Go to ... (unsafe). Verification
