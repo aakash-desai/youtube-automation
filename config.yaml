@@ -68,6 +68,12 @@ shorts:
   height: 1920
 
 upload:
+  # Category the uploads are filed under. Leave empty to reuse
+  # research.category_id. Set it when the channel's own category differs
+  # from where topics are researched -- an established channel should keep
+  # filing under the category its existing audience subscribed for.
+  #   20 = Gaming   28 = Science & Technology   27 = Education
+  category_id: ""
   # Google stopped force-locking unaudited uploads to private on 2 Nov 2026,
   # so "public" now works without the audit. Left on "private" so the first
   # few runs land somewhere you can review them -- flip it once you have

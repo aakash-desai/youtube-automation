@@ -193,6 +193,10 @@ def main():
     rejected = _report_rejections(youtube, state)
 
     privacy = cfg["upload"]["privacy"]
+    # Where videos are filed can differ from where topics are mined: an
+    # established channel keeps its own category even when the research
+    # looks elsewhere.
+    upload_category = cfg["upload"].get("category_id") or cfg["research"]["category_id"]
     # CC-BY imagery has to be credited; cc0/pdm does not, but crediting
     # everything is simpler than tracking which is which.
     description = (
@@ -201,7 +205,7 @@ def main():
 
     long_id = yt.upload(
         youtube, long_mp4, script["title"], description,
-        script["tags"], privacy, cfg["research"]["category_id"],
+        script["tags"], privacy, upload_category,
     )
     print(f"[upload] long-form https://youtu.be/{long_id}")
 
@@ -232,7 +236,7 @@ def main():
             youtube, short_mp4,
             f"{script['title']} #Shorts",
             f"Full video: https://youtu.be/{long_id}\n\n{description}",
-            script["tags"], privacy, cfg["research"]["category_id"],
+            script["tags"], privacy, upload_category,
         ))
         print(f"[upload] short https://youtu.be/{short_ids[-1]}")
 
