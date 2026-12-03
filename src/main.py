@@ -9,6 +9,7 @@ from pathlib import Path
 import yaml
 
 import demand
+import footage
 import images
 import render
 import research
@@ -158,7 +159,10 @@ def _thumbnail_source(script, scenes, azure, image_api, vid):
             return out
         except Exception as exc:
             print(f"[thumb] generation failed ({str(exc)[:120]})")
-    return scenes[0]["stills"][0]
+    # Whatever the video actually opens with, photo or footage.
+    opener = BUILD / "thumb_frame.png"
+    render.frame(scenes[0]["clips"][0], opener)
+    return opener
 
 
 def _set_thumbnail(youtube, video_id, script, still, brand):
@@ -193,11 +197,14 @@ def _disclosure(pictures):
 
 
 def _credits_block(images):
-    """Image attribution for the description.
+    """Attribution for anything in the video that someone else made.
 
-    YouTube cuts descriptions at 5000 characters and upload.py trims to
-    4900, so each credit is shortened individually rather than the list
-    being cut short.
+    Covers Openverse stills and stock footage; generated imagery carries
+    an empty credit and is skipped, since no third party holds rights in
+    it. YouTube cuts descriptions at 5000 characters and upload.py trims
+    to 4900, so each credit is shortened individually rather than the
+    list being cut short -- dropping a CC-BY attribution would be a
+    licence breach.
     """
     seen, lines = set(), []
     for image in images:
@@ -211,7 +218,7 @@ def _credits_block(images):
 
     if not lines:
         return ""
-    return "\n\nImage credits (via Openverse):\n" + "\n".join(lines)
+    return "\n\nVisual credits:\n" + "\n".join(lines)
 
 
 def _report_rejections(youtube, state):
@@ -310,41 +317,67 @@ def main():
     if az_endpoint and az_key and (azure.get("openai") or {}).get("image_deployment"):
         image_api = images.client(az_endpoint, az_key)
 
+    # Either key alone is enough; with neither, every scene is a still.
+    footage_keys = {}
+    if vid.get("footage", True):
+        footage_keys = {k: v for k, v in (
+            ("pexels", os.environ.get("PEXELS_API_KEY")),
+            ("pixabay", os.environ.get("PIXABAY_API_KEY")),
+        ) if v}
+    print(f"[footage] providers: {', '.join(footage_keys) or 'none (stills only)'}")
+
     # One still held for 25 seconds reads as a slideshow however good the
     # picture is. Cutting every 8 or so seconds is what holds attention.
     per_scene = max(1, int(vid.get("images_per_scene", 1)))
 
     used_images, used = set(), []
     for i, scene in enumerate(scenes):
-        scene["stills"], scene["clips"] = [], []
+        scene["sources"], scene["clips"] = [], []
         span = scene["duration"] / per_scene
 
         for k in range(per_scene):
             # Cycle motions across the whole video, not within each scene,
-            # so two neighbouring clips never move the same way.
+            # so two neighbouring still clips never move the same way.
             shot_no = i * per_scene + k
-            still = BUILD / f"still{i:02d}_{k}.img"
-            picture = _scene_image(
-                i, scene, still, vid, azure, image_api, used_images,
-                shot=k if per_scene > 1 else None,
-            )
+            clip = BUILD / f"clip{i:02d}_{k}.mp4"
+
+            # Real footage first: it moves. A generated still is on-topic
+            # but static, so it is the fallback rather than the default.
+            picture = None
+            if footage_keys:
+                src = BUILD / f"foot{i:02d}_{k}.mp4"
+                try:
+                    picture = footage.fetch_clip(
+                        footage_keys, scene["visual_query"], src,
+                        vid["orientation"], used_images,
+                    )
+                    render.video_clip(src, clip, span,
+                                      vid["width"], vid["height"], vid["fps"])
+                except LookupError as exc:
+                    print(f"[scene {i:02d}] {exc}")
+                    picture = None
+
             if picture is None:
-                sys.exit(f"scene {i}: no imagery, even for the fallback query")
+                src = BUILD / f"still{i:02d}_{k}.img"
+                picture = _scene_image(
+                    i, scene, src, vid, azure, image_api, used_images,
+                    shot=k if per_scene > 1 else None,
+                )
+                if picture is None:
+                    sys.exit(f"scene {i}: no imagery, even for the fallback query")
+                render.still_clip(src, clip, span,
+                                  vid["width"], vid["height"], vid["fps"],
+                                  motion=shot_no)
+
             used_images.add(picture["id"])
             used.append(picture)
-            scene["stills"].append(still)
-
-            clip = BUILD / f"clip{i:02d}_{k}.mp4"
-            render.still_clip(
-                still, clip, span,
-                vid["width"], vid["height"], vid["fps"],
-                motion=shot_no,
-            )
+            scene["sources"].append({"path": src, "footage": bool(picture.get("footage"))})
             scene["clips"].append(clip)
 
-        generated = sum(1 for p in used[-per_scene:] if p.get("generated"))
-        print(f"[scene {i:02d}] {scene['duration']:5.1f}s  {per_scene} image(s), "
-              f"{generated} generated  {scene['visual_query']}")
+        shots = used[-per_scene:]
+        moving = sum(1 for p in shots if p.get("footage"))
+        print(f"[scene {i:02d}] {scene['duration']:5.1f}s  {per_scene} shot(s), "
+              f"{moving} footage  {scene['visual_query']}")
 
     # 3. Long-form: cards, concat, burn captions, attach narration.
     brand = cfg.get("branding") or {}
@@ -440,15 +473,21 @@ def main():
         # Re-animate from the original stills, not the landscape clips, so
         # the vertical crop is taken at full resolution rather than upscaled
         # from an already-cropped 1080-tall frame.
-        span = scene["duration"] / len(scene["stills"])
+        span = scene["duration"] / len(scene["sources"])
         verticals = []
-        for k, still in enumerate(scene["stills"]):
+        for k, source in enumerate(scene["sources"]):
             piece = BUILD / f"short{i:02d}_{k}.mp4"
-            render.still_clip(
-                still, piece, span,
-                cfg["shorts"]["width"], cfg["shorts"]["height"], vid["fps"],
-                motion=i * len(scene["stills"]) + k,
-            )
+            if source["footage"]:
+                render.video_clip(
+                    source["path"], piece, span,
+                    cfg["shorts"]["width"], cfg["shorts"]["height"], vid["fps"],
+                )
+            else:
+                render.still_clip(
+                    source["path"], piece, span,
+                    cfg["shorts"]["width"], cfg["shorts"]["height"], vid["fps"],
+                    motion=i * len(scene["sources"]) + k,
+                )
             verticals.append(piece)
 
         short_mute = BUILD / f"short{i:02d}_mute.mp4"

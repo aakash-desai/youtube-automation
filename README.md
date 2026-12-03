@@ -413,6 +413,36 @@ Generated imagery adds `Imagery in this video is AI-generated.` to the
 description and produces no attribution block, since no third party holds
 rights in it.
 
+## Real footage, free
+
+The honest trade-off: **generated images are on-topic but static; stock
+footage moves but is generic.** Nothing free is both. So each shot tries
+stock footage first and falls back to a generated still, and most videos
+end up a mix.
+
+Two free providers, either or both:
+
+```bash
+gh secret set PEXELS_API_KEY      # pexels.com/api  - 200 req/hour
+gh secret set PIXABAY_API_KEY     # pixabay.com/api - ~100 req/min
+```
+
+Set `video.footage: false` to turn it off and go back to stills only.
+
+**Their sites are often blocked on corporate networks** — Pixabay, Coverr
+and Videvo all return 503 from one tested office network while Openverse
+and Wikimedia return 200, which is a web filter blocking stock-media as a
+category. This does not affect the pipeline: only the Actions runner calls
+these APIs. Register for the key on a phone.
+
+Why not generated video? Azure's only video model, `sora-2`, is deprecated
+and cannot be deployed, and every other catalog entry is `MaaS` — Azure
+Marketplace billing, which a Visual Studio credit excludes. Hosted open
+models (Wan 2.2 on fal, ~$0.04/sec) are far cheaper than Sora but still
+need a payment card and come to roughly $2-3 a video. Running the weights
+yourself needs a GPU: Actions runners have none, and this subscription has
+zero quota in every modern GPU family.
+
 ## Thumbnails
 
 YouTube's auto-picked frame is weak, and on a mixed-niche channel the

@@ -155,6 +155,12 @@ video:
   width: 1920
   height: 1080
   fps: 30
+  # Use real stock footage when a provider key is present, falling back
+  # to a generated still per shot. Footage moves but is generic; a
+  # generated image is on-topic but static. Nothing free is both, so
+  # footage leads and imagery covers what it cannot find.
+  # Needs PEXELS_API_KEY and/or PIXABAY_API_KEY as GitHub secrets.
+  footage: true
   # Pictures per scene. A scene runs about 25 seconds, so 1 image means a
   # 25-second slideshow frame and 3 means a cut every 8 seconds, which is
   # what actually holds attention. Each image is about one paisa, but the

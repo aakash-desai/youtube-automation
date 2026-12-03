@@ -230,6 +230,30 @@ def still_clip(src, out, seconds, width, height, fps, motion=0):
     ])
 
 
+def video_clip(src, out, seconds, width, height, fps):
+    """Cut real footage to exactly `seconds` at the project's format.
+
+    Every setting here is chosen to match still_clip and card byte for
+    byte in codec terms -- same encoder, pixel format, frame rate and
+    SAR -- because the concat demuxer stream-copies and will not join
+    clips whose parameters differ.
+
+    -stream_loop repeats a clip shorter than the segment rather than
+    leaving a freeze at the end; -an drops the stock soundtrack, which
+    would otherwise fight the narration.
+    """
+    run([
+        "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(src),
+        "-t", f"{seconds:.3f}", "-an",
+        "-vf", (
+            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},fps={fps},setsar=1"
+        ),
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        "-pix_fmt", "yuv420p", str(out),
+    ])
+
+
 def concat(paths, out, workdir, name):
     """Concatenate same-codec files without re-encoding."""
     listing = Path(workdir) / f"{name}.txt"
@@ -240,6 +264,16 @@ def concat(paths, out, workdir, name):
         "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(listing),
         "-c", "copy", str(out),
     ])
+
+
+def frame(src, out, at=0.5):
+    """Grab a single frame from a rendered clip.
+
+    Lets the thumbnail fall back to whatever the video actually opens
+    with, without caring whether that scene came from a photo or footage.
+    """
+    run(["ffmpeg", "-y", "-ss", f"{at:.2f}", "-i", str(src),
+         "-frames:v", "1", str(out)])
 
 
 def mux(video, audio, srt, out, style):
