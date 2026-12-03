@@ -1,0 +1,217 @@
+# yt-autopilot
+
+A faceless YouTube channel that runs itself. Once a day GitHub Actions finds
+the videos that most out-performed their own channel, writes an explainer
+script about the strongest theme, narrates it, cuts it against stock footage,
+and uploads one long-form video plus two or three Shorts that link back to it.
+
+No servers, no paid APIs, nothing to run on your own machine after setup.
+
+## How a run works
+
+```
+outlier research  ->  script (12 scenes)  ->  narration + stock clip per scene
+                                                      |
+                        long-form mp4 + burned captions
+                                                      |
+                     upload long-form  ->  cut Shorts from flagged scenes
+                                                      |
+                                   commit state/published.json
+```
+
+That last commit matters for two reasons: it is the dedupe list that stops the
+channel covering the same theme twice, and it keeps the repo active. **GitHub
+silently disables scheduled workflows on repos with 60 days of no commits.**
+
+## The two Google gates
+
+These are separate approvals and both will bite you. Neither is hard, but
+nothing publishes publicly until both are done.
+
+**1. OAuth consent screen -> "In production".** While it sits in *Testing*,
+every refresh token Google issues **expires after 7 days**. The pipeline will
+work beautifully for a week and then start failing with `invalid_grant`. Move
+the consent screen to production *before* you mint the token.
+
+**2. YouTube API audit.** Any video uploaded by an unaudited project is
+force-locked to *private*, no matter what the API request says. You submit a
+short form describing the app and wait — historically days to a few weeks.
+Until it clears, leave `upload.privacy: private` in `config.yaml`; flipping it
+to `public` early just produces confusing silent failures.
+
+## Setup
+
+### 1. Collect four things (browser only)
+
+| What | Where |
+|---|---|
+| Gemini API key | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
+| Pexels API key | [pexels.com/api](https://www.pexels.com/api/) |
+| YouTube Data API v3 key | Cloud console -> enable the API -> Credentials -> API key |
+| `client_secret.json` | Same project -> Credentials -> OAuth client ID -> **Desktop app** |
+
+Before downloading the OAuth JSON, set the consent screen to **In production**
+and add both scopes — see "The two Google gates" above:
+
+```
+https://www.googleapis.com/auth/youtube.upload
+https://www.googleapis.com/auth/youtube.readonly
+```
+
+`readonly` is not needed to upload. It exists so setup can tell you which
+channel you just authorised, instead of you finding out after a 30-minute
+render.
+
+Save `client_secret.json` into this folder; it is gitignored.
+
+### Which channel does it publish to?
+
+Whichever account you pick in the browser during `setup.py`. There is no
+channel ID in any config file — the refresh token *is* the binding. Setup
+prints the channel name and asks you to confirm before it stores anything.
+
+If your channel is a **Brand Account** it appears in the account picker
+separately from your personal Google account. Pick the Brand Account, or the
+videos go somewhere you did not intend.
+
+To move the channel later, revoke the app at
+[myaccount.google.com/permissions](https://myaccount.google.com/permissions)
+and re-run `python setup.py`.
+
+One run uses roughly 20-30 YouTube Data API units (the free daily quota is
+10,000) and ~12 Pexels searches. Research deliberately avoids `search.list`,
+which costs 100 units a call; everything it does costs 1.
+
+### 2. Run setup
+
+```bash
+python setup.py
+```
+
+It installs its own dependencies, validates each key against the live API
+before accepting it, opens the browser for the YouTube authorisation, encrypts
+all six secrets into the GitHub repo, and offers to start the first run. Safe
+to re-run.
+
+The only thing it cannot do for you is the YouTube API audit — see "The two
+Google gates" above. Submit that early; it runs in parallel with everything
+else and is the long pole on calendar time.
+
+### 3. Watch the first run
+
+20-35 minutes, almost all of it ffmpeg on 2 cores. The video lands **private**
+in [YouTube Studio](https://studio.youtube.com) — correct until the audit
+clears. Watch it before trusting the cron.
+
+## How topics are chosen
+
+Raw view counts tell you which channels are big, not which topics work. A
+video with 400k views on a channel that normally does 2M is a flop; one with
+80k on a channel that normally does 10k is a signal worth copying.
+
+So `src/research.py` never ranks by views. For each channel it reads the last
+`research.last_n` uploads, takes the median, and keeps only the videos that
+beat that median by `research.multiple` (default 3x). The script model is then
+asked to favour a high multiple over a high raw view count.
+
+Two details that matter:
+
+- **Shorts and long-form are scored separately.** A channel posting both has a
+  bimodal view distribution — a Short routinely pulls many times a long-form
+  upload on the same channel. One pooled median would mark every Short an
+  outlier and every long-form a flop, so each video is only compared with
+  uploads of its own format.
+- **Thin and tiny channels are ignored.** `min_bucket` (5 uploads) stops a
+  median being computed from noise, and `min_baseline` (1000 views) stops a
+  channel whose median is a handful of views from making everything a 50x
+  outlier by ratio alone.
+
+**Which channels get measured.** Set `research.channels` to a list of
+`@handles` you rate. Leave it empty and the channels currently trending in
+your category are measured instead — that works out of the box, but a
+hand-picked list of 8-15 channels in your niche gives markedly better topics.
+This is the single highest-value thing to tune.
+
+If nothing clears the bar on a given day, the run falls back to plain trending
+titles rather than losing the day. You will see `falling back to trending
+titles` in the log; if that happens often, lower `research.multiple` to 2.
+
+Preview what today would produce, without rendering or uploading:
+
+```bash
+export YOUTUBE_API_KEY=...
+python src/research.py
+```
+
+## Why one category
+
+`research.category_id` pins the channel to one slice of the trending chart
+(default `28`, Science & Technology). This is deliberate.
+
+The raw trending chart is mostly music videos, trailers and sports clips. A
+narrated stock-footage explainer cannot compete with those, and jumping to an
+unrelated topic every day gives YouTube's recommendation system no audience
+signal to work with — the channel reads as uncategorisable and gets shown to
+nobody. Pinning a category keeps the "always chase what's trending" behaviour
+while still letting an audience form.
+
+Set it to `"0"` for the unfiltered chart if you want to see for yourself.
+
+## Tuning
+
+Everything lives in `config.yaml`.
+
+- **Which channels to mine** — `research.channels`. The highest-value knob;
+  see "How topics are chosen".
+- **How strict an outlier is** — `research.multiple`. 3x is selective; drop to
+  2 if runs keep falling back to trending.
+- **Video length** — `script.scenes`. Each scene is ~35s, so 12 scenes ≈ 7 min.
+- **Number of Shorts** — `script.shorts`.
+- **Voice** — `voice.name`, any ID from
+  [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices).
+  `en_US-ryan-high` is a deeper male voice; `*-high` models are slower to
+  render but noticeably better.
+- **Pace** — `voice.length_scale`. Above 1.0 is slower.
+
+### Better scripts for ~4 cents a month
+
+Piper's voice and Gemini Flash's writing are the two things that make a free
+pipeline sound like a free pipeline. The writing is the cheaper one to fix:
+Claude Haiku 5.5 is $0.10/$0.50 per million tokens, and one script is about 2K
+in / 2K out — roughly **$0.0012 per video**. Swap the body of
+`script_gen.generate()` for an `anthropic.Anthropic()` call; the prompt and the
+JSON shape it returns stay exactly the same.
+
+## Testing locally
+
+You need ffmpeg on PATH (not currently installed on this machine — grab it from
+[gyan.dev](https://www.gyan.dev/ffmpeg/builds/) on Windows). Then:
+
+```bash
+pip install -r requirements.txt
+export GEMINI_API_KEY=... PEXELS_API_KEY=... YOUTUBE_API_KEY=...
+
+python src/research.py   # topic picking only: seconds, no render, no upload
+python src/main.py       # the whole pipeline
+```
+
+Start with `src/research.py`. It needs only `YOUTUBE_API_KEY`, costs a handful
+of quota units, and is the fastest way to tell whether your channel list and
+`multiple` are set sensibly.
+
+To render without publishing, comment out the two `yt.upload` calls in
+`src/main.py` and read the result from `build/`.
+
+## Known limits
+
+- **Captions are approximate.** Piper gives one wav per scene, so cue timing is
+  apportioned by character count rather than force-aligned. It reads naturally
+  but drifts slightly within a long scene. A real fix is `faster-whisper` on the
+  rendered audio, at the cost of a few minutes per run.
+- **Stock footage repeats.** Pexels is large but not infinite, and the dedupe
+  set only spans one video. Over months, visuals will start to recur.
+- **Nothing checks the facts.** The script is whatever the model wrote. For a
+  Science & Technology channel that is a real risk — skim `build/long.srt` on
+  the first few runs before you flip privacy to public.
+- **No thumbnails.** YouTube auto-picks a frame, which is weak. Generating a
+  thumbnail is the highest-value next addition.

@@ -1,0 +1,96 @@
+"""Assemble scenes into a finished video with ffmpeg."""
+
+import subprocess
+from pathlib import Path
+
+LONG_STYLE = (
+    "FontName=DejaVu Sans,Fontsize=16,Bold=1,PrimaryColour=&H00FFFFFF,"
+    "OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=0,"
+    "Alignment=2,MarginV=40"
+)
+SHORT_STYLE = (
+    "FontName=DejaVu Sans,Fontsize=22,Bold=1,PrimaryColour=&H0000FFFF,"
+    "OutlineColour=&H00000000,BorderStyle=1,Outline=3,Shadow=0,"
+    "Alignment=2,MarginV=420"
+)
+
+
+def run(args):
+    subprocess.run(args, check=True, capture_output=True)
+
+
+def scene_clip(src, out, seconds, width, height, fps):
+    """Trim/loop a stock clip to exactly `seconds`, cropped to fill the frame."""
+    run([
+        "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(src),
+        "-t", f"{seconds:.3f}", "-an",
+        "-vf", (
+            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},fps={fps},setsar=1"
+        ),
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        "-pix_fmt", "yuv420p", str(out),
+    ])
+
+
+def concat(paths, out, workdir, name):
+    """Concatenate same-codec files without re-encoding."""
+    listing = Path(workdir) / f"{name}.txt"
+    listing.write_text(
+        "".join(f"file '{Path(p).resolve().as_posix()}'\n" for p in paths)
+    )
+    run([
+        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(listing),
+        "-c", "copy", str(out),
+    ])
+
+
+def mux(video, audio, srt, out, style):
+    """Burn captions in and attach the narration track."""
+    srt_arg = Path(srt).resolve().as_posix().replace(":", "\\:")
+    run([
+        "ffmpeg", "-y", "-i", str(video), "-i", str(audio),
+        "-vf", f"subtitles='{srt_arg}':force_style='{style}'",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "21",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
+        "-shortest", str(out),
+    ])
+
+
+def srt_for(segments, path, words_per_cue=7):
+    """Write an SRT from (text, start, duration) segments.
+
+    Piper gives us one wav per scene, so we know each scene's exact start and
+    length but not where individual words fall. Splitting each scene's text
+    into short cues and apportioning its duration by character count tracks
+    the speech closely enough to read naturally, with no alignment model.
+    """
+    lines = []
+    index = 1
+
+    for text, start, duration in segments:
+        words = text.split()
+        cues = [
+            " ".join(words[i:i + words_per_cue])
+            for i in range(0, len(words), words_per_cue)
+        ]
+        total = sum(len(c) for c in cues) or 1
+        at = start
+
+        for cue in cues:
+            span = duration * len(cue) / total
+            lines.append(
+                f"{index}\n{_ts(at)} --> {_ts(at + span)}\n{cue}\n"
+            )
+            index += 1
+            at += span
+
+    Path(path).write_text("\n".join(lines), encoding="utf-8")
+
+
+def _ts(seconds):
+    ms = int(round(seconds * 1000))
+    h, ms = divmod(ms, 3_600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"

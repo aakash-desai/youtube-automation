@@ -1,0 +1,67 @@
+# yt-autopilot configuration
+
+research:
+  # Region to read the YouTube trending chart from.
+  region: US
+  # Category the channel stays inside, and the category uploads are filed
+  # under. See README "Why one category".
+  #   28 = Science & Technology    27 = Education
+  #   24 = Entertainment           25 = News & Politics
+  category_id: "28"
+  # How many trending videos to read when seeding channels or falling back.
+  candidates: 25
+
+  # Channels to measure, as @handles, e.g. ["@veritasium", "@mkbhd"].
+  # Leave empty and the channels currently trending in the category above
+  # are measured instead. A hand-picked list gives much better topics.
+  channels: []
+  # Channels to take from the trending chart when `channels` is empty.
+  seed_channels: 8
+
+  # Recent uploads read per channel to work out that channel's normal.
+  last_n: 30
+  # Views >= this multiple of the channel's own median counts as an outlier.
+  # Lower it to 2 if a run finds nothing.
+  multiple: 3.0
+  # Ignore a channel whose median is below this -- on a tiny channel every
+  # video is an outlier by ratio alone.
+  min_baseline: 1000
+  # Uploads needed in a format before its median is treated as a baseline.
+  min_bucket: 5
+  # Outliers passed to the script model.
+  limit: 15
+
+script:
+  model: gemini-2.5-flash
+  # Target number of scenes. ~35s of narration each.
+  scenes: 12
+  # Scenes the model should flag as Shorts-worthy.
+  shorts: 3
+
+voice:
+  # Piper voice. Downloaded at run time from the rhasspy/piper-voices repo.
+  name: en_US-amy-medium
+  # 1.0 is the voice's natural pace. Lower is slower.
+  length_scale: 1.0
+
+video:
+  width: 1920
+  height: 1080
+  fps: 30
+  # Pexels orientation filter for stock footage lookups.
+  orientation: landscape
+
+shorts:
+  width: 1080
+  height: 1920
+
+upload:
+  # "private" until your YouTube API audit is approved -- an unaudited
+  # project silently forces every upload private anyway. Flip to "public"
+  # after approval. See README "The two Google gates".
+  privacy: private
+  # Appended to every description.
+  footer: |
+
+    ---
+    This channel is produced with an automated pipeline.

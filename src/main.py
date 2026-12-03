@@ -1,0 +1,172 @@
+"""One run = one long-form video plus its Shorts cuts."""
+
+import json
+import os
+import sys
+from datetime import date
+from pathlib import Path
+
+import yaml
+
+import render
+import research
+import script_gen
+import upload as yt
+import visuals
+import voice
+
+ROOT = Path(__file__).resolve().parent.parent
+BUILD = ROOT / "build"
+STATE = ROOT / "state" / "published.json"
+
+# Used when the model's own visual_query matches nothing on Pexels.
+FALLBACK_QUERY = "abstract technology background"
+
+
+def need(name):
+    value = os.environ.get(name)
+    if not value:
+        sys.exit(f"missing required secret: {name}")
+    return value
+
+
+def load_state():
+    if STATE.exists():
+        return json.loads(STATE.read_text())
+    return {"topics": [], "videos": []}
+
+
+def main():
+    cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
+    state = load_state()
+    BUILD.mkdir(exist_ok=True)
+
+    # 1. What over-performed its own channel, and what have we already said?
+    candidates = research.find_topics(need("YOUTUBE_API_KEY"), cfg["research"])
+    if not candidates:
+        sys.exit("research returned nothing -- check region/category and the API key")
+    for c in candidates[:5]:
+        ratio = f"{c['multiple']}x normal" if c["multiple"] else "trending"
+        print(f"[research] {ratio:>12}  {c['title'][:70]!r}")
+
+    script = script_gen.generate(
+        need("GEMINI_API_KEY"),
+        cfg["script"]["model"],
+        candidates,
+        state["topics"][-40:],
+        cfg["script"]["scenes"],
+        cfg["script"]["shorts"],
+    )
+    scenes = script["scenes"]
+    print(f"[script] {script['title']!r} -- {len(scenes)} scenes")
+
+    # 2. Narration and footage, scene by scene.
+    model = voice.ensure_voice(cfg["voice"]["name"], ROOT / "voices")
+    vid, pexels_key = cfg["video"], need("PEXELS_API_KEY")
+    used_clips = set()
+
+    for i, scene in enumerate(scenes):
+        wav = BUILD / f"scene{i:02d}.wav"
+        scene["duration"] = voice.synth(
+            model, scene["narration"], wav, cfg["voice"]["length_scale"]
+        )
+        scene["wav"] = wav
+
+        # The model occasionally invents a query nothing matches. One generic
+        # retry keeps an unattended run alive instead of losing the day.
+        stock = BUILD / f"stock{i:02d}.mp4"
+        for query in (scene["visual_query"], FALLBACK_QUERY):
+            try:
+                used_clips.add(visuals.fetch_clip(
+                    pexels_key, query, stock,
+                    vid["orientation"], scene["duration"], used_clips,
+                ))
+                break
+            except LookupError as exc:
+                print(f"[scene {i:02d}] {exc}")
+        else:
+            sys.exit(f"scene {i}: no footage, even for the fallback query")
+        scene["stock"] = stock
+
+        clip = BUILD / f"clip{i:02d}.mp4"
+        render.scene_clip(
+            stock, clip, scene["duration"], vid["width"], vid["height"], vid["fps"]
+        )
+        scene["clip"] = clip
+        print(f"[scene {i:02d}] {scene['duration']:5.1f}s  {scene['visual_query']}")
+
+    # 3. Long-form: concat everything, burn captions, attach narration.
+    segments, at = [], 0.0
+    for scene in scenes:
+        segments.append((scene["narration"], at, scene["duration"]))
+        at += scene["duration"]
+
+    srt = BUILD / "long.srt"
+    render.srt_for(segments, srt)
+    render.concat([s["clip"] for s in scenes], BUILD / "long_mute.mp4", BUILD, "v")
+    render.concat([s["wav"] for s in scenes], BUILD / "long.wav", BUILD, "a")
+
+    long_mp4 = BUILD / "long.mp4"
+    render.mux(
+        BUILD / "long_mute.mp4", BUILD / "long.wav", srt, long_mp4, render.LONG_STYLE
+    )
+    print(f"[render] long-form {at / 60:.1f} min")
+
+    # 4. Publish the long-form, then the Shorts that point back at it.
+    youtube = yt.client(
+        need("YT_CLIENT_ID"), need("YT_CLIENT_SECRET"), need("YT_REFRESH_TOKEN")
+    )
+    privacy = cfg["upload"]["privacy"]
+    description = script["description"] + cfg["upload"]["footer"]
+
+    long_id = yt.upload(
+        youtube, long_mp4, script["title"], description,
+        script["tags"], privacy, cfg["research"]["category_id"],
+    )
+    print(f"[upload] long-form https://youtu.be/{long_id}")
+
+    short_ids = []
+    for i, scene in enumerate(scenes):
+        if not scene.get("short_worthy"):
+            continue
+
+        # Crop vertically from the original download, not the landscape clip,
+        # so we are not upscaling an already-cropped 1080-tall frame.
+        short_mute = BUILD / f"short{i:02d}_mute.mp4"
+        render.scene_clip(
+            scene["stock"], short_mute, scene["duration"],
+            cfg["shorts"]["width"], cfg["shorts"]["height"], vid["fps"],
+        )
+
+        short_srt = BUILD / f"short{i:02d}.srt"
+        render.srt_for([(scene["narration"], 0.0, scene["duration"])], short_srt, 4)
+
+        short_mp4 = BUILD / f"short{i:02d}.mp4"
+        render.mux(
+            short_mute, scene["wav"], short_srt, short_mp4, render.SHORT_STYLE
+        )
+
+        short_ids.append(yt.upload(
+            youtube, short_mp4,
+            f"{script['title']} #Shorts",
+            f"Full video: https://youtu.be/{long_id}\n\n{description}",
+            script["tags"], privacy, cfg["research"]["category_id"],
+        ))
+        print(f"[upload] short https://youtu.be/{short_ids[-1]}")
+
+    # 5. Record it. This commit also keeps the scheduled workflow alive --
+    #    GitHub disables cron on repos with 60 days of no activity.
+    state["topics"].append(script["topic"])
+    state["videos"].append({
+        "date": date.today().isoformat(),
+        "topic": script["topic"],
+        "title": script["title"],
+        "long": long_id,
+        "shorts": short_ids,
+    })
+    STATE.parent.mkdir(exist_ok=True)
+    STATE.write_text(json.dumps(state, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()
