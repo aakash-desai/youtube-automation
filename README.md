@@ -526,6 +526,8 @@ Everything lives in `config.yaml`.
   2 if runs keep falling back to trending.
 - **Intro and outro cards** — `branding`. Clear `channel_name` to drop them.
 - **Video length** — `script.scenes`. Each scene is ~25s, so 12 scenes ≈ 5 min.
+- **How much the picture moves** — `render.ZOOM` (0.30) and `render.MOTIONS`,
+  four motions cycled across clips so neighbours never move alike.
 - **How often the picture changes** — `video.images_per_scene`. 1 holds one
   still for a whole scene; 3 cuts every ~8s, which is what holds attention.
   Limited by `azure.openai.image_rpm`, not by cost.
@@ -597,6 +599,10 @@ To render without publishing, comment out the two `yt.upload` calls in
 
 ## Known limits
 
+- **It is still stills, not footage.** The Ken Burns move is real motion,
+  measured at 13-25 average luma change per second against 3.7 before, but
+  it is a moving photograph. Actual video generation (Sora on Azure) is the
+  next step up and costs orders of magnitude more.
 - **Captions are approximate.** Piper gives one wav per scene, so cue timing is
   apportioned by character count rather than force-aligned. It reads naturally
   but drifts slightly within a long scene. A real fix is `faster-whisper` on the

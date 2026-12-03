@@ -320,6 +320,9 @@ def main():
         span = scene["duration"] / per_scene
 
         for k in range(per_scene):
+            # Cycle motions across the whole video, not within each scene,
+            # so two neighbouring clips never move the same way.
+            shot_no = i * per_scene + k
             still = BUILD / f"still{i:02d}_{k}.img"
             picture = _scene_image(
                 i, scene, still, vid, azure, image_api, used_images,
@@ -335,7 +338,7 @@ def main():
             render.still_clip(
                 still, clip, span,
                 vid["width"], vid["height"], vid["fps"],
-                zoom_in=((i + k) % 2 == 0),
+                motion=shot_no,
             )
             scene["clips"].append(clip)
 
@@ -444,7 +447,7 @@ def main():
             render.still_clip(
                 still, piece, span,
                 cfg["shorts"]["width"], cfg["shorts"]["height"], vid["fps"],
-                zoom_in=((i + k) % 2 == 0),
+                motion=i * len(scene["stills"]) + k,
             )
             verticals.append(piece)
 

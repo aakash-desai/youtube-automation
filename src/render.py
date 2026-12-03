@@ -34,9 +34,16 @@ def run(args):
     )
 
 
-# How far a still travels over its scene. 12% is enough to read as motion
-# without the crop visibly racing across the frame on a long scene.
-ZOOM = 0.12
+# How far a still travels over its clip. 12% spread across a 25-second
+# scene measured at 3.7 average luma change per second -- about 1.5% on a
+# 0-255 scale, which reads as a photograph rather than a video. 30% over a
+# shorter clip is roughly four times that and is clearly moving.
+ZOOM = 0.30
+
+# Cycled per clip. Zoom alone, however strong, still looks like a slowly
+# swelling photo; a drift across the frame is what registers as camera
+# movement, so half the motions translate as well as scale.
+MOTIONS = ("in", "out-pan-left", "in-pan-right", "in-pan-down")
 
 # Title/outro cards. Dark background so white text carries, and the same
 # encode settings as scene clips so the concat demuxer can stream-copy.
@@ -56,7 +63,7 @@ def card(out, seconds, width, height, fps, title, subtitle="", workdir="."):
     small = max(20, int(height * 0.038))
 
     title_file = work / "card_title.txt"
-    title_file.write_text(title, encoding="utf-8")
+    title_file.write_text(title, encoding="utf-8", newline="")
 
     # Centred as a block: with a subtitle the title sits slightly high.
     offset = small if subtitle else 0
@@ -66,7 +73,7 @@ def card(out, seconds, width, height, fps, title, subtitle="", workdir="."):
     ]
     if subtitle:
         sub_file = work / "card_sub.txt"
-        sub_file.write_text(subtitle, encoding="utf-8")
+        sub_file.write_text(subtitle, encoding="utf-8", newline="")
         layers.append(
             f"drawtext=font='{CARD_FONT}':textfile='{sub_file.as_posix()}'"
             f":fontcolor=0xBFC7D5:fontsize={small}"
@@ -88,6 +95,11 @@ def card(out, seconds, width, height, fps, title, subtitle="", workdir="."):
 THUMB_W, THUMB_H = 1280, 720
 THUMB_CHARS = 13          # characters per line before wrapping
 THUMB_LINES = 3
+
+# Bands used to fake a vertical gradient under the text. Eight is enough
+# that the steps are invisible once the tile is scaled down in a feed.
+SCRIM_BANDS = 8
+SCRIM_MAX = 0.72
 
 
 def _wrap(text, width, max_lines):
@@ -126,17 +138,27 @@ def thumbnail(src, out, text, channel="", workdir="."):
     longest = max(len(line) for line in lines)
     size = max(44, min(112, int((THUMB_W - 140) / (0.6 * longest))))
 
+    # newline="" stops Windows translating \n to \r\n. drawtext renders the
+    # stray CR as its own line, which doubles the gap between lines.
     text_file = work / "thumb_text.txt"
-    text_file.write_text("\n".join(lines), encoding="utf-8")
+    text_file.write_text("\n".join(lines), encoding="utf-8", newline="")
 
-    scrim_top = int(THUMB_H * 0.42)
     layers = [
         f"scale={THUMB_W}:{THUMB_H}:force_original_aspect_ratio=increase",
         f"crop={THUMB_W}:{THUMB_H}",
-        # Stock photos are unpredictably bright. A scrim keeps white text
-        # legible without having to measure the image.
-        f"drawbox=x=0:y={scrim_top}:w=iw:h={THUMB_H - scrim_top}"
-        f":color=black@0.5:t=fill",
+    ]
+    # Pictures are unpredictably bright, so the text sits on a scrim rather
+    # than relying on its outline. One box leaves a hard seam straight
+    # across the image; stacked bands of rising opacity read as a gradient.
+    scrim_top = int(THUMB_H * 0.40)
+    band = (THUMB_H - scrim_top) / SCRIM_BANDS
+    for b in range(SCRIM_BANDS):
+        alpha = SCRIM_MAX * (b + 1) / SCRIM_BANDS
+        layers.append(
+            f"drawbox=x=0:y={int(scrim_top + b * band)}:w=iw"
+            f":h={int(band) + 1}:color=black@{alpha:.3f}:t=fill"
+        )
+    layers += [
         f"drawtext=font='{CARD_FONT}':textfile='{text_file.as_posix()}'"
         f":fontcolor=white:fontsize={size}:line_spacing={int(size * 0.18)}"
         f":borderw={max(3, size // 16)}:bordercolor=black"
@@ -145,7 +167,7 @@ def thumbnail(src, out, text, channel="", workdir="."):
 
     if channel:
         channel_file = work / "thumb_channel.txt"
-        channel_file.write_text(channel, encoding="utf-8")
+        channel_file.write_text(channel, encoding="utf-8", newline="")
         layers.append(
             f"drawtext=font='{CARD_FONT}':textfile='{channel_file.as_posix()}'"
             f":fontcolor=0xFFD166:fontsize=38:borderw=3:bordercolor=black"
@@ -159,27 +181,38 @@ def thumbnail(src, out, text, channel="", workdir="."):
     ])
 
 
-def still_clip(src, out, seconds, width, height, fps, zoom_in=True):
+def still_clip(src, out, seconds, width, height, fps, motion=0):
     """Animate a still into a clip of exactly `seconds` (Ken Burns).
 
     zoompan resamples the source once per output frame, so feeding it an
     image already at the target size makes the drifting crop window step
     visibly. Upscaling to 2x first gives it room to interpolate smoothly.
 
-    Alternating the direction per scene stops a dozen identical slow
-    zoom-ins reading as a slideshow.
+    `motion` indexes MOTIONS and is cycled by the caller, so consecutive
+    clips move differently instead of a dozen identical slow zoom-ins.
     """
     frames = max(1, round(seconds * fps))
     step = ZOOM / frames
     peak = 1 + ZOOM
     big_w, big_h = width * 2, height * 2
+    kind = MOTIONS[motion % len(MOTIONS)]
 
-    if zoom_in:
-        expr = f"min(zoom+{step:.8f},{peak:.4f})"
-    else:
+    if kind.startswith("out"):
         # zoompan starts every run at zoom=1, so frame 0 is pinned to the
         # peak explicitly and the rest walk back down to 1.
-        expr = f"if(eq(on,0),{peak:.4f},max(zoom-{step:.8f},1.0))"
+        zoom = f"if(eq(on,0),{peak:.4f},max(zoom-{step:.8f},1.0))"
+    else:
+        zoom = f"min(zoom+{step:.8f},{peak:.4f})"
+
+    # Centred crop, used for whichever axis is not panning.
+    mid_x, mid_y = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
+    x, y = mid_x, mid_y
+    if kind.endswith("pan-right"):
+        x = f"(iw-iw/zoom)*on/{frames}"
+    elif kind.endswith("pan-left"):
+        x = f"(iw-iw/zoom)*(1-on/{frames})"
+    elif kind.endswith("pan-down"):
+        y = f"(ih-ih/zoom)*on/{frames}"
 
     run([
         "ffmpeg", "-y", "-loop", "1", "-i", str(src),
@@ -187,8 +220,8 @@ def still_clip(src, out, seconds, width, height, fps, zoom_in=True):
         "-vf", (
             f"scale={big_w}:{big_h}:force_original_aspect_ratio=increase,"
             f"crop={big_w}:{big_h},"
-            f"zoompan=z='{expr}':d={frames}"
-            f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+            f"zoompan=z='{zoom}':d={frames}"
+            f":x='{x}':y='{y}'"
             f":s={width}x{height}:fps={fps},"
             f"setsar=1"
         ),
