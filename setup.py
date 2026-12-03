@@ -112,8 +112,23 @@ def check_gemini(key):
         return None
 
     body = r.text[:300]
+    low = body.lower()
+
+    # "High demand" / 503 means Google authenticated the key and then ran out
+    # of capacity, so the key is proven good. Refusing it here would block
+    # setup on someone else's traffic; the pipeline retries and falls back to
+    # another model at run time anyway.
+    transient = ("high demand", "overloaded", "unavailable", "try again",
+                 "resource_exhausted")
+    if r.status_code in (429, 500, 503) or any(m in low for m in transient):
+        print(f"\n  NOTE: {model} is busy right now, not a problem with your key.")
+        print("  The key reached Google and authenticated, so it is accepted.")
+        print("  At run time the pipeline retries and falls back to the models")
+        print("  listed under script.fallback_models in config.yaml.")
+        return None
+
     # A retired model reads as a key problem unless the cause is named.
-    if "no longer available" in body or "not found" in body.lower():
+    if "no longer available" in body or "not found" in low:
         return (f"model {model!r} was rejected by Google:\n    {body}\n"
                 f"    The key may be fine -- set script.model in config.yaml "
                 f"to a current model and re-run.")

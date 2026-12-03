@@ -7,6 +7,7 @@ the prompt and the returned JSON shape stay identical.
 
 import json
 import re
+import time
 
 from google import genai
 
@@ -59,7 +60,52 @@ def _candidate_line(c):
     return f'- "{c["title"]}" ({c["channel"]}, {c["views"]:,} views)'
 
 
-def generate(api_key, model, candidates, covered, scenes, shorts):
+# Substrings that mark a failure as worth retrying. The SDK wraps several
+# different exception types around these, and the free tier sees them often
+# enough that an unattended run must ride them out rather than lose the day.
+TRANSIENT = (
+    "503", "500", "429", "unavailable", "resource_exhausted", "internal",
+    "overloaded", "high demand", "try again", "timeout", "deadline",
+)
+
+# Waits before each attempt on one model. Capacity spikes on a popular free
+# model routinely last a minute or two.
+RETRY_WAITS = (0, 5, 15, 40)
+
+
+def _is_transient(exc):
+    text = f"{type(exc).__name__} {exc}".lower()
+    return any(marker in text for marker in TRANSIENT)
+
+
+def _ask(client, model, prompt):
+    """One model, retried through transient failures."""
+    for wait in RETRY_WAITS:
+        if wait:
+            time.sleep(wait)
+        try:
+            resp = client.models.generate_content(
+                model=model,
+                contents=prompt,
+                config={"response_mime_type": "application/json"},
+            )
+        except Exception as exc:
+            if not _is_transient(exc):
+                raise                      # bad key, bad model id, bad request
+            print(f"[script] {model} unavailable ({str(exc)[:90]}), retrying")
+            continue
+
+        data = _parse(resp.text)
+        if not data.get("scenes"):
+            # Valid call, unusable output. Another attempt may well work.
+            print(f"[script] {model} returned no scenes, retrying")
+            continue
+        return data
+
+    raise RuntimeError(f"{model} failed every attempt")
+
+
+def generate(api_key, model, candidates, covered, scenes, shorts, fallbacks=()):
     client = genai.Client(api_key=api_key)
     prompt = PROMPT.format(
         candidates="\n".join(_candidate_line(c) for c in candidates),
@@ -68,16 +114,16 @@ def generate(api_key, model, candidates, covered, scenes, shorts):
         shorts=shorts,
     )
 
-    resp = client.models.generate_content(
-        model=model,
-        contents=prompt,
-        config={"response_mime_type": "application/json"},
-    )
-
-    data = _parse(resp.text)
-    if not data.get("scenes"):
-        raise RuntimeError("model returned no scenes")
-    return data
+    # One overloaded model should not cost a day's video when an equally
+    # free sibling is idle.
+    models = [m for m in (model, *fallbacks) if m]
+    for i, name in enumerate(models):
+        try:
+            return _ask(client, name, prompt)
+        except RuntimeError:
+            if i == len(models) - 1:
+                raise
+            print(f"[script] falling back to {models[i + 1]}")
 
 
 def _parse(text):

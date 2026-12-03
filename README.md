@@ -272,6 +272,18 @@ no reason not to use the better free model.
 If a run fails with "no longer available to new users", set `script.model`
 to a current id and re-run — the key is fine.
 
+### Capacity errors
+
+Free-tier models also return "this model is currently experiencing high
+demand" under load. That is Google running out of capacity *after*
+authenticating you, so the key is proven good — `setup.py` accepts it and
+says so rather than blocking setup on someone else's traffic.
+
+At run time `script_gen` retries the same model at 0/5/15/40 seconds, then
+works down `script.fallback_models`. Only genuine errors — bad key, retired
+model id, malformed request — fail immediately, since retrying those just
+wastes four minutes before failing anyway.
+
 ## Tuning
 
 Everything lives in `config.yaml`.

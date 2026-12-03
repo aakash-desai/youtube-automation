@@ -70,6 +70,7 @@ def main():
         state["topics"][-40:],
         cfg["script"]["scenes"],
         cfg["script"]["shorts"],
+        cfg["script"].get("fallback_models") or (),
     )
     scenes = script["scenes"]
     print(f"[script] {script['title']!r} -- {len(scenes)} scenes")
