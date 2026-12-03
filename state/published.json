@@ -1,4 +1,117 @@
 {
-  "topics": [],
-  "videos": []
+  "topics": [
+    "best ps5 games"
+  ],
+  "videos": [
+    {
+      "date": "2026-12-03",
+      "niche": "gaming",
+      "topic": "best ps5 games",
+      "title": "Best PS5 Games of All Time",
+      "long": "UaU9F2XcElk",
+      "shorts": [
+        "V8fSLoYYD9M",
+        "i4hkmp2Roww",
+        "D6D86cBEl-c"
+      ],
+      "images": [
+        {
+          "id": "8c01520f-cc4d-425d-965a-7c41c3a49bed",
+          "credit": "\"PLEASE READ - CAN YOU HELP? TIM NEEDS A JOB IN DOWNTOWN CHICAGO!\" by raniel diaz is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+          "licence": "by 2.0",
+          "openverse": "https://api.openverse.org/v1/images/8c01520f-cc4d-425d-965a-7c41c3a49bed/",
+          "source": "https://www.flickr.com/photos/9743187@N05/4949857889",
+          "query": "person holding controller"
+        },
+        {
+          "id": "3ec1292c-b0f7-419e-90e1-75eb324d234b",
+          "credit": "\"close-up hand holding embellished compass\" is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+          "licence": "cc0 1.0",
+          "openverse": "https://api.openverse.org/v1/images/3ec1292c-b0f7-419e-90e1-75eb324d234b/",
+          "source": "https://www.rawpixel.com/image/3284962/free-photo-image-tourism-adventure-cc0",
+          "query": "close up hands"
+        },
+        {
+          "id": "79b144cc-e9d8-4f7f-9b89-ca5d4456065e",
+          "credit": "\"A vast mountainous landscape covered in snow under a bright blue sky.\" by shirishpoudel07 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+          "licence": "cc0 1.0",
+          "openverse": "https://api.openverse.org/v1/images/79b144cc-e9d8-4f7f-9b89-ca5d4456065e/",
+          "source": "https://wordpress.org/photos/photo/16667fcf3a/",
+          "query": "vast mountain landscape"
+        },
+        {
+          "id": "64400ca3-6e18-405f-9f73-b13e74a5a071",
+          "credit": "\"un pensiero nemico di pace\" by fusion-of-horizons is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+          "licence": "by 2.0",
+          "openverse": "https://api.openverse.org/v1/images/64400ca3-6e18-405f-9f73-b13e74a5a071/",
+          "source": "https://www.flickr.com/photos/9019841@N08/52138955660",
+          "query": "dramatic cinematic lighting"
+        },
+        {
+          "id": "7f8b2a9f-e75b-47d6-81e9-8b94e00058ee",
+          "credit": "\"LED Lights\" by dmjarvey is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+          "licence": "by 2.0",
+          "openverse": "https://api.openverse.org/v1/images/7f8b2a9f-e75b-47d6-81e9-8b94e00058ee/",
+          "source": "https://www.flickr.com/photos/28009451@N03/4366553847",
+          "query": "abstract technology background"
+        },
+        {
+          "id": "ccf0825e-ac31-42ba-b33a-ce5852b793a3",
+          "credit": "\"Apple Macbook Pro, Lacie Neil Poulton Speakers, IMG Lighting Desk Lamp\" by imglighting is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+          "licence": "by 2.0",
+          "openverse": "https://api.openverse.org/v1/images/ccf0825e-ac31-42ba-b33a-ce5852b793a3/",
+          "source": "https://www.flickr.com/photos/63001164@N02/5756031128",
+          "query": "computer monitor glowing"
+        },
+        {
+          "id": "c01233fa-1211-4ac6-8fae-58f7c95e6248",
+          "credit": "\"orange and black headphones on table - Credit to https://myfriendscoffee.com/\" by John Beans is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+          "licence": "by 2.0",
+          "openverse": "https://api.openverse.org/v1/images/c01233fa-1211-4ac6-8fae-58f7c95e6248/",
+          "source": "https://www.flickr.com/photos/147592390@N06/32695798177",
+          "query": "headphones on table"
+        },
+        {
+          "id": "573e758c-cb62-4d31-97e9-cf7ff7ec561e",
+          "credit": "\"Special Report!\" by Brian Rinker Creative is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+          "licence": "by 2.0",
+          "openverse": "https://api.openverse.org/v1/images/573e758c-cb62-4d31-97e9-cf7ff7ec561e/",
+          "source": "https://www.flickr.com/photos/44242222@N07/5078670447",
+          "query": "trophy on shelf"
+        },
+        {
+          "id": "7096db01-3e79-4583-b231-e2649af15ea5",
+          "credit": "This work by josef.stuefer is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+          "licence": "by 2.0",
+          "openverse": "https://api.openverse.org/v1/images/7096db01-3e79-4583-b231-e2649af15ea5/",
+          "source": "https://www.flickr.com/photos/20375052@N00/9484480",
+          "query": "abstract technology background"
+        },
+        {
+          "id": "ebaae83c-cf9f-41e8-9bb6-cacd423eead9",
+          "credit": "\"Sharp X68000 Personal Computer Teardown\" by eevblog is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+          "licence": "by 2.0",
+          "openverse": "https://api.openverse.org/v1/images/ebaae83c-cf9f-41e8-9bb6-cacd423eead9/",
+          "source": "https://www.flickr.com/photos/58072483@N02/17887652945",
+          "query": "modern computer chip"
+        },
+        {
+          "id": "714ab84b-e81d-46bf-a2ad-9ec12d5ddedc",
+          "credit": "\"My Game Collection\" by PseudoGil is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+          "licence": "by 2.0",
+          "openverse": "https://api.openverse.org/v1/images/714ab84b-e81d-46bf-a2ad-9ec12d5ddedc/",
+          "source": "https://www.flickr.com/photos/20179579@N00/2300547757",
+          "query": "shelf of games"
+        },
+        {
+          "id": "1f9238eb-cd54-42ab-a636-840cdfc6280b",
+          "credit": "\"Living Room Couch\" by Joshua Tree National Park is marked with Public Domain Mark 1.0. To view the terms, visit https://creativecommons.org/publicdomain/mark/1.0/.",
+          "licence": "pdm 1.0",
+          "openverse": "https://api.openverse.org/v1/images/1f9238eb-cd54-42ab-a636-840cdfc6280b/",
+          "source": "https://www.flickr.com/photos/115357548@N08/55614689964",
+          "query": "living room couch"
+        }
+      ]
+    }
+  ]
 }
