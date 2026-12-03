@@ -98,16 +98,15 @@ def check_gemini(key):
     return None
 
 
-def check_pexels(key):
+def check_pixabay(key):
     r = requests.get(
-        "https://api.pexels.com/videos/search",
-        headers={"Authorization": key},
-        params={"query": "city", "per_page": 1},
+        "https://pixabay.com/api/videos/",
+        params={"key": key, "q": "city", "per_page": 3},
         timeout=30,
     )
     if r.status_code != 200:
         return f"HTTP {r.status_code}: {r.text[:200]}"
-    if not r.json().get("videos"):
+    if not r.json().get("hits"):
         return "key works but returned no videos"
     return None
 
@@ -281,9 +280,9 @@ def main():
         "GEMINI_API_KEY", "Gemini API key",
         "https://aistudio.google.com/apikey", check_gemini,
     )
-    pexels = collect(
-        "PEXELS_API_KEY", "Pexels API key",
-        "https://www.pexels.com/api/", check_pexels,
+    pixabay = collect(
+        "PIXABAY_API_KEY", "Pixabay API key",
+        "https://pixabay.com/api/docs/", check_pixabay,
     )
     youtube = collect(
         "YOUTUBE_API_KEY", "YouTube Data API v3 key",
@@ -306,7 +305,7 @@ def main():
 
     put_secrets(gh, owner, repo, {
         "GEMINI_API_KEY": gemini,
-        "PEXELS_API_KEY": pexels,
+        "PIXABAY_API_KEY": pixabay,
         "YOUTUBE_API_KEY": youtube,
         "YT_CLIENT_ID": client_id,
         "YT_CLIENT_SECRET": client_secret,

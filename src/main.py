@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
 STATE = ROOT / "state" / "published.json"
 
-# Used when the model's own visual_query matches nothing on Pexels.
+# Used when the model's own visual_query matches nothing on Pixabay.
 FALLBACK_QUERY = "abstract technology background"
 
 
@@ -62,7 +62,7 @@ def main():
 
     # 2. Narration and footage, scene by scene.
     model = voice.ensure_voice(cfg["voice"]["name"], ROOT / "voices")
-    vid, pexels_key = cfg["video"], need("PEXELS_API_KEY")
+    vid, stock_key = cfg["video"], need("PIXABAY_API_KEY")
     used_clips = set()
 
     for i, scene in enumerate(scenes):
@@ -78,7 +78,7 @@ def main():
         for query in (scene["visual_query"], FALLBACK_QUERY):
             try:
                 used_clips.add(visuals.fetch_clip(
-                    pexels_key, query, stock,
+                    stock_key, query, stock,
                     vid["orientation"], scene["duration"], used_clips,
                 ))
                 break

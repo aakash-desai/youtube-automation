@@ -103,9 +103,16 @@ inside all of them with room to spare:
 | What | Where |
 |---|---|
 | Gemini API key | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
-| Pexels API key | [pexels.com/api](https://www.pexels.com/api/) |
+| Pixabay API key | [pixabay.com/api/docs](https://pixabay.com/api/docs/) |
 | YouTube Data API v3 key | Cloud console -> enable the API -> Credentials -> API key |
 | `client_secret.json` | Same project -> Credentials -> OAuth client ID -> **Desktop app** |
+
+The Pixabay key appears on
+[pixabay.com/api/docs](https://pixabay.com/api/docs/) as soon as you are
+logged in — there is no application or approval step. Stock footage used to
+come from Pexels, but **Pexels paused new API key issuance on 1 October 2026**
+with no reopening date, so new installs cannot get a Pexels key at all.
+Pixabay also allows 100 requests/minute against Pexels' 200/hour.
 
 Create the OAuth client through
 [Personal mode](https://console.cloud.google.com/auth/overview/personal) —
@@ -138,7 +145,7 @@ To move the channel later, revoke the app at
 and re-run `python setup.py`.
 
 One run uses roughly 20-30 YouTube Data API units (the free daily quota is
-10,000) and ~12 Pexels searches. Research deliberately avoids `search.list`,
+10,000) and ~12 Pixabay searches. Research deliberately avoids `search.list`,
 which costs 100 units a call; everything it does costs 1.
 
 ### 2. Run setup
@@ -268,7 +275,7 @@ brew install ffmpeg                       # macOS
 # Linux:   sudo apt install ffmpeg fonts-dejavu-core
 
 pip install -r requirements.txt
-export GEMINI_API_KEY=... PEXELS_API_KEY=... YOUTUBE_API_KEY=...
+export GEMINI_API_KEY=... PIXABAY_API_KEY=... YOUTUBE_API_KEY=...
 
 python src/research.py   # topic picking only: seconds, no render, no upload
 python src/main.py       # the whole pipeline
@@ -293,7 +300,7 @@ To render without publishing, comment out the two `yt.upload` calls in
   apportioned by character count rather than force-aligned. It reads naturally
   but drifts slightly within a long scene. A real fix is `faster-whisper` on the
   rendered audio, at the cost of a few minutes per run.
-- **Stock footage repeats.** Pexels is large but not infinite, and the dedupe
+- **Stock footage repeats.** Pixabay is large but not infinite, and the dedupe
   set only spans one video. Over months, visuals will start to recur.
 - **Nothing checks the facts.** The script is whatever the model wrote. For a
   Science & Technology channel that is a real risk — skim `build/long.srt` on

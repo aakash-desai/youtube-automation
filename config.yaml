@@ -48,7 +48,8 @@ video:
   width: 1920
   height: 1080
   fps: 30
-  # Pexels orientation filter for stock footage lookups.
+  # Stock footage orientation: landscape, portrait, or all. Pixabay's video
+  # endpoint has no orientation filter, so this is applied client-side.
   orientation: landscape
 
 shorts:
