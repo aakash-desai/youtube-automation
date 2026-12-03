@@ -23,19 +23,56 @@ That last commit matters for two reasons: it is the dedupe list that stops the
 channel covering the same theme twice, and it keeps the repo active. **GitHub
 silently disables scheduled workflows on repos with 60 days of no commits.**
 
-## The Google gate
+## The Google gate: use Personal mode
 
-**Set the OAuth consent screen to "In production" before you mint the token.**
-While it sits in *Testing*, every refresh token Google issues **expires after
-7 days**. The pipeline works beautifully for a week and then starts failing
-with `invalid_grant`. Doing this after minting the token means minting it
-again.
+An OAuth app left in *Testing* has refresh tokens that **expire after 7 days**.
+The pipeline works beautifully for a week, then fails with `invalid_grant`.
 
-That is the only approval that blocks you. **No billing account is needed** —
-the YouTube Data API has no billing meter and no card requirement, and the
-Gemini key comes from AI Studio, which also needs no card. If Google Cloud is
-asking you for a credit card, you are either looking at the dismissible
-"$300 free trial" banner or you have landed on Vertex AI instead of AI Studio.
+The obvious fix — publishing the app to *In production* — is a trap for a
+personal project. `Publish app` stays greyed out until the Branding page has
+an application home page, a privacy policy URL on the same root domain, and
+an authorized domain. None of those are marked required and Branding reports
+no error, so it silently blocks you.
+
+**Use [Personal mode](https://console.cloud.google.com/auth/overview/personal)
+instead.** It is built for exactly this case — one person automating their own
+account — and sets up the project and the OAuth client in a single step:
+
+- no 7-day token expiry
+- no OAuth verification, and no "unverified app" warning screen
+- no publishing status, so nothing to publish and nothing to grey out
+- no home page or privacy policy
+
+Only the Google Account that creates the app can authorize it; anything else
+gets `client_user_mismatch`. It is a **one-time, irreversible** choice, and an
+existing External app cannot be converted — Personal mode needs its own
+project.
+
+**No billing account is needed anywhere in this setup.** The YouTube Data API
+has no billing meter and no card requirement, and the Gemini key comes from AI
+Studio, which also needs no card. If Google Cloud is asking for a credit card,
+you are looking either at the dismissible "$300 free trial" banner or at
+Vertex AI instead of AI Studio.
+
+### Console deep links
+
+The console renamed "OAuth consent screen" to "Google Auth Platform", so most
+guides describe menus that no longer exist. Go straight to the page:
+
+| Page | URL |
+|---|---|
+| Personal mode setup | `console.cloud.google.com/auth/overview/personal` |
+| Overview / Get started | `console.cloud.google.com/auth/overview` |
+| Clients | `console.cloud.google.com/auth/clients` |
+| Audience | `console.cloud.google.com/auth/audience` |
+| Branding | `console.cloud.google.com/auth/branding` |
+| Data Access (scopes) | `console.cloud.google.com/auth/scopes` |
+
+### If you already minted a token
+
+**Publishing is not retroactive.** A refresh token inherits the publishing
+status from the moment it was created, so a token minted while the app was in
+Testing still dies after 7 days. Re-run `setup.py` after changing modes.
 
 ### The audit no longer gates public uploads
 
@@ -70,8 +107,10 @@ inside all of them with room to spare:
 | YouTube Data API v3 key | Cloud console -> enable the API -> Credentials -> API key |
 | `client_secret.json` | Same project -> Credentials -> OAuth client ID -> **Desktop app** |
 
-Before downloading the OAuth JSON, set the consent screen to **In production**
-and add both scopes — see "The Google gate" above:
+Create the OAuth client through
+[Personal mode](https://console.cloud.google.com/auth/overview/personal) —
+application type **Desktop app** — rather than the normal Credentials flow.
+See "The Google gate" above for why. These are the scopes it needs:
 
 ```
 https://www.googleapis.com/auth/youtube.upload
