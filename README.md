@@ -23,21 +23,41 @@ That last commit matters for two reasons: it is the dedupe list that stops the
 channel covering the same theme twice, and it keeps the repo active. **GitHub
 silently disables scheduled workflows on repos with 60 days of no commits.**
 
-## The two Google gates
+## The Google gate
 
-These are separate approvals and both will bite you. Neither is hard, but
-nothing publishes publicly until both are done.
+**Set the OAuth consent screen to "In production" before you mint the token.**
+While it sits in *Testing*, every refresh token Google issues **expires after
+7 days**. The pipeline works beautifully for a week and then starts failing
+with `invalid_grant`. Doing this after minting the token means minting it
+again.
 
-**1. OAuth consent screen -> "In production".** While it sits in *Testing*,
-every refresh token Google issues **expires after 7 days**. The pipeline will
-work beautifully for a week and then start failing with `invalid_grant`. Move
-the consent screen to production *before* you mint the token.
+That is the only approval that blocks you. **No billing account is needed** —
+the YouTube Data API has no billing meter and no card requirement, and the
+Gemini key comes from AI Studio, which also needs no card. If Google Cloud is
+asking you for a credit card, you are either looking at the dismissible
+"$300 free trial" banner or you have landed on Vertex AI instead of AI Studio.
 
-**2. YouTube API audit.** Any video uploaded by an unaudited project is
-force-locked to *private*, no matter what the API request says. You submit a
-short form describing the app and wait — historically days to a few weeks.
-Until it clears, leave `upload.privacy: private` in `config.yaml`; flipping it
-to `public` early just produces confusing silent failures.
+### The audit no longer gates public uploads
+
+Until recently, video uploaded by an unaudited project was force-locked to
+private. **Google reversed that on 2 November 2026** ([revision
+history](https://developers.google.com/youtube/data/revision_history)) —
+uploads now honour the privacy status you ask for, and default to public if
+you do not set one. Most guides still online describe the old behaviour.
+
+The audit is still how you raise quota above the default, which this pipeline
+is nowhere near needing.
+
+### Quota
+
+Since June 2026 the free allowance is three separate budgets, and a run fits
+inside all of them with room to spare:
+
+| Budget | Daily limit | Used per run |
+|---|---|---|
+| `videos.insert` | 100 | ~4 (one long-form + ~3 Shorts) |
+| `search.list` | 100 | **0** — research deliberately avoids it |
+| everything else | 10,000 units | ~20-30 |
 
 ## Setup
 
@@ -51,7 +71,7 @@ to `public` early just produces confusing silent failures.
 | `client_secret.json` | Same project -> Credentials -> OAuth client ID -> **Desktop app** |
 
 Before downloading the OAuth JSON, set the consent screen to **In production**
-and add both scopes — see "The two Google gates" above:
+and add both scopes — see "The Google gate" above:
 
 ```
 https://www.googleapis.com/auth/youtube.upload
@@ -93,15 +113,15 @@ before accepting it, opens the browser for the YouTube authorisation, encrypts
 all six secrets into the GitHub repo, and offers to start the first run. Safe
 to re-run.
 
-The only thing it cannot do for you is the YouTube API audit — see "The two
-Google gates" above. Submit that early; it runs in parallel with everything
-else and is the long pole on calendar time.
+The only thing it cannot do for you is set the consent screen to production —
+see "The Google gate" above. Do that first.
 
 ### 3. Watch the first run
 
 20-35 minutes, almost all of it ffmpeg on 2 cores. The video lands **private**
-in [YouTube Studio](https://studio.youtube.com) — correct until the audit
-clears. Watch it before trusting the cron.
+in [YouTube Studio](https://studio.youtube.com), because `upload.privacy` is
+`private` by default — not because anything is blocking you. Watch it end to
+end, then flip the config to `public` when you are happy with the output.
 
 ## How topics are chosen
 

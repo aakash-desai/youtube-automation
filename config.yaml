@@ -56,9 +56,10 @@ shorts:
   height: 1920
 
 upload:
-  # "private" until your YouTube API audit is approved -- an unaudited
-  # project silently forces every upload private anyway. Flip to "public"
-  # after approval. See README "The two Google gates".
+  # Google stopped force-locking unaudited uploads to private on 2 Nov 2026,
+  # so "public" now works without the audit. Left on "private" so the first
+  # few runs land somewhere you can review them -- flip it once you have
+  # watched a video end to end. See README "The Google gate".
   privacy: private
   # Appended to every description.
   footer: |
