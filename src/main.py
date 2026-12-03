@@ -100,7 +100,13 @@ def _narrate(scenes, cfg, azure):
     print(f"[voice] piper {cfg['voice']['name']}")
 
 
-def _scene_image(i, scene, out, vid, azure, image_api, used_ids):
+# Framing hints, cycled when a scene gets several pictures. Without them
+# the same prompt three times returns three near-identical frames, which
+# defeats the point of cutting more often.
+SHOTS = ("wide establishing shot", "medium shot", "close-up detail")
+
+
+def _scene_image(i, scene, out, vid, azure, image_api, used_ids, shot=None):
     """One scene's picture: generated if Azure is configured, else stock.
 
     Falling back per scene rather than per run is deliberate here, unlike
@@ -110,9 +116,14 @@ def _scene_image(i, scene, out, vid, azure, image_api, used_ids):
     """
     if image_api:
         cfg = azure["openai"]
+        # The framing hint helps a generator and hurts a stock search, so
+        # it is added here and not to the fallback query below.
+        query = scene["visual_query"]
+        if shot is not None:
+            query = f"{query}, {SHOTS[shot % len(SHOTS)]}"
         try:
             return images.generate(
-                image_api, cfg["image_deployment"], scene["visual_query"],
+                image_api, cfg["image_deployment"], query,
                 out, vid["orientation"], cfg.get("image_quality", "medium"),
                 cfg.get("image_style", ""), rpm=cfg.get("image_rpm", 2),
             )
@@ -125,6 +136,29 @@ def _scene_image(i, scene, out, vid, azure, image_api, used_ids):
         except LookupError as exc:
             print(f"[scene {i:02d}] {exc}")
     return None
+
+
+def _thumbnail_source(script, scenes, azure, image_api, vid):
+    """A picture composed for a feed tile, not a frame borrowed from one.
+
+    Thumbnails are the only lever that decides whether anything else in
+    the video matters, and a scene still is composed for a 1920px frame,
+    not for a 320px tile with text across the bottom third. A dedicated
+    generation costs about a paisa.
+    """
+    cfg = azure.get("openai") or {}
+    if image_api and script.get("thumbnail_visual"):
+        out = BUILD / "thumb_src.img"
+        try:
+            images.generate(
+                image_api, cfg["image_deployment"], script["thumbnail_visual"],
+                out, "landscape", cfg.get("image_quality", "medium"),
+                cfg.get("thumbnail_style", ""), rpm=cfg.get("image_rpm", 2),
+            )
+            return out
+        except Exception as exc:
+            print(f"[thumb] generation failed ({str(exc)[:120]})")
+    return scenes[0]["stills"][0]
 
 
 def _set_thumbnail(youtube, video_id, script, still, brand):
@@ -276,30 +310,42 @@ def main():
     if az_endpoint and az_key and (azure.get("openai") or {}).get("image_deployment"):
         image_api = images.client(az_endpoint, az_key)
 
+    # One still held for 25 seconds reads as a slideshow however good the
+    # picture is. Cutting every 8 or so seconds is what holds attention.
+    per_scene = max(1, int(vid.get("images_per_scene", 1)))
+
     used_images, used = set(), []
     for i, scene in enumerate(scenes):
-        still = BUILD / f"still{i:02d}.img"
-        picture = _scene_image(i, scene, still, vid, azure, image_api, used_images)
-        if picture is None:
-            sys.exit(f"scene {i}: no imagery, even for the fallback query")
-        used_images.add(picture["id"])
-        used.append(picture)
-        scene["still"] = still
+        scene["stills"], scene["clips"] = [], []
+        span = scene["duration"] / per_scene
 
-        clip = BUILD / f"clip{i:02d}.mp4"
-        render.still_clip(
-            still, clip, scene["duration"],
-            vid["width"], vid["height"], vid["fps"],
-            zoom_in=(i % 2 == 0),
-        )
-        scene["clip"] = clip
-        source = "gen" if picture.get("generated") else "cc"
-        print(f"[scene {i:02d}] {scene['duration']:5.1f}s [{source}] "
-              f"{scene['visual_query']}")
+        for k in range(per_scene):
+            still = BUILD / f"still{i:02d}_{k}.img"
+            picture = _scene_image(
+                i, scene, still, vid, azure, image_api, used_images,
+                shot=k if per_scene > 1 else None,
+            )
+            if picture is None:
+                sys.exit(f"scene {i}: no imagery, even for the fallback query")
+            used_images.add(picture["id"])
+            used.append(picture)
+            scene["stills"].append(still)
+
+            clip = BUILD / f"clip{i:02d}_{k}.mp4"
+            render.still_clip(
+                still, clip, span,
+                vid["width"], vid["height"], vid["fps"],
+                zoom_in=((i + k) % 2 == 0),
+            )
+            scene["clips"].append(clip)
+
+        generated = sum(1 for p in used[-per_scene:] if p.get("generated"))
+        print(f"[scene {i:02d}] {scene['duration']:5.1f}s  {per_scene} image(s), "
+              f"{generated} generated  {scene['visual_query']}")
 
     # 3. Long-form: cards, concat, burn captions, attach narration.
     brand = cfg.get("branding") or {}
-    clips = [s["clip"] for s in scenes]
+    clips = [clip for s in scenes for clip in s["clips"]]
     waves = [s["wav"] for s in scenes]
     intro_len = outro_len = 0.0
 
@@ -378,22 +424,35 @@ def main():
 
     # Long-form only: the Shorts feed renders its own frame and largely
     # ignores a custom thumbnail.
-    _set_thumbnail(youtube, long_id, script, scenes[0]["still"], brand)
+    _set_thumbnail(
+        youtube, long_id, script,
+        _thumbnail_source(script, scenes, azure, image_api, vid), brand,
+    )
 
     short_ids = []
     for i, scene in enumerate(scenes):
         if not scene.get("short_worthy"):
             continue
 
-        # Re-animate from the original still, not the landscape clip, so the
-        # vertical crop is taken at full resolution rather than upscaled
+        # Re-animate from the original stills, not the landscape clips, so
+        # the vertical crop is taken at full resolution rather than upscaled
         # from an already-cropped 1080-tall frame.
+        span = scene["duration"] / len(scene["stills"])
+        verticals = []
+        for k, still in enumerate(scene["stills"]):
+            piece = BUILD / f"short{i:02d}_{k}.mp4"
+            render.still_clip(
+                still, piece, span,
+                cfg["shorts"]["width"], cfg["shorts"]["height"], vid["fps"],
+                zoom_in=((i + k) % 2 == 0),
+            )
+            verticals.append(piece)
+
         short_mute = BUILD / f"short{i:02d}_mute.mp4"
-        render.still_clip(
-            scene["still"], short_mute, scene["duration"],
-            cfg["shorts"]["width"], cfg["shorts"]["height"], vid["fps"],
-            zoom_in=(i % 2 == 0),
-        )
+        if len(verticals) == 1:
+            short_mute = verticals[0]
+        else:
+            render.concat(verticals, short_mute, BUILD, f"sv{i:02d}")
 
         short_srt = BUILD / f"short{i:02d}.srt"
         render.srt_for([(scene["narration"], 0.0, scene["duration"])], short_srt, 4)
@@ -403,13 +462,25 @@ def main():
             short_mute, scene["wav"], short_srt, short_mp4, render.SHORT_STYLE
         )
 
-        short_ids.append(yt.upload(
-            youtube, short_mp4,
-            f"{script['title']} #Shorts",
-            f"Full video: https://youtu.be/{long_id}\n\n{description}",
-            script["tags"], privacy, upload_category,
-        ))
-        print(f"[upload] short https://youtu.be/{short_ids[-1]}")
+        # A failed Short must not take the run down with it. The long-form
+        # is already published by this point, and the state file below is
+        # the only record that it was -- losing it means the next run
+        # repeats today's topic and the workflow loses its keep-alive
+        # commit. YouTube caps uploads per day, so this is routine rather
+        # than exceptional.
+        try:
+            short_ids.append(yt.upload(
+                youtube, short_mp4,
+                f"{script['title']} #Shorts",
+                f"Full video: https://youtu.be/{long_id}\n\n{description}",
+                script["tags"], privacy, upload_category,
+            ))
+            print(f"[upload] short https://youtu.be/{short_ids[-1]}")
+        except Exception as exc:
+            print(f"[upload] short {i:02d} failed: {str(exc)[:160]}")
+            if "uploadLimitExceeded" in str(exc):
+                print("[upload] daily upload limit reached, skipping the rest")
+                break
 
     # 5. Record it. This commit also keeps the scheduled workflow alive --
     #    GitHub disables cron on repos with 60 days of no activity.

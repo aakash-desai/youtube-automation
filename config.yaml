@@ -110,9 +110,16 @@ azure:
       cinematic digital illustration, dramatic lighting, rich saturated
       colour, shallow depth of field, no text, no words, no watermark,
       no logos, no human faces in close-up
+    # The thumbnail is a different job from scene b-roll: it has to survive
+    # being shrunk to a 320px tile in a crowded feed, so it is bolder and
+    # simpler than the scenes it sits in front of.
+    thumbnail_style: >-
+      bold high-contrast digital illustration, single clear subject,
+      simple uncluttered background, vivid saturated colour, strong rim
+      lighting, no text, no words, no watermark, no logos
   speech:
     # Must match the region of the Speech resource, e.g. eastus.
-    region: eastus
+    region: eastus2
     # Empty = use Piper. Browse voices at speech.microsoft.com/portal.
     # AndrewMultilingual reads as a relaxed male narrator; Ava is warmer.
     voice: en-US-AndrewMultilingualNeural
@@ -148,6 +155,12 @@ video:
   width: 1920
   height: 1080
   fps: 30
+  # Pictures per scene. A scene runs about 25 seconds, so 1 image means a
+  # 25-second slideshow frame and 3 means a cut every 8 seconds, which is
+  # what actually holds attention. Each image is about one paisa, but the
+  # image deployment allows only `image_rpm` per minute, so 12 scenes at 3
+  # images adds roughly 18 minutes to a run.
+  images_per_scene: 3
   # Scene imagery orientation: landscape, portrait, or all. Applied
   # client-side against each Openverse result's dimensions.
   orientation: landscape

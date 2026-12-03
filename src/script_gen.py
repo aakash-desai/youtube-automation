@@ -61,11 +61,18 @@ huge type over a photo. It must sharpen the title's promise rather than
 repeat its wording, and read at a glance on a phone. No punctuation except
 a question mark.
 
+"thumbnail_visual" describes the picture behind that text: ONE clear
+subject, close, dramatic, against a simple uncluttered background, with
+empty space along the bottom where the text will sit. It must read at the
+size of a postage stamp. Describe only what is in frame -- no style words,
+no camera jargon.
+
 Return ONLY this JSON, no markdown fence:
 
 {{
   "title": "clickable title, under 70 characters",
   "thumbnail_text": "2 to 4 words",
+  "thumbnail_visual": "one sentence describing the thumbnail picture",
   "description": "2-3 sentence YouTube description",
   "tags": ["8 to 12 lowercase tags"],
   "topic": "short slug naming the theme, for the dedupe list",

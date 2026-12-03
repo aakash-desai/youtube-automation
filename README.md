@@ -385,6 +385,22 @@ key never lands in a file or a shell history entry.
 - **The script falls back to the Gemini chain**, which still has its own
   model-to-model retry underneath.
 
+### Throughput is the limit, not money
+
+A 1536x1024 medium image is ~343 output tokens: about **one US cent**. The
+binding constraint is the per-minute request quota, which starts at 2 on a
+new subscription — so 12 scenes at 3 images each adds roughly 18 minutes of
+pacing to a run. `images.generate` paces calls to `image_rpm` rather than
+absorbing 429s, because a refused request still costs wall-clock time and
+an exhausted retry drops that scene to a stock photo, visibly breaking the
+look mid-video. Raise the quota in the portal and raise `image_rpm` to
+match.
+
+Spending the whole monthly credit is a trap on a Visual Studio
+subscription: exhaust it on the 20th and everything stops until the 1st,
+taking the channel's daily upload — and the commit that keeps the
+scheduled workflow alive — with it.
+
 ### The style prefix is not decoration
 
 `azure.openai.image_style` is prepended to every scene prompt. Without it,
@@ -402,13 +418,19 @@ rights in it.
 YouTube's auto-picked frame is weak, and on a mixed-niche channel the
 thumbnail is doing most of the work of saying what the video is.
 
-Each run builds one from **scene 0's still** — already downloaded, already
-CC-licensed, already credited in the description, so it costs nothing extra
-and raises no new licence question. It is cropped to 1280x720, darkened with
-a scrim across the bottom, and captioned with a `thumbnail_text` the script
-model returns alongside the title: 2-4 words meant to sharpen the title's
-promise rather than repeat it. If the model omits the field, the first four
-words of the title are used.
+With Azure configured, the picture is **generated for the job** from a
+`thumbnail_visual` the script model returns: one clear subject, close,
+simple background, space along the bottom for text. A scene still is
+composed for a 1920px frame, not a 320px tile in a crowded feed, and
+`azure.openai.thumbnail_style` is bolder and simpler than the scene style
+for the same reason. It costs about a paisa. Without Azure — or if the
+generation fails — it falls back to scene 0's still.
+
+It is then cropped to 1280x720, darkened with a scrim across the bottom,
+and captioned with a `thumbnail_text` the model returns alongside the
+title: 2-4 words meant to sharpen the title's promise rather than repeat
+it. If the model omits the field, the first four words of the title are
+used.
 
 Two details:
 
@@ -503,7 +525,10 @@ Everything lives in `config.yaml`.
 - **How strict an outlier is** — `research.multiple`. 3x is selective; drop to
   2 if runs keep falling back to trending.
 - **Intro and outro cards** — `branding`. Clear `channel_name` to drop them.
-- **Video length** — `script.scenes`. Each scene is ~35s, so 12 scenes ≈ 7 min.
+- **Video length** — `script.scenes`. Each scene is ~25s, so 12 scenes ≈ 5 min.
+- **How often the picture changes** — `video.images_per_scene`. 1 holds one
+  still for a whole scene; 3 cuts every ~8s, which is what holds attention.
+  Limited by `azure.openai.image_rpm`, not by cost.
 - **Number of Shorts** — `script.shorts`.
 - **Azure on/off** — `azure.openai.*_deployment` and `azure.speech.voice`.
   Empty means that piece stays on the free stack.
