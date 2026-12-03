@@ -93,11 +93,16 @@ niches:
 azure:
   openai:
     # The deployment NAMES you chose in Microsoft Foundry, not model ids.
-    chat_deployment: ""
-    image_deployment: ""
+    chat_deployment: script-model
+    image_deployment: image-model
     # low | medium | high. medium is ~4 US cents an image; high is ~16 and
     # is not four times better for background b-roll.
     image_quality: medium
+    # Requests per minute the image deployment allows. A new Visual Studio
+    # subscription gets 2, so twelve scenes take about six minutes. Raise
+    # this only after raising the quota in the portal -- too high and every
+    # call 429s, and a refused request still costs wall-clock time.
+    image_rpm: 2
     # Prefixed to every scene prompt. Without it twelve independently
     # generated images have twelve different looks and the video reads as
     # a collage rather than one piece.
@@ -110,7 +115,7 @@ azure:
     region: eastus
     # Empty = use Piper. Browse voices at speech.microsoft.com/portal.
     # AndrewMultilingual reads as a relaxed male narrator; Ava is warmer.
-    voice: ""
+    voice: en-US-AndrewMultilingualNeural
     # SSML prosody rate. "+4%" is slightly brisk, which suits explainers.
     rate: "+4%"
 

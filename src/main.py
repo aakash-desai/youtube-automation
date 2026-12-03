@@ -114,7 +114,7 @@ def _scene_image(i, scene, out, vid, azure, image_api, used_ids):
             return images.generate(
                 image_api, cfg["image_deployment"], scene["visual_query"],
                 out, vid["orientation"], cfg.get("image_quality", "medium"),
-                cfg.get("image_style", ""),
+                cfg.get("image_style", ""), rpm=cfg.get("image_rpm", 2),
             )
         except Exception as exc:
             print(f"[scene {i:02d}] generation failed ({str(exc)[:120]})")
