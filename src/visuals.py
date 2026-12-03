@@ -10,9 +10,17 @@ Two differences from the Pexels API worth knowing:
     {"url": "", "width": 0} rather than being left out.
 """
 
+import time
+
 import requests
 
 SEARCH = "https://pixabay.com/api/videos/"
+
+# Waits before each attempt. Pixabay rate-limits shared outgoing IP ranges
+# as well as individual keys, so a CI runner can be told "rate limit
+# exceeded" while its own key still reports quota remaining. A few seconds
+# clears it; giving up loses the scene and fails the whole run.
+RETRY_WAITS = (0, 1, 3, 8)
 
 # Pixabay's rendition names. large is usually 1920x1080, tiny 640x360.
 QUALITIES = ("large", "medium", "small", "tiny")
@@ -46,27 +54,44 @@ def _best(renditions):
     return min(big_enough, key=lambda f: f["width"]) if big_enough else renditions[0]
 
 
+def _search(api_key, query):
+    """Query Pixabay, retrying through 429s. Returns the hit list."""
+    remaining = "?"
+    for wait in RETRY_WAITS:
+        if wait:
+            time.sleep(wait)
+        r = requests.get(
+            SEARCH,
+            params={
+                "key": api_key,
+                "q": query,
+                "per_page": 30,
+                "video_type": "film",
+                "safesearch": "true",
+            },
+            timeout=60,
+        )
+        if r.status_code != 429:
+            r.raise_for_status()
+            return r.json().get("hits", [])
+        remaining = r.headers.get("X-RateLimit-Remaining", "?")
+        print(f"[visuals] Pixabay 429 (key quota left: {remaining}), retrying")
+
+    # Quota left on the key but still refused means the limit is on the
+    # runner's IP range, not on us.
+    raise LookupError(
+        f"Pixabay rate limit persisted after {len(RETRY_WAITS)} tries "
+        f"(key quota left: {remaining})"
+    )
+
+
 def fetch_clip(api_key, query, out_path, orientation, min_seconds, used_ids):
     """Download a stock clip matching query. Returns the Pixabay video id.
 
     Prefers clips at least min_seconds long so the scene does not visibly
     loop, and skips anything already used elsewhere in this video.
     """
-    r = requests.get(
-        SEARCH,
-        params={
-            "key": api_key,
-            "q": query,
-            "per_page": 30,
-            "video_type": "film",
-            "safesearch": "true",
-        },
-        timeout=60,
-    )
-    if r.status_code == 429:
-        raise LookupError("Pixabay rate limit hit (100 requests/minute)")
-    r.raise_for_status()
-    hits = r.json().get("hits", [])
+    hits = _search(api_key, query)
 
     if not hits:
         raise LookupError(f"no Pixabay result for {query!r}")
