@@ -16,7 +16,22 @@ SHORT_STYLE = (
 
 
 def run(args):
-    subprocess.run(args, check=True, capture_output=True)
+    """Run ffmpeg, surfacing its own error text when it fails.
+
+    check=True alone raises CalledProcessError, whose message names the
+    command but not the reason, so a rejected filter graph reads only as
+    "returned non-zero exit status 1". ffmpeg explains itself on stderr.
+    """
+    proc = subprocess.run(args, capture_output=True, text=True)
+    if proc.returncode == 0:
+        return
+
+    tail = "\n".join((proc.stderr or "").strip().splitlines()[-15:])
+    raise RuntimeError(
+        f"ffmpeg exited {proc.returncode}\n"
+        f"  command: {' '.join(str(a) for a in args)}\n"
+        f"  stderr tail:\n{tail}"
+    )
 
 
 # How far a still travels over its scene. 12% is enough to read as motion
