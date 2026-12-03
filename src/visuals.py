@@ -46,8 +46,12 @@ def _usable(result, orientation):
 def fetch_image(query, out_path, orientation, used_ids):
     """Download a CC image matching query.
 
-    Returns (id, attribution). Raises LookupError if nothing usable is
-    found, which main.py handles by retrying with a generic query.
+    Returns a provenance dict: id, credit, licence, and the Openverse and
+    upstream URLs. That record is what makes a copyright dispute winnable
+    months later, so it is kept rather than just the credit line.
+
+    Raises LookupError if nothing usable is found, which main.py handles by
+    retrying with a generic query.
     """
     r = requests.get(
         SEARCH,
@@ -91,7 +95,14 @@ def fetch_image(query, out_path, orientation, used_ids):
         except requests.RequestException as exc:
             errors.append(f"{item['id']}: {type(exc).__name__}")
             continue
-        return item["id"], _credit(item)
+        return {
+            "id": item["id"],
+            "credit": _credit(item),
+            "licence": f"{item.get('license', '')} {item.get('license_version', '')}".strip(),
+            "openverse": item.get("detail_url") or f"{SEARCH}{item['id']}/",
+            "source": item.get("foreign_landing_url") or item["url"],
+            "query": query,
+        }
 
     raise LookupError(
         f"every candidate for {query!r} failed to download ({'; '.join(errors[:3])})"

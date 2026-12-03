@@ -36,18 +36,74 @@ def load_state():
     return {"topics": [], "videos": []}
 
 
-def _credits_block(credits):
-    """Image attribution for the description, deduped and length-capped.
+# Rejections that mean a rights problem rather than a bad file.
+RIGHTS_REJECTIONS = {
+    "copyright", "claim", "legal", "trademark", "termsOfUse", "inappropriate",
+}
 
-    YouTube truncates descriptions at 5000 characters and upload.py trims to
-    4900, so a long credit list must not be allowed to push the actual
-    description out of the field.
+# Per-credit cap. Truncating the block as a whole would silently drop whole
+# attributions, and a CC-BY image with no credit is a licence breach, so
+# every image keeps a line even if the line itself is shortened.
+CREDIT_CHARS = 110
+
+
+def _credits_block(images):
+    """Image attribution for the description.
+
+    YouTube cuts descriptions at 5000 characters and upload.py trims to
+    4900, so each credit is shortened individually rather than the list
+    being cut short.
     """
-    unique = list(dict.fromkeys(c for c in credits if c))
-    if not unique:
+    seen, lines = set(), []
+    for image in images:
+        credit = (image.get("credit") or "").strip()
+        if not credit or credit in seen:
+            continue
+        seen.add(credit)
+        if len(credit) > CREDIT_CHARS:
+            credit = credit[:CREDIT_CHARS - 1].rstrip() + "…"
+        lines.append(f"- {credit}")
+
+    if not lines:
         return ""
-    lines = "\n".join(f"- {c}" for c in unique)[:1500]
-    return f"\n\nImage credits (via Openverse):\n{lines}"
+    return "\n\nImage credits (via Openverse):\n" + "\n".join(lines)
+
+
+def _report_rejections(youtube, state):
+    """Flag anything YouTube rejected since the last run.
+
+    Only rejections are visible here. A Content ID claim on a video that is
+    live and playing does not appear in the Data API at all, so that still
+    needs a look in YouTube Studio.
+    """
+    recent = []
+    for video in state["videos"][-5:]:
+        recent.append(video.get("long"))
+        recent.extend(video.get("shorts") or [])
+    recent = [v for v in recent if v]
+    if not recent:
+        return []
+
+    try:
+        found = yt.statuses(youtube, recent)
+    except Exception as exc:                        # never block a run on this
+        print(f"[check] could not read earlier video status: {exc}")
+        return []
+
+    problems = []
+    for video_id, status in found.items():
+        reason = status.get("rejection") or status.get("failure")
+        if status.get("upload") not in ("rejected", "failed") and not reason:
+            continue
+        label = "RIGHTS" if reason in RIGHTS_REJECTIONS else "REJECTED"
+        print(f"[check] {label}: https://youtu.be/{video_id} -- {reason or status.get('upload')}")
+        problems.append({"video": video_id, "reason": reason,
+                         "upload": status.get("upload")})
+
+    if problems:
+        print(f"[check] {len(problems)} earlier upload(s) need attention in "
+              f"YouTube Studio -- see state/published.json")
+    return problems
 
 
 def main():
@@ -78,7 +134,7 @@ def main():
     # 2. Narration and imagery, scene by scene.
     model = voice.ensure_voice(cfg["voice"]["name"], ROOT / "voices")
     vid = cfg["video"]
-    used_images, credits = set(), []
+    used_images, images = set(), []
 
     for i, scene in enumerate(scenes):
         wav = BUILD / f"scene{i:02d}.wav"
@@ -92,11 +148,11 @@ def main():
         still = BUILD / f"still{i:02d}.img"
         for query in (scene["visual_query"], FALLBACK_QUERY):
             try:
-                image_id, credit = visuals.fetch_image(
+                used = visuals.fetch_image(
                     query, still, vid["orientation"], used_images
                 )
-                used_images.add(image_id)
-                credits.append(credit)
+                used_images.add(used["id"])
+                images.append(used)
                 break
             except LookupError as exc:
                 print(f"[scene {i:02d}] {exc}")
@@ -134,11 +190,13 @@ def main():
     youtube = yt.client(
         need("YT_CLIENT_ID"), need("YT_CLIENT_SECRET"), need("YT_REFRESH_TOKEN")
     )
+    rejected = _report_rejections(youtube, state)
+
     privacy = cfg["upload"]["privacy"]
     # CC-BY imagery has to be credited; cc0/pdm does not, but crediting
     # everything is simpler than tracking which is which.
     description = (
-        script["description"] + cfg["upload"]["footer"] + _credits_block(credits)
+        script["description"] + cfg["upload"]["footer"] + _credits_block(images)
     )
 
     long_id = yt.upload(
@@ -181,13 +239,18 @@ def main():
     # 5. Record it. This commit also keeps the scheduled workflow alive --
     #    GitHub disables cron on repos with 60 days of no activity.
     state["topics"].append(script["topic"])
-    state["videos"].append({
+    entry = {
         "date": date.today().isoformat(),
         "topic": script["topic"],
         "title": script["title"],
         "long": long_id,
         "shorts": short_ids,
-    })
+        # Kept so a copyright dispute months from now has evidence.
+        "images": images,
+    }
+    state["videos"].append(entry)
+    if rejected:
+        state.setdefault("rejected", []).extend(rejected)
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps(state, indent=2) + "\n")
 

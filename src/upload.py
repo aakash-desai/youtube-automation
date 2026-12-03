@@ -23,6 +23,29 @@ def client(client_id, client_secret, refresh_token):
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
 
 
+def statuses(youtube, video_ids):
+    """Upload/processing status for videos, 50 per request.
+
+    Note this reports *rejections* only. The Data API does not expose
+    Content ID claims against a live video -- that needs the partner-only
+    Content ID API, or YouTube Studio by hand.
+    """
+    found = {}
+    for i in range(0, len(video_ids), 50):
+        response = youtube.videos().list(
+            part="status", id=",".join(video_ids[i:i + 50]), maxResults=50
+        ).execute()
+        for item in response.get("items", []):
+            status = item.get("status", {})
+            found[item["id"]] = {
+                "upload": status.get("uploadStatus"),
+                "privacy": status.get("privacyStatus"),
+                "rejection": status.get("rejectionReason"),
+                "failure": status.get("failureReason"),
+            }
+    return found
+
+
 def upload(youtube, path, title, description, tags, privacy, category_id="28"):
     """Upload one video, resuming through transient network errors."""
     request = youtube.videos().insert(
