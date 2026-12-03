@@ -38,6 +38,50 @@ def run(args):
 # without the crop visibly racing across the frame on a long scene.
 ZOOM = 0.12
 
+# Title/outro cards. Dark background so white text carries, and the same
+# encode settings as scene clips so the concat demuxer can stream-copy.
+CARD_BG = "0x0B1020"
+CARD_FONT = "DejaVu Sans"
+
+
+def card(out, seconds, width, height, fps, title, subtitle="", workdir="."):
+    """Render a plain text card: big title, optional smaller subtitle.
+
+    Text goes through textfile= rather than text=, because drawtext treats
+    colons, backslashes and quotes as syntax and channel names are user
+    input. A file sidesteps the escaping problem entirely.
+    """
+    work = Path(workdir)
+    big = max(28, int(height * 0.075))
+    small = max(20, int(height * 0.038))
+
+    title_file = work / "card_title.txt"
+    title_file.write_text(title, encoding="utf-8")
+
+    # Centred as a block: with a subtitle the title sits slightly high.
+    offset = small if subtitle else 0
+    layers = [
+        f"drawtext=font='{CARD_FONT}':textfile='{title_file.as_posix()}'"
+        f":fontcolor=white:fontsize={big}:x=(w-text_w)/2:y=(h-text_h)/2-{offset}"
+    ]
+    if subtitle:
+        sub_file = work / "card_sub.txt"
+        sub_file.write_text(subtitle, encoding="utf-8")
+        layers.append(
+            f"drawtext=font='{CARD_FONT}':textfile='{sub_file.as_posix()}'"
+            f":fontcolor=0xBFC7D5:fontsize={small}"
+            f":x=(w-text_w)/2:y=(h-text_h)/2+{big}"
+        )
+
+    run([
+        "ffmpeg", "-y",
+        "-f", "lavfi",
+        "-i", f"color=c={CARD_BG}:s={width}x{height}:d={seconds:.3f}:r={fps}",
+        "-vf", ",".join(layers) + ",setsar=1",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        "-pix_fmt", "yuv420p", str(out),
+    ])
+
 
 def still_clip(src, out, seconds, width, height, fps, zoom_in=True):
     """Animate a still into a clip of exactly `seconds` (Ken Burns).

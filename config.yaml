@@ -31,6 +31,55 @@ research:
   # Outliers passed to the script model.
   limit: 15
 
+# The channel is a mix, so each run takes the next niche in this list and
+# researches only that one. Rotation is by videos published, not by weekday,
+# so a skipped or failed run does not drop a niche from the cycle.
+#
+# Each entry overrides the `research` settings above for that run:
+#   name         label, written into state/published.json
+#   category_id  which trending chart to read AND where the video is filed
+#                (unless upload.category_id is set, which wins for filing)
+#   channels     @handles to measure. Empty = seed from that category's
+#                trending chart. A hand-picked list gives far better topics,
+#                so fill these in once you know which channels you like.
+#   searches     seed phrases for YouTube autocomplete, which is a read on
+#                what people are actively looking for rather than what they
+#                happen to be watching. 2-4 seeds is plenty; every seed is a
+#                live request and the endpoint rate-limits.
+niches:
+  - name: gaming
+    category_id: "20"
+    channels: []
+    searches: ["best ps5 games", "how to beat", "gaming tips"]
+
+  - name: anime
+    category_id: "1"
+    channels: []
+    searches: ["anime explained", "best anime", "anime theory"]
+
+  - name: gaming-tech
+    category_id: "28"
+    channels: []
+    searches: ["how game graphics", "game engine explained", "ps5 vs"]
+
+  # Remote places. Filed under Education rather than Travel & Events: the
+  # Travel trending chart is thin in most regions and sometimes returns
+  # nothing at all, which would cost that day's video.
+  - name: islands
+    category_id: "27"
+    channels: []
+    searches: ["most remote island", "forbidden island", "abandoned island"]
+
+  - name: mystery
+    category_id: "24"
+    channels: []
+    searches: ["unsolved mystery", "what happened to", "disappeared without"]
+
+  - name: cloud-devops
+    category_id: "28"
+    channels: []
+    searches: ["kubernetes explained", "what is devops", "cloud computing explained"]
+
 script:
   # Free-tier text models as of December 2026: gemini-3.8-flash,
   # gemini-3.6-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite.
@@ -66,6 +115,17 @@ video:
 shorts:
   width: 1080
   height: 1920
+
+branding:
+  # Clear channel_name to turn the cards off entirely.
+  channel_name: Shining Star
+  intro_seconds: 2.5
+  intro_subtitle: ""
+  outro_seconds: 4.0
+  outro_text: "Like · Subscribe · Share"
+  outro_subtitle: "Shining Star"
+  # Long-form only. A Short lives or dies on its first second, so spending
+  # 2.5 of a 30-second clip on a title card throws the video away.
 
 upload:
   # Category the uploads are filed under. Leave empty to reuse

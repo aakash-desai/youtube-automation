@@ -1,18 +1,22 @@
 # yt-autopilot
 
-A faceless YouTube channel that runs itself. Once a day GitHub Actions finds
-the videos that most out-performed their own channel, writes an explainer
-script about the strongest theme, narrates it, cuts it against Creative Commons imagery,
-and uploads one long-form video plus two or three Shorts that link back to it.
+A faceless YouTube channel that runs itself. Once a day GitHub Actions picks
+the next niche in rotation, finds the videos that most out-performed their own
+channel in it, checks what people are searching for there, writes an explainer
+script about the strongest theme, narrates it, cuts it against Creative Commons
+imagery, and uploads one long-form video plus two or three Shorts that link
+back to it.
 
 No servers, no paid APIs, nothing to run on your own machine after setup.
 
 ## How a run works
 
 ```
-outlier research  ->  script (12 scenes)  ->  narration + CC image per scene
+pick today's niche  ->  outlier research + search demand  ->  script (12 scenes)
                                                       |
-                        long-form mp4 + burned captions
+                              narration + CC image per scene
+                                                      |
+                 intro card + scenes + outro card, burned captions
                                                       |
                      upload long-form  ->  cut Shorts from flagged scenes
                                                       |
@@ -261,36 +265,95 @@ Two details that matter:
   channel whose median is a handful of views from making everything a 50x
   outlier by ratio alone.
 
-**Which channels get measured.** Set `research.channels` to a list of
+**Which channels get measured.** Set `channels` on a niche to a list of
 `@handles` you rate. Leave it empty and the channels currently trending in
-your category are measured instead — that works out of the box, but a
-hand-picked list of 8-15 channels in your niche gives markedly better topics.
+that niche's category are measured instead — that works out of the box, but a
+hand-picked list of 8-15 channels per niche gives markedly better topics.
 This is the single highest-value thing to tune.
 
 If nothing clears the bar on a given day, the run falls back to plain trending
 titles rather than losing the day. You will see `falling back to trending
 titles` in the log; if that happens often, lower `research.multiple` to 2.
 
-Preview what today would produce, without rendering or uploading:
+Preview what the research step would produce, without rendering or
+uploading. This reads the `research:` block, not a niche — to try a niche,
+temporarily copy its `category_id` and `channels` into `research:`:
 
 ```bash
 export YOUTUBE_API_KEY=...
 python src/research.py
 ```
 
-## Why one category
+## Niches: one per run, in rotation
 
-`research.category_id` pins the channel to one slice of the trending chart
-(default `28`, Science & Technology). This is deliberate.
+The raw trending chart is mostly music videos, trailers and sports clips — a
+narrated explainer cannot compete with those, so a run never reads the whole
+chart. It reads one niche.
 
-The raw trending chart is mostly music videos, trailers and sports clips. A
-narrated stock-footage explainer cannot compete with those, and jumping to an
-unrelated topic every day gives YouTube's recommendation system no audience
-signal to work with — the channel reads as uncategorisable and gets shown to
-nobody. Pinning a category keeps the "always chase what's trending" behaviour
-while still letting an audience form.
+`niches:` in `config.yaml` is the rotation. Each entry names a category to
+research and file under, optionally the channels to measure, and the search
+seeds to mine:
 
-Set it to `"0"` for the unfiltered chart if you want to see for yourself.
+```yaml
+- name: gaming
+  category_id: "20"
+  channels: []
+  searches: ["best ps5 games", "how to beat", "gaming tips"]
+```
+
+Rotation is by **videos published, not by weekday**, so a skipped or failed
+run does not drop a niche from the cycle. With six niches each comes round
+roughly weekly. The niche is written into `state/published.json` so you can
+see later which ones actually performed.
+
+The honest trade-off: a mixed channel builds a weaker recommendation signal
+than a single-topic one, because YouTube learns an audience per channel.
+Six niches is about the limit before the channel reads as uncategorisable.
+If one niche clearly out-performs after a month, cut the others.
+
+`upload.category_id` overrides where videos are *filed* if you want every
+upload under one category regardless of which niche produced it. Leave it
+empty and the niche's own category is used.
+
+### What people search for, not just what they watch
+
+Trending says what is being watched. YouTube's autocomplete says what is
+being *looked for*, which is where the unmet demand is. Before writing,
+`src/demand.py` asks the autocomplete endpoint for each of the niche's
+`searches` seeds and hands the suggestions to the script model, which is
+told to answer one directly in the title and the opening scene.
+
+Two limits worth knowing: there are no volume numbers, only "popular enough
+to be suggested", and the endpoint is undocumented and rate-limits under
+heavy use. One run makes one request per seed, so 2-4 seeds per niche. A
+failing seed is skipped rather than raising — demand is a bonus signal,
+never a reason to lose the day's video.
+
+## Branding cards
+
+`branding:` puts a title card at the front of the long-form video and a
+`Like · Subscribe · Share` card at the end. Clear `channel_name` to turn
+them off.
+
+Three things this has to get right, all handled in `src/main.py`:
+
+- **Captions are offset by the intro length.** Scene timings start at
+  `intro_seconds`, or every subtitle would run two and a half seconds early
+  and the first one would appear over the title card.
+- **Matching silence is prepended and appended.** The concat demuxer
+  stream-copies, so the silent wav is written with the *exact* parameters of
+  Piper's output (`voice.silence` copies them from scene 0). A mismatched
+  sample rate would corrupt the whole narration track, not just the card.
+- **A card that fails to render is skipped, not fatal.** `drawtext` needs a
+  font fontconfig can resolve, which is the one part of the pipeline that
+  varies by machine. By then the scenes are already rendered; losing the
+  decoration must not lose the video.
+
+**Shorts get no cards.** A Short lives or dies on its first second, so
+spending 2.5 of a 30-second clip on a title card throws the video away.
+
+Card text goes through ffmpeg's `textfile=` rather than `text=`, because
+`drawtext` treats `:`, `\` and `'` as syntax and a channel name is free text.
 
 ## Gemini model ids expire
 
@@ -336,10 +399,13 @@ wastes four minutes before failing anyway.
 
 Everything lives in `config.yaml`.
 
-- **Which channels to mine** — `research.channels`. The highest-value knob;
-  see "How topics are chosen".
+- **Which channels to mine** — `channels` on each niche. The highest-value
+  knob; see "How topics are chosen".
+- **What the channel covers** — the `niches` list. Add, remove or reorder;
+  see "Niches: one per run, in rotation".
 - **How strict an outlier is** — `research.multiple`. 3x is selective; drop to
   2 if runs keep falling back to trending.
+- **Intro and outro cards** — `branding`. Clear `channel_name` to drop them.
 - **Video length** — `script.scenes`. Each scene is ~35s, so 12 scenes ≈ 7 min.
 - **Number of Shorts** — `script.shorts`.
 - **Voice** — `voice.name`, any ID from
@@ -411,8 +477,10 @@ To render without publishing, comment out the two `yt.upload` calls in
   rendered audio, at the cost of a few minutes per run.
 - **Imagery repeats.** Openverse is large but the dedupe set only spans one
   video. Over months, visuals will start to recur.
-- **Nothing checks the facts.** The script is whatever the model wrote. For a
-  Science & Technology channel that is a real risk — skim `build/long.srt` on
-  the first few runs before you flip privacy to public.
+- **Nothing checks the facts.** The script is whatever the model wrote. On the
+  explainer niches that is a real risk — skim `build/long.srt` on the first few
+  runs before you flip privacy to public. The `mystery` niche is the one to
+  watch hardest: unsolved-case content is exactly where a model will state a
+  rumour as fact.
 - **No thumbnails.** YouTube auto-picks a frame, which is weak. Generating a
   thumbnail is the highest-value next addition.

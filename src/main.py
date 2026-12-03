@@ -8,6 +8,7 @@ from pathlib import Path
 
 import yaml
 
+import demand
 import render
 import research
 import script_gen
@@ -45,6 +46,21 @@ RIGHTS_REJECTIONS = {
 # attributions, and a CC-BY image with no credit is a licence breach, so
 # every image keeps a line even if the line itself is shortened.
 CREDIT_CHARS = 110
+
+
+def _todays_niche(cfg, state):
+    """Pick this run's niche, cycling through the configured list.
+
+    Rotating on the number of videos already published rather than the
+    date keeps the cycle even when a run is skipped or fails.
+    """
+    niches = cfg.get("niches") or []
+    if not niches:
+        # No list configured: behave exactly as before, one implicit niche.
+        return {"name": "default", "category_id": cfg["research"]["category_id"],
+                "channels": cfg["research"].get("channels") or [],
+                "searches": []}
+    return niches[len(state["videos"]) % len(niches)]
 
 
 def _credits_block(images):
@@ -111,13 +127,24 @@ def main():
     state = load_state()
     BUILD.mkdir(exist_ok=True)
 
-    # 1. What over-performed its own channel, and what have we already said?
-    candidates = research.find_topics(need("YOUTUBE_API_KEY"), cfg["research"])
+    # 1. Which niche is this run's, what over-performed in it, and what
+    #    are people searching for there?
+    niche = _todays_niche(cfg, state)
+    print(f"[niche] {niche['name']}")
+
+    search = {**cfg["research"], **niche}
+    candidates = research.find_topics(need("YOUTUBE_API_KEY"), search)
     if not candidates:
         sys.exit("research returned nothing -- check region/category and the API key")
     for c in candidates[:5]:
         ratio = f"{c['multiple']}x normal" if c["multiple"] else "trending"
         print(f"[research] {ratio:>12}  {c['title'][:70]!r}")
+
+    # Trending says what is being watched; autocomplete says what is being
+    # looked for. The second is the one with unmet demand in it.
+    searched = demand.searched_for(
+        niche.get("searches") or [], cfg["research"]["region"]
+    )
 
     script = script_gen.generate(
         need("GEMINI_API_KEY"),
@@ -127,6 +154,7 @@ def main():
         cfg["script"]["scenes"],
         cfg["script"]["shorts"],
         cfg["script"].get("fallback_models") or (),
+        searched,
     )
     scenes = script["scenes"]
     print(f"[script] {script['title']!r} -- {len(scenes)} scenes")
@@ -169,22 +197,58 @@ def main():
         scene["clip"] = clip
         print(f"[scene {i:02d}] {scene['duration']:5.1f}s  {scene['visual_query']}")
 
-    # 3. Long-form: concat everything, burn captions, attach narration.
-    segments, at = [], 0.0
+    # 3. Long-form: cards, concat, burn captions, attach narration.
+    brand = cfg.get("branding") or {}
+    clips = [s["clip"] for s in scenes]
+    waves = [s["wav"] for s in scenes]
+    intro_len = outro_len = 0.0
+
+    if brand.get("channel_name"):
+        reference = scenes[0]["wav"]        # match Piper's exact wav format
+        try:
+            seconds = float(brand.get("intro_seconds") or 0)
+            if seconds > 0:
+                card = BUILD / "intro.mp4"
+                render.card(card, seconds, vid["width"], vid["height"], vid["fps"],
+                            brand["channel_name"], brand.get("intro_subtitle", ""),
+                            BUILD)
+                clips.insert(0, card)
+                waves.insert(0, voice.silence(reference, BUILD / "intro.wav", seconds))
+                # Set last: the caption offset must only move once the clip
+                # it is offsetting against actually exists.
+                intro_len = seconds
+
+            seconds = float(brand.get("outro_seconds") or 0)
+            if seconds > 0:
+                card = BUILD / "outro.mp4"
+                render.card(card, seconds, vid["width"], vid["height"], vid["fps"],
+                            brand.get("outro_text", "Thanks for watching"),
+                            brand.get("outro_subtitle", ""), BUILD)
+                clips.append(card)
+                waves.append(voice.silence(reference, BUILD / "outro.wav", seconds))
+                outro_len = seconds
+        except RuntimeError as exc:
+            # drawtext needs a font fontconfig can resolve, which is the one
+            # part of the pipeline that varies by machine. Cards are
+            # decoration; losing them must not lose a finished video.
+            print(f"[render] branding cards skipped: {exc}")
+
+    # Captions start after the intro, or they run against the title card.
+    segments, at = [], intro_len
     for scene in scenes:
         segments.append((scene["narration"], at, scene["duration"]))
         at += scene["duration"]
 
     srt = BUILD / "long.srt"
     render.srt_for(segments, srt)
-    render.concat([s["clip"] for s in scenes], BUILD / "long_mute.mp4", BUILD, "v")
-    render.concat([s["wav"] for s in scenes], BUILD / "long.wav", BUILD, "a")
+    render.concat(clips, BUILD / "long_mute.mp4", BUILD, "v")
+    render.concat(waves, BUILD / "long.wav", BUILD, "a")
 
     long_mp4 = BUILD / "long.mp4"
     render.mux(
         BUILD / "long_mute.mp4", BUILD / "long.wav", srt, long_mp4, render.LONG_STYLE
     )
-    print(f"[render] long-form {at / 60:.1f} min")
+    print(f"[render] long-form {(at + outro_len) / 60:.1f} min")
 
     # 4. Publish the long-form, then the Shorts that point back at it.
     youtube = yt.client(
@@ -196,7 +260,9 @@ def main():
     # Where videos are filed can differ from where topics are mined: an
     # established channel keeps its own category even when the research
     # looks elsewhere.
-    upload_category = cfg["upload"].get("category_id") or cfg["research"]["category_id"]
+    upload_category = (cfg["upload"].get("category_id")
+                       or niche.get("category_id")
+                       or cfg["research"]["category_id"])
     # CC-BY imagery has to be credited; cc0/pdm does not, but crediting
     # everything is simpler than tracking which is which.
     description = (
@@ -245,6 +311,7 @@ def main():
     state["topics"].append(script["topic"])
     entry = {
         "date": date.today().isoformat(),
+        "niche": niche["name"],
         "topic": script["topic"],
         "title": script["title"],
         "long": long_id,

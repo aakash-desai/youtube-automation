@@ -32,6 +32,24 @@ def ensure_voice(name, dest_dir):
     return onnx
 
 
+def silence(like_wav, out_path, seconds):
+    """Write a silent wav byte-identical in format to an existing one.
+
+    Intro and outro cards need matching audio or the tracks desync. The
+    concat demuxer stream-copies, so a sample rate or channel count that
+    differs from Piper's output would corrupt the whole narration rather
+    than just the silent part. Copying the params guarantees a match.
+    """
+    with wave.open(str(like_wav)) as src:
+        params = src.getparams()
+
+    frames = max(0, int(seconds * params.framerate))
+    with wave.open(str(out_path), "wb") as dst:
+        dst.setparams(params)
+        dst.writeframes(b"\x00" * (frames * params.sampwidth * params.nchannels))
+    return out_path
+
+
 def synth(model, text, out_path, length_scale=1.0):
     """Render text to a wav file and return its duration in seconds."""
     subprocess.run(

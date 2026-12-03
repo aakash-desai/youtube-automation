@@ -19,11 +19,20 @@ multiple means the TOPIC pulled -- not that the channel is large:
 
 {candidates}
 
+These are phrases people are actively typing into YouTube search right
+now. They say what viewers want explained, which is not the same as what
+they happen to be watching:
+
+{searched}
+
 These are topics this channel has ALREADY covered -- do not repeat them:
 {covered}
 
-Pick the single strongest theme from that list and write an original
-explainer about it. Favour a high multiple over a high raw view count.
+Pick the single strongest theme from the over-performing list and write an
+original explainer about it. Favour a high multiple over a high raw view
+count. Where a search phrase above overlaps that theme, answer that phrase
+directly in the title and in scene 1 -- an existing question with a known
+audience beats a cleverer angle nobody is looking for.
 Do not react to or summarise any specific video; explain the underlying
 subject so the video is still watchable in a year.
 
@@ -105,11 +114,13 @@ def _ask(client, model, prompt):
     raise RuntimeError(f"{model} failed every attempt")
 
 
-def generate(api_key, model, candidates, covered, scenes, shorts, fallbacks=()):
+def generate(api_key, model, candidates, covered, scenes, shorts,
+             fallbacks=(), searched=()):
     client = genai.Client(api_key=api_key)
     prompt = PROMPT.format(
         candidates="\n".join(_candidate_line(c) for c in candidates),
         covered="\n".join(f"- {c}" for c in covered) or "- (nothing yet)",
+        searched="\n".join(f"- {s}" for s in searched) or "- (none found)",
         scenes=scenes,
         shorts=shorts,
     )
