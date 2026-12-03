@@ -32,7 +32,12 @@ research:
   limit: 15
 
 script:
-  model: gemini-2.5-flash
+  # Free-tier text models as of December 2026: gemini-3.8-flash,
+  # gemini-3.6-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite.
+  # 3.8-flash writes noticeably better than the Lite models and is still
+  # free, and one script a day is nowhere near any rate limit.
+  # gemini-2.5-flash was retired for new users on 1 December 2026.
+  model: gemini-3.8-flash
   # Target number of scenes. ~35s of narration each.
   scenes: 12
   # Scenes the model should flag as Shorts-worthy.

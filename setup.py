@@ -32,6 +32,7 @@ def bootstrap():
     for module, package in [
         ("requests", "requests"),
         ("nacl", "pynacl"),
+        ("yaml", "PyYAML"),
         ("google_auth_oauthlib", "google-auth-oauthlib"),
     ]:
         try:
@@ -66,7 +67,20 @@ def bootstrap():
 bootstrap()
 
 import requests  # noqa: E402
+import yaml  # noqa: E402
 from nacl import encoding, public  # noqa: E402
+
+# Google retires Gemini model ids on a schedule -- gemini-2.5-flash stopped
+# accepting new users on 1 December 2026. Read the id from config.yaml so
+# there is one place to change it, not two that can drift apart.
+FALLBACK_MODEL = "gemini-3.8-flash"
+
+
+def configured_model():
+    try:
+        return yaml.safe_load((ROOT / "config.yaml").read_text())["script"]["model"]
+    except Exception:
+        return FALLBACK_MODEL
 
 
 def ask(prompt, url=None):
@@ -86,16 +100,28 @@ def step(n, title):
 # --------------------------------------------------------------- validation
 
 def check_gemini(key):
+    model = configured_model()
     r = requests.post(
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        "gemini-2.5-flash:generateContent",
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{model}:generateContent",
         params={"key": key},
         json={"contents": [{"parts": [{"text": "Reply with the word ok."}]}]},
         timeout=30,
     )
-    if r.status_code != 200:
-        return f"HTTP {r.status_code}: {r.text[:200]}"
-    return None
+    if r.status_code == 200:
+        return None
+
+    body = r.text[:300]
+    # A retired model reads as a key problem unless the cause is named.
+    if "no longer available" in body or "not found" in body.lower():
+        return (f"model {model!r} was rejected by Google:\n    {body}\n"
+                f"    The key may be fine -- set script.model in config.yaml "
+                f"to a current model and re-run.")
+    if "PERMISSION_DENIED" in body or r.status_code == 403:
+        return (f"HTTP {r.status_code}: {body}\n"
+                f"    Usually an API-key restriction that omits Generative "
+                f"Language API, or the YouTube key pasted by mistake.")
+    return f"HTTP {r.status_code}: {body}"
 
 
 def check_youtube(key):

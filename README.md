@@ -244,6 +244,34 @@ while still letting an audience form.
 
 Set it to `"0"` for the unfiltered chart if you want to see for yourself.
 
+## Gemini model ids expire
+
+Google retires model ids on a schedule, and a retired one fails in a way
+that looks like a bad API key. `gemini-2.5-flash` stopped accepting new
+users on **1 December 2026**; existing callers were rerouted, new keys were
+refused outright.
+
+The id lives in `config.yaml` as `script.model`, and `setup.py` reads it
+from there rather than hardcoding its own copy, so there is one place to
+change.
+
+Free-tier text models as of December 2026:
+
+| Model | Notes |
+|---|---|
+| `gemini-3.8-flash` | **default** — best free writing quality |
+| `gemini-3.6-flash` | `gemini-3.5-flash` routes here |
+| `gemini-3.5-flash-lite` | what Google suggests replacing 2.5-flash with |
+| `gemini-3.1-flash-lite` | cheapest |
+
+Google suggests 3.5-flash-lite as the 2.5-flash replacement, but Lite models
+write noticeably worse and script quality is already the weakest part of
+this pipeline. One script a day is nowhere near any rate limit, so there is
+no reason not to use the better free model.
+
+If a run fails with "no longer available to new users", set `script.model`
+to a current id and re-run — the key is fine.
+
 ## Tuning
 
 Everything lives in `config.yaml`.
