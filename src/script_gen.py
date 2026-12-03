@@ -30,9 +30,18 @@ These are topics this channel has ALREADY covered -- do not repeat them:
 
 Pick the single strongest theme from the over-performing list and write an
 original explainer about it. Favour a high multiple over a high raw view
-count. Where a search phrase above overlaps that theme, answer that phrase
-directly in the title and in scene 1 -- an existing question with a known
-audience beats a cleverer angle nobody is looking for.
+count.
+
+Use the search phrases only to judge what viewers already want to
+understand about that theme, and answer that curiosity inside the script.
+Do NOT reuse a search phrase as your topic or title -- those phrases are
+broad, already saturated, and the resulting video competes with every
+large channel in the niche.
+
+Avoid rankings and "best of" lists. They date within months, they are the
+most contested format on the platform, and a list of titles cannot be
+narrated over stock imagery without sounding empty. Choose one specific
+question, mechanism, story or decision and go deep on it instead.
 Do not react to or summarise any specific video; explain the underlying
 subject so the video is still watchable in a year.
 

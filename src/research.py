@@ -101,12 +101,19 @@ def _video_stats(api_key, video_ids):
         batch = video_ids[i:i + 50]
         items = _get(
             api_key, "videos",
-            part="snippet,statistics,contentDetails",
+            part="snippet,statistics,contentDetails,liveStreamingDetails",
             id=",".join(batch), maxResults=50,
         ).get("items", [])
         for v in items:
             # Live and upcoming streams have no meaningful duration or views.
             if v["snippet"].get("liveBroadcastContent") not in (None, "none"):
+                continue
+            # An *ended* stream reports liveBroadcastContent "none" and looks
+            # like an ordinary upload. A 24/7 loop accumulates views for days
+            # and lands at 20x the channel's median with no topic behind it.
+            # liveStreamingDetails is present only on broadcasts, so it is
+            # the reliable signal; the part costs no extra quota.
+            if v.get("liveStreamingDetails"):
                 continue
             out.append({
                 "id": v["id"],
@@ -161,6 +168,34 @@ def _outliers_for_channel(videos, cfg):
     return found
 
 
+# At most this many candidates from any one channel. Without it a single
+# prolific channel fills the shortlist and the model has one theme to pick
+# from dressed up as several.
+PER_CHANNEL = 3
+
+
+def _shortlist(outliers, limit):
+    """Strongest first, one entry per title, capped per channel.
+
+    Channels re-upload under identical titles -- daily stream VODs, episodic
+    series -- so the same title can occupy half the shortlist at three
+    different multiples while offering the model exactly one idea.
+    """
+    seen, per_channel, kept = set(), {}, []
+    for v in outliers:
+        title = " ".join(v["title"].lower().split())
+        if title in seen:
+            continue
+        if per_channel.get(v["channel"], 0) >= PER_CHANNEL:
+            continue
+        seen.add(title)
+        per_channel[v["channel"]] = per_channel.get(v["channel"], 0) + 1
+        kept.append(v)
+        if len(kept) >= limit:
+            break
+    return kept
+
+
 def find_topics(api_key, cfg):
     """Return candidate topics, strongest signal first.
 
@@ -197,7 +232,7 @@ def find_topics(api_key, cfg):
 
     if outliers:
         outliers.sort(key=lambda v: v["multiple"], reverse=True)
-        return outliers[:cfg["limit"]]
+        return _shortlist(outliers, cfg["limit"])
 
     # Nothing cleared the bar -- rather than lose the day, fall back to the
     # plain trending chart with no baseline attached.
