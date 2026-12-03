@@ -46,6 +46,19 @@ def statuses(youtube, video_ids):
     return found
 
 
+def set_thumbnail(youtube, video_id, path):
+    """Attach a custom thumbnail.
+
+    Covered by the youtube.upload scope already held, so this needs no
+    re-authorisation. It does need a phone-verified channel: on an
+    unverified one Google returns 403 and the auto-picked frame stays.
+    """
+    youtube.thumbnails().set(
+        videoId=video_id,
+        media_body=MediaFileUpload(str(path), mimetype="image/jpeg"),
+    ).execute()
+
+
 def upload(youtube, path, title, description, tags, privacy, category_id="28"):
     """Upload one video, resuming through transient network errors."""
     request = youtube.videos().insert(

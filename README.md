@@ -18,7 +18,7 @@ pick today's niche  ->  outlier research + search demand  ->  script (12 scenes)
                                                       |
                  intro card + scenes + outro card, burned captions
                                                       |
-                     upload long-form  ->  cut Shorts from flagged scenes
+            upload long-form  ->  thumbnail  ->  cut Shorts from flagged scenes
                                                       |
                                    commit state/published.json
 ```
@@ -146,7 +146,7 @@ inside all of them with room to spare:
 |---|---|---|
 | `videos.insert` | 100 | ~4 (one long-form + ~3 Shorts) |
 | `search.list` | 100 | **0** — research deliberately avoids it |
-| everything else | 10,000 units | ~20-30 |
+| everything else | 10,000 units | ~70-80 (`thumbnails.set` alone is 50) |
 
 ## Setup
 
@@ -329,6 +329,35 @@ heavy use. One run makes one request per seed, so 2-4 seeds per niche. A
 failing seed is skipped rather than raising — demand is a bonus signal,
 never a reason to lose the day's video.
 
+## Thumbnails
+
+YouTube's auto-picked frame is weak, and on a mixed-niche channel the
+thumbnail is doing most of the work of saying what the video is.
+
+Each run builds one from **scene 0's still** — already downloaded, already
+CC-licensed, already credited in the description, so it costs nothing extra
+and raises no new licence question. It is cropped to 1280x720, darkened with
+a scrim across the bottom, and captioned with a `thumbnail_text` the script
+model returns alongside the title: 2-4 words meant to sharpen the title's
+promise rather than repeat it. If the model omits the field, the first four
+words of the title are used.
+
+Two details:
+
+- **Font size is computed, not fixed.** `drawtext` does no wrapping and
+  silently runs text off the frame, so the text is wrapped to 13 characters
+  a line (3 lines maximum, overflow truncated) and the size is derived from
+  the longest line.
+- **It needs a phone-verified channel.** `thumbnails.set` returns 403 on an
+  unverified one. It is covered by the `youtube.upload` scope you already
+  hold, so no re-authorisation is needed.
+
+Both failure paths — ffmpeg refusing the filter, Google refusing the upload
+— are caught and logged as `[thumb] skipped:`. By then the video is live;
+losing the thumbnail must not look like a failed run.
+
+**Shorts get no thumbnail.** The Shorts feed renders its own frame.
+
 ## Branding cards
 
 `branding:` puts a title card at the front of the long-form video and a
@@ -482,5 +511,6 @@ To render without publishing, comment out the two `yt.upload` calls in
   runs before you flip privacy to public. The `mystery` niche is the one to
   watch hardest: unsolved-case content is exactly where a model will state a
   rumour as fact.
-- **No thumbnails.** YouTube auto-picks a frame, which is weak. Generating a
-  thumbnail is the highest-value next addition.
+- **Thumbnails are a photo plus text.** No faces, no arrows, no cut-outs —
+  the things that actually drive click-through on a competitive niche. It
+  beats an auto-picked frame and nothing more.

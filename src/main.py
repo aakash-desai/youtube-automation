@@ -63,6 +63,25 @@ def _todays_niche(cfg, state):
     return niches[len(state["videos"]) % len(niches)]
 
 
+def _set_thumbnail(youtube, video_id, script, still, brand):
+    """Build a thumbnail from the opening still and attach it.
+
+    Never fatal. By the time this runs the video is already live, and the
+    two ways it can fail are both survivable: ffmpeg's drawtext needs a
+    font fontconfig can resolve, and thumbnails.set needs a phone-verified
+    channel. Either way YouTube keeps its auto-picked frame.
+    """
+    # The model is asked for thumbnail_text but does not always return it.
+    text = script.get("thumbnail_text") or " ".join(script["title"].split()[:4])
+    path = BUILD / "thumb.jpg"
+    try:
+        render.thumbnail(still, path, text, brand.get("channel_name", ""), BUILD)
+        yt.set_thumbnail(youtube, video_id, path)
+        print(f"[thumb] set {text!r}")
+    except Exception as exc:
+        print(f"[thumb] skipped: {exc}")
+
+
 def _credits_block(images):
     """Image attribution for the description.
 
@@ -274,6 +293,10 @@ def main():
         script["tags"], privacy, upload_category,
     )
     print(f"[upload] long-form https://youtu.be/{long_id}")
+
+    # Long-form only: the Shorts feed renders its own frame and largely
+    # ignores a custom thumbnail.
+    _set_thumbnail(youtube, long_id, script, scenes[0]["still"], brand)
 
     short_ids = []
     for i, scene in enumerate(scenes):

@@ -83,6 +83,82 @@ def card(out, seconds, width, height, fps, title, subtitle="", workdir="."):
     ])
 
 
+# Thumbnails. YouTube wants 1280x720 and rejects anything over 2MB; a JPEG
+# at this size and quality lands around 300KB.
+THUMB_W, THUMB_H = 1280, 720
+THUMB_CHARS = 13          # characters per line before wrapping
+THUMB_LINES = 3
+
+
+def _wrap(text, width, max_lines):
+    """Greedy wrap. drawtext does no wrapping of its own."""
+    lines, current = [], ""
+    for word in (text or "").split():
+        trial = f"{current} {word}".strip()
+        if current and len(trial) > width:
+            lines.append(current)
+            current = word
+        else:
+            current = trial
+    if current:
+        lines.append(current)
+
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        lines[-1] += "..."
+    return lines
+
+
+def thumbnail(src, out, text, channel="", workdir="."):
+    """A scene still, darkened, with large text across the bottom.
+
+    The still is already downloaded and already credited in the
+    description, so this costs nothing extra and raises no new licence
+    question.
+    """
+    work = Path(workdir)
+    lines = _wrap(text, THUMB_CHARS, THUMB_LINES)
+    if not lines:
+        raise ValueError("thumbnail text is empty")
+
+    # DejaVu Sans averages roughly 0.6em per character, so size the text to
+    # the longest line rather than guessing and overflowing the frame.
+    longest = max(len(line) for line in lines)
+    size = max(44, min(112, int((THUMB_W - 140) / (0.6 * longest))))
+
+    text_file = work / "thumb_text.txt"
+    text_file.write_text("\n".join(lines), encoding="utf-8")
+
+    scrim_top = int(THUMB_H * 0.42)
+    layers = [
+        f"scale={THUMB_W}:{THUMB_H}:force_original_aspect_ratio=increase",
+        f"crop={THUMB_W}:{THUMB_H}",
+        # Stock photos are unpredictably bright. A scrim keeps white text
+        # legible without having to measure the image.
+        f"drawbox=x=0:y={scrim_top}:w=iw:h={THUMB_H - scrim_top}"
+        f":color=black@0.5:t=fill",
+        f"drawtext=font='{CARD_FONT}':textfile='{text_file.as_posix()}'"
+        f":fontcolor=white:fontsize={size}:line_spacing={int(size * 0.18)}"
+        f":borderw={max(3, size // 16)}:bordercolor=black"
+        f":x=56:y=h-56-text_h",
+    ]
+
+    if channel:
+        channel_file = work / "thumb_channel.txt"
+        channel_file.write_text(channel, encoding="utf-8")
+        layers.append(
+            f"drawtext=font='{CARD_FONT}':textfile='{channel_file.as_posix()}'"
+            f":fontcolor=0xFFD166:fontsize=38:borderw=3:bordercolor=black"
+            f":x=56:y=46"
+        )
+
+    run([
+        "ffmpeg", "-y", "-i", str(src),
+        "-vf", ",".join(layers),
+        "-frames:v", "1", "-q:v", "3", str(out),
+    ])
+
+
 def still_clip(src, out, seconds, width, height, fps, zoom_in=True):
     """Animate a still into a clip of exactly `seconds` (Ken Burns).
 

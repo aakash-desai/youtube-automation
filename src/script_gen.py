@@ -47,10 +47,16 @@ Each scene needs a "visual_query": two or three common English words for a
 stock-footage search (e.g. "server room", "city traffic night"). Use literal
 physical subjects, never abstractions like "innovation" or "the future".
 
+"thumbnail_text" is 2 to 4 words, 24 characters or fewer in total, set in
+huge type over a photo. It must sharpen the title's promise rather than
+repeat its wording, and read at a glance on a phone. No punctuation except
+a question mark.
+
 Return ONLY this JSON, no markdown fence:
 
 {{
   "title": "clickable title, under 70 characters",
+  "thumbnail_text": "2 to 4 words",
   "description": "2-3 sentence YouTube description",
   "tags": ["8 to 12 lowercase tags"],
   "topic": "short slug naming the theme, for the dedupe list",
