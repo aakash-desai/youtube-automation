@@ -182,18 +182,44 @@ in / 2K out — roughly **$0.0012 per video**. Swap the body of
 `script_gen.generate()` for an `anthropic.Anthropic()` call; the prompt and the
 JSON shape it returns stay exactly the same.
 
-## Testing locally
+## Running setup from a Mac
 
-You need ffmpeg on PATH (not currently installed on this machine — grab it from
-[gyan.dev](https://www.gyan.dev/ffmpeg/builds/) on Windows). Then:
+Setup is the only part that has to run on your own machine; the pipeline
+itself runs on GitHub's Ubuntu runners. **Use a virtual environment** —
+Homebrew and system Python both refuse package installs under PEP 668, and
+`setup.py` needs to install three packages:
 
 ```bash
+git clone git@github.com:<owner>/<repo>.git && cd <repo>
+python3 -m venv .venv && source .venv/bin/activate
+python setup.py
+```
+
+You do **not** need ffmpeg or Piper locally for this — only to render.
+`setup.py` opens a browser for the Google sign-in and listens on a random
+localhost port for the redirect, which works the same on macOS.
+
+## Testing locally
+
+Optional, and only if you want to watch a render. Needs ffmpeg on PATH:
+
+```bash
+brew install ffmpeg                       # macOS
+# Windows: https://www.gyan.dev/ffmpeg/builds/
+# Linux:   sudo apt install ffmpeg fonts-dejavu-core
+
 pip install -r requirements.txt
 export GEMINI_API_KEY=... PEXELS_API_KEY=... YOUTUBE_API_KEY=...
 
 python src/research.py   # topic picking only: seconds, no render, no upload
 python src/main.py       # the whole pipeline
 ```
+
+On macOS the burned-in captions fall back to a substitute font, because
+`render.py` asks for **DejaVu Sans** and macOS does not ship it. The CI
+runner installs `fonts-dejavu-core`, so what you see locally is not quite
+what Actions produces. For a faithful local preview:
+`brew install --cask font-dejavu`.
 
 Start with `src/research.py`. It needs only `YOUTUBE_API_KEY`, costs a handful
 of quota units, and is the fastest way to tell whether your channel list and

@@ -39,11 +39,28 @@ def bootstrap():
         except ImportError:
             need.append(package)
 
-    if need:
-        print(f"Installing {', '.join(need)} ...")
-        subprocess.run(
-            [sys.executable, "-m", "pip", "install", "-q", *need], check=True
+    if not need:
+        return
+
+    print(f"Installing {', '.join(need)} ...")
+    result = subprocess.run(
+        [sys.executable, "-m", "pip", "install", "-q", *need],
+        capture_output=True, text=True,
+    )
+    if result.returncode == 0:
+        return
+
+    # Homebrew and system Python on macOS (and Debian) refuse to install into
+    # themselves under PEP 668. The error text is cryptic, so translate it.
+    if "externally-managed-environment" in (result.stderr + result.stdout):
+        sys.exit(
+            "\nThis Python refuses package installs (PEP 668). Use a virtual\n"
+            "environment, then run setup again:\n\n"
+            "    python3 -m venv .venv\n"
+            "    source .venv/bin/activate\n"
+            "    python setup.py\n"
         )
+    sys.exit(f"\npip install failed:\n{result.stderr or result.stdout}")
 
 
 bootstrap()
