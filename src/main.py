@@ -364,6 +364,7 @@ def main():
                     picture = footage.fetch_clip(
                         footage_keys, scene["visual_query"], src,
                         vid["orientation"], used_images,
+                        width=vid["width"], height=vid["height"],
                     )
                     render.video_clip(src, clip, span,
                                       vid["width"], vid["height"], vid["fps"])

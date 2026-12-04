@@ -44,6 +44,17 @@ PAGE = 15
 # than once inside a single scene segment and the repeat becomes obvious.
 MIN_SECONDS = 4
 
+# How far a clip may be enlarged to fill the frame. Commons carries a lot
+# of genuinely old, genuinely small footage, and nothing in its metadata
+# says "this looks bad" -- only the pixel count does. At 1920x1080 this
+# keeps 720p and 960x720 and rejects 640x480, which would need 2.25x and
+# arrives on screen visibly soft.
+#
+# A rejected clip is not a lost shot: the scene falls back to a generated
+# still, which is sharp. Trading a mushy moving shot for a crisp still is
+# the right way round.
+MAX_UPSCALE = 2.0
+
 # Wikimedia's User-Agent policy requires automated clients to identify
 # themselves with a way to reach whoever runs them. A generic agent is
 # answered with 429 on every file download; the same request with a
@@ -93,7 +104,9 @@ def _pexels(key, query, orientation, timeout):
             continue
         found.append({"id": f"pexels:{v['id']}", "url": best["link"],
                       "credit": f"{v.get('user', {}).get('name', 'Pexels')} (Pexels)",
-                      "source": v.get("url", "")})
+                      "source": v.get("url", ""),
+                      "width": best.get("width") or 0,
+                      "height": best.get("height") or 0})
     return found
 
 
@@ -121,7 +134,8 @@ def _pixabay(key, query, orientation, timeout):
                 continue
             found.append({"id": f"pixabay:{hit['id']}", "url": v["url"],
                           "credit": f"{hit.get('user', 'Pixabay')} (Pixabay)",
-                          "source": hit.get("pageURL", "")})
+                          "source": hit.get("pageURL", ""),
+                          "width": w, "height": h})
             break
     return found
 
@@ -183,6 +197,7 @@ def _commons(_key, query, orientation, timeout):
             "url": info["url"],
             "credit": f"{author} ({meta.get('LicenseShortName', {}).get('value', 'CC')}, via Wikimedia Commons)",
             "source": page.get("title", ""),
+            "width": w, "height": h,
         })
     return found
 
@@ -195,11 +210,43 @@ PROVIDERS = (("pexels", _pexels), ("pixabay", _pixabay), ("commons", _commons))
 KEYLESS = {"commons"}
 
 
+def _rank(candidates, width, height):
+    """Drop clips too small to enlarge cleanly, best remaining first.
+
+    Two things decide how a clip lands on screen, and neither is what
+    the search ranked it by:
+
+    `upscale` is how far it must be enlarged to fit, which sets how soft
+    it looks. `bars` is how far its shape is from the target's, which
+    sets how much blurred filler shows down the sides.
+
+    Sorting on both means a 1080p 16:9 clip beats a 720p 4:3 one even if
+    Commons listed the 4:3 first -- which it often does, because its
+    search ranks by text relevance and knows nothing about either.
+    """
+    scored = []
+    for item in candidates:
+        w, h = item.get("width") or 0, item.get("height") or 0
+        if not w or not h:
+            continue
+        upscale = min(width / w, height / h)
+        if upscale > MAX_UPSCALE:
+            continue
+        bars = abs((w / h) - (width / height))
+        scored.append((max(upscale, 1.0), bars, item))
+
+    scored.sort(key=lambda s: (round(s[0], 2), round(s[1], 2)))
+    return [item for _, _, item in scored]
+
+
 def fetch_clip(keys, query, out_path, orientation="landscape",
-               used_ids=(), timeout=120):
+               used_ids=(), timeout=120, width=1920, height=1080):
     """Download one stock clip for `query`. Returns a provenance dict.
 
     `keys` is {"pexels": ..., "pixabay": ...}; either may be missing.
+    `width`/`height` are the video being built, used to reject clips too
+    small to enlarge cleanly and to prefer ones that need no filler.
+
     Raises LookupError when no provider has a usable clip, which is the
     caller's signal to fall back to a generated still.
     """
@@ -214,6 +261,11 @@ def fetch_clip(keys, query, out_path, orientation="landscape",
             # One provider being down or rate limited is not fatal while
             # another, or the generated-image fallback, remains.
             print(f"[footage] {name}: {exc}")
+
+    found = len(candidates)
+    candidates = _rank(candidates, width, height)
+    if found and not candidates:
+        print(f"[footage] {found} hit(s) for {query!r}, all too small to use")
 
     for item in candidates:
         if item["id"] in used_ids:

@@ -233,10 +233,20 @@ def still_clip(src, out, seconds, width, height, fps, motion=0):
 def video_clip(src, out, seconds, width, height, fps):
     """Cut real footage to exactly `seconds` at the project's format.
 
-    Every setting here is chosen to match still_clip and card byte for
-    byte in codec terms -- same encoder, pixel format, frame rate and
-    SAR -- because the concat demuxer stream-copies and will not join
-    clips whose parameters differ.
+    The whole source frame is kept. Scaling to cover the target and
+    cropping the overflow is the obvious approach and it is wrong here:
+    Commons is largely archival 4:3, and covering 16:9 from 4:3 throws
+    away 25% of the picture height -- measured -- while a square source
+    loses 44%. Subjects end up cropped out of frame.
+
+    So the frame is fitted inside the target instead, and the gap is
+    filled with a blurred, zoomed copy of the same frame rather than
+    black bars. A true 16:9 source fits exactly and never sees the
+    background at all, so this costs nothing in the common case.
+
+    Every output setting matches still_clip and card -- same encoder,
+    pixel format, frame rate and SAR -- because the concat demuxer
+    stream-copies and will not join clips whose parameters differ.
 
     -stream_loop repeats a clip shorter than the segment rather than
     leaving a freeze at the end; -an drops the stock soundtrack, which
@@ -245,10 +255,18 @@ def video_clip(src, out, seconds, width, height, fps):
     run([
         "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(src),
         "-t", f"{seconds:.3f}", "-an",
-        "-vf", (
-            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height},fps={fps},setsar=1"
+        "-filter_complex", (
+            f"[0:v]split=2[bg][fg];"
+            # Background: cover, then blur hard enough that no detail
+            # reads as a second picture competing with the real one.
+            f"[bg]scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},boxblur=24:2,eq=brightness=-0.12[blur];"
+            # Foreground: the entire frame, untouched apart from scale.
+            f"[fg]scale={width}:{height}:force_original_aspect_ratio=decrease[clip];"
+            f"[blur][clip]overlay=(W-w)/2:(H-h)/2,"
+            f"fps={fps},setsar=1[v]"
         ),
+        "-map", "[v]",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
         "-pix_fmt", "yuv420p", str(out),
     ])

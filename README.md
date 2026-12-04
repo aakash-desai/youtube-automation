@@ -459,13 +459,46 @@ Set `video.footage: false` to turn footage off outright.
 
 ### What Commons actually gives you
 
-It is an archive, not a stock library, so coverage is uneven: "remote
-island" returned 12 usable clips, "computer server room" returned 1. The
-licence filter only accepts public domain, CC0 and plain CC BY. **BY-SA is
-deliberately excluded** — cutting a share-alike clip into a video arguably
-makes the whole video a derivative that must also be BY-SA, which does not
-sit well with a monetised channel. NC is excluded for the same reason.
-Every clip used is credited in the description.
+It is an archive, not a stock library, and that shapes everything about
+how its clips have to be handled. On the first real run it filled **31 of
+36 shots**, but the clips it returns are old, small and mostly 4:3.
+
+**Licence.** Only public domain, CC0 and plain CC BY are accepted. BY-SA
+is deliberately excluded — cutting a share-alike clip into a video
+arguably makes the whole video a derivative that must also be BY-SA,
+which does not sit well with a monetised channel. NC likewise. Every clip
+used is credited in the description.
+
+**Resolution.** Commons metadata says nothing about whether a clip looks
+good; only its pixel count does. A clip is rejected if filling the frame
+would mean enlarging it more than `MAX_UPSCALE` (2x), which keeps 720p
+and 960x720 and drops 640x480. A rejected clip is not a lost shot — the
+scene falls back to a generated still, and a crisp still beats a mushy
+moving one.
+
+**Shape.** Candidates are then ranked by how far they must be enlarged
+and how far their shape is from 16:9, because Commons ranks by text
+relevance and knows about neither. A 1080p 16:9 clip wins over a 720p 4:3
+one even when the 4:3 was listed first.
+
+### Why footage is fitted, not cropped
+
+Scaling a clip to cover the frame and cropping the overflow is the
+obvious approach, and it was the original one. It is wrong for an
+archive. Measured against the real filter chain:
+
+| Source | Shape | Frame discarded by cover-crop |
+|---|---|---|
+| 1920×1080 | 16:9 | 0% |
+| 1280×960, 640×480 | 4:3 | **25% of the height** |
+| 1080×1080 | 1:1 | **44% of the height** |
+
+With a test pattern that has a border and corner markers, cover-crop
+removed the markers *and* the source's own edges entirely — subjects were
+being cut out of frame. So `video_clip` fits the whole frame inside the
+target instead and fills the gap with a blurred, darkened copy of the
+same frame rather than black bars. A true 16:9 source fits exactly and
+never shows the background, so this costs nothing in the common case.
 
 **Media sites are often blocked on corporate networks**, which makes local
 testing misleading. On one tested office network Pixabay, Coverr and
