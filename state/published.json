@@ -1,6 +1,7 @@
 {
   "topics": [
-    "best ps5 games"
+    "best ps5 games",
+    "star-wars-starfighter-dogfight-physics"
   ],
   "videos": [
     {
@@ -110,6 +111,308 @@
           "openverse": "https://api.openverse.org/v1/images/1f9238eb-cd54-42ab-a636-840cdfc6280b/",
           "source": "https://www.flickr.com/photos/115357548@N08/55614689964",
           "query": "living room couch"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "niche": "anime",
+      "topic": "star-wars-starfighter-dogfight-physics",
+      "title": "Why Star Wars Fighters Fly Like World War II Planes",
+      "long": "-9LAzHYbsUU",
+      "shorts": [
+        "aqyvRIy3kVw",
+        "6WCmZDXyahA",
+        "L2nbW4UkoOo"
+      ],
+      "images": [
+        {
+          "id": "generated:airplane banking, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic digital illustration, dramatic lighting, rich saturated colour, shallow depth of field, no text, no words, no watermark, no logos, no human faces in close-up. airplane banking, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:airplane banking, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic digital illustration, dramatic lighting, rich saturated colour, shallow depth of field, no text, no words, no watermark, no logos, no human faces in close-up. airplane banking, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:airplane banking, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic digital illustration, dramatic lighting, rich saturated colour, shallow depth of field, no text, no words, no watermark, no logos, no human faces in close-up. airplane banking, close-up detail",
+          "generated": true
+        },
+        {
+          "id": "commons:114795837",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/As%C3%AD_fue_la_cobertura_de_Todo_Noticias_en_Base_Marambio_hace_25_a%C3%B1os.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Todo Noticias (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:As\u00ed fue la cobertura de Todo Noticias en Base Marambio hace 25 a\u00f1os.webm",
+          "query": "airplane wing",
+          "footage": true
+        },
+        {
+          "id": "commons:174326374",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/F-8_The_Story_of_the_Flying_Wing_%285867379069%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "San Diego Air &amp; Space Museum Archives (Public domain, via Wikimedia Commons)",
+          "source": "File:F-8 The Story of the Flying Wing (5867379069).webm",
+          "query": "airplane wing",
+          "footage": true
+        },
+        {
+          "id": "commons:187627132",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/NASA_Uses_Wind_Tunnel_to_Test_Advanced_Air_Mobility_Aircraft_Wing_%28LRC_2025_B714_V_RVLT_Project_14x22_Wind_Tunnel_Tiltwing_Test_Video_for_Public_Affairs_V0002068%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA Langley Research Center (Public domain, via Wikimedia Commons)",
+          "source": "File:NASA Uses Wind Tunnel to Test Advanced Air Mobility Aircraft Wing (LRC 2025 B714 V RVLT Project 14x22 Wind Tunnel Tiltwing Test Video for Public Affairs V0002068).webm",
+          "query": "airplane wing",
+          "footage": true
+        },
+        {
+          "id": "commons:164472656",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Frozen_Lake_Baikal_in_the_Middle_of_a_Siberian_Winter_%28CIRA_2024-01-29_-_labels%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "JPSS imagery: CSU/CIRA &amp; NOAA/NESDIS (Public domain, via Wikimedia Commons)",
+          "source": "File:Frozen Lake Baikal in the Middle of a Siberian Winter (CIRA 2024-01-29 - labels).webm",
+          "query": "frozen lake",
+          "footage": true
+        },
+        {
+          "id": "commons:164472679",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Frozen_Lake_Baikal_in_the_Middle_of_a_Siberian_Winter_%28CIRA_2024-01-29_-_nolabels%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "JPSS imagery: CSU/CIRA &amp; NOAA/NESDIS (Public domain, via Wikimedia Commons)",
+          "source": "File:Frozen Lake Baikal in the Middle of a Siberian Winter (CIRA 2024-01-29 - nolabels).webm",
+          "query": "frozen lake",
+          "footage": true
+        },
+        {
+          "id": "commons:164614086",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Frozen_Lakes_and_Rivers_Dot_the_Northern_Plains_%28CIRA_2024-02-01_-_nolabels%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "JPSS imagery: CSU/CIRA &amp; NOAA/NESDIS (Public domain, via Wikimedia Commons)",
+          "source": "File:Frozen Lakes and Rivers Dot the Northern Plains (CIRA 2024-02-01 - nolabels).webm",
+          "query": "frozen lake",
+          "footage": true
+        },
+        {
+          "id": "commons:186496029",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/F-35_Lightning_II_fighter_jet_hit_over_Iran_2026.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Iranian Revolutionary Guard air defense forces (CC BY 4.0, via Wikimedia Commons)",
+          "source": "File:F-35 Lightning II fighter jet hit over Iran 2026.webm",
+          "query": "fighter jets",
+          "footage": true
+        },
+        {
+          "id": "commons:191221642",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Flight_Demonstration_of_the_FA-50PH_Fighter_Jet_and_ride_of_Philippines_President_Bongbong_Marcos_in_Clark_Airbase_-_7_March_2023.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Philippine Government - Radio Television Malaca\u00f1ang (Public domain, via Wikimedia Commons)",
+          "source": "File:Flight Demonstration of the FA-50PH Fighter Jet and ride of Philippines President Bongbong Marcos in Clark Airbase - 7 March 2023.webm",
+          "query": "fighter jets",
+          "footage": true
+        },
+        {
+          "id": "commons:45042815",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Lt._Col._Rebecca_Ohm%2C_First_180th_FW_Female_Fighter_Pilot_%28DOD_102291859%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Video by Staff Sgt. Amber Williams and Tech. Sgt. George Wolfe (Public domain, via Wikimedia Commons)",
+          "source": "File:Lt. Col. Rebecca Ohm, First 180th FW Female Fighter Pilot (DOD 102291859).webm",
+          "query": "fighter jets",
+          "footage": true
+        },
+        {
+          "id": "commons:61274426",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Hahnweide_Vintage_Air_Show_2011_-_B-25_And_P-38.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "LEJ.approach/dvldi (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Hahnweide Vintage Air Show 2011 - B-25 And P-38.ogv",
+          "query": "vintage aircraft",
+          "footage": true
+        },
+        {
+          "id": "commons:61274521",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Hahnweide_Vintage_Air_Show_2011_-_Grumman_TBM-3_Avenger_%28Sorry_For_The_Static_Prop_%3B%29%29.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "LEJ.approach/dvldi (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Hahnweide Vintage Air Show 2011 - Grumman TBM-3 Avenger (Sorry For The Static Prop ;)).ogv",
+          "query": "vintage aircraft",
+          "footage": true
+        },
+        {
+          "id": "commons:61324869",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Hahnweide_Vintage_Air_Show_2011_-_Messerschmitt_Bf-109.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "LEJ.approach/dvldi (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Hahnweide Vintage Air Show 2011 - Messerschmitt Bf-109.ogv",
+          "query": "vintage aircraft",
+          "footage": true
+        },
+        {
+          "id": "commons:142990002",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/4K_Video_of_Colorful_Liquid_in_Space.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA Johnson (Public domain, via Wikimedia Commons)",
+          "source": "File:4K Video of Colorful Liquid in Space.webm",
+          "query": "astronaut floating",
+          "footage": true
+        },
+        {
+          "id": "commons:147162396",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Close_Enough_to_Hug_%2816912110270%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "geckzilla (CC BY 2.0, via Wikimedia Commons)",
+          "source": "File:Close Enough to Hug (16912110270).webm",
+          "query": "astronaut floating",
+          "footage": true
+        },
+        {
+          "id": "commons:148146379",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/KSC-04-S-00301_%28ksc_081704_robonaut%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA Kennedy Space Center (Public domain, via Wikimedia Commons)",
+          "source": "File:KSC-04-S-00301 (ksc 081704 robonaut).webm",
+          "query": "astronaut floating",
+          "footage": true
+        },
+        {
+          "id": "commons:6966886",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/1946-01-31_Radar_makes_Round_Trip_To_Moon.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "This movie is part of the collection: Universal Newsreels, Universal Studios (Public domain, via Wikimedia Commons)",
+          "source": "File:1946-01-31 Radar makes Round Trip To Moon.ogv",
+          "query": "radar screen",
+          "footage": true
+        },
+        {
+          "id": "commons:152903136",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Chaff_Launcher_%E2%80%93_Arleigh_Burke-Class_Guided-Missile_Destroyer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Petty Officer Christian Senyk, USN (Public domain, via Wikimedia Commons)",
+          "source": "File:Chaff Launcher \u2013 Arleigh Burke-Class Guided-Missile Destroyer.webm",
+          "query": "radar screen",
+          "footage": true
+        },
+        {
+          "id": "commons:22473519",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Radar-Tracking-and-Motion-Sensitive-Cameras-on-Flowers-Reveal-the-Development-of-Pollinator-Multi-pbio.1001392.s006.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Lihoreau M, Raine N, Reynolds A, Stelzer R, Lim K, Smith A, Osborne J, Chittka L (CC BY 2.5, via Wikimedia Commons)",
+          "source": "File:Radar-Tracking-and-Motion-Sensitive-Cameras-on-Flowers-Reveal-the-Development-of-Pollinator-Multi-pbio.1001392.s006.ogv",
+          "query": "radar screen",
+          "footage": true
+        },
+        {
+          "id": "commons:151565693",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/ABoVE_Summer_2022_B-Roll_%28SVS14222_-_Cockpit_1080%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA's Scientific Visualization Studio - KBR Wyle Services, LLC/Katie Jepson, Global Science and Technology, Inc./Elizabeth Hoy, SSAI/Peter Griffith, KBR Wyle Services, LLC/Sofie Bates, ADNET Systems, Inc./Aaron E. Lepsch (Public domain, via Wikimedia Commons)",
+          "source": "File:ABoVE Summer 2022 B-Roll (SVS14222 - Cockpit 1080).webm",
+          "query": "cockpit controls",
+          "footage": true
+        },
+        {
+          "id": "commons:63604395",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Cockpit_steps_video_%282857052242%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Matt Brown (CC BY 2.0, via Wikimedia Commons)",
+          "source": "File:Cockpit steps video (2857052242).webm",
+          "query": "cockpit controls",
+          "footage": true
+        },
+        {
+          "id": "commons:156400041",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Geological_Earth_Mapping_Experiment_%28GEMx%29_BROLL_%28SVS14728_-_ER-2_Pilot_Cockpit_Compilation_1_VX-331275%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA's Scientific Visualization Studio - eMITS/Grace Weikert, NASA/GSFC/AMA/Kathleen Gaeta Greer, eMITS/Katie Jepson, NASA/JPL CalTech/James Round, ADNET Systems, Inc./Aaron E. Lepsch, NASA/JPL/Sally Younger (Public domain, via Wikimedia Commons)",
+          "source": "File:Geological Earth Mapping Experiment (GEMx) BROLL (SVS14728 - ER-2 Pilot Cockpit Compilation 1 VX-331275).webm",
+          "query": "cockpit controls",
+          "footage": true
+        },
+        {
+          "id": "commons:93736499",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Chabar_Dai_Toa_%2831%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Nippon Eigasha (producer) (Public domain, via Wikimedia Commons)",
+          "source": "File:Chabar Dai Toa (31).webm",
+          "query": "pilot helmet",
+          "footage": true
+        },
+        {
+          "id": "commons:46284725",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Female_F-16_Fighter_Pilot_1st_Lt._Zoe_Kotnik_Reflects_on_Heritage_%28DOD_102316457%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Video by Matthew Stanley (Public domain, via Wikimedia Commons)",
+          "source": "File:Female F-16 Fighter Pilot 1st Lt. Zoe Kotnik Reflects on Heritage (DOD 102316457).webm",
+          "query": "pilot helmet",
+          "footage": true
+        },
+        {
+          "id": "commons:56138122",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Female_F-16_Fighter_Pilot_1st_Lt._Zoe_Kotnik_as_Kunsan_Women_Aviators_%28DOD_102304515%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Video by Sgt. Lawren Massey (Public domain, via Wikimedia Commons)",
+          "source": "File:Female F-16 Fighter Pilot 1st Lt. Zoe Kotnik as Kunsan Women Aviators (DOD 102304515).webm",
+          "query": "pilot helmet",
+          "footage": true
+        },
+        {
+          "id": "commons:149339936",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/60K_Fastrac_Engine_Tested_at_Stennis_Space_Center_%289906952%29.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA/Marshall Space Flight Center (Public domain, via Wikimedia Commons)",
+          "source": "File:60K Fastrac Engine Tested at Stennis Space Center (9906952).ogg",
+          "query": "rocket engine",
+          "footage": true
+        },
+        {
+          "id": "commons:99391898",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/DOE_video_about_nuclear_thermal_propulsion_rockets.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Office of Nuclear Energy (Public domain, via Wikimedia Commons)",
+          "source": "File:DOE video about nuclear thermal propulsion rockets.ogv",
+          "query": "rocket engine",
+          "footage": true
+        },
+        {
+          "id": "commons:52351794",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Launch_Replays_of_the_Antares_230_Rocket_with_Cygnus.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA TV (Public domain, via Wikimedia Commons)",
+          "source": "File:Launch Replays of the Antares 230 Rocket with Cygnus.webm",
+          "query": "rocket engine",
+          "footage": true
+        },
+        {
+          "id": "commons:75157932",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Cinemeccanica_projector_Victoria_9_running.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Sound recordist : Ga\u00eblle Courtois / La Fonderie, Brussels (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Cinemeccanica projector Victoria 9 running.webm",
+          "query": "film projector",
+          "footage": true
+        },
+        {
+          "id": "commons:75158047",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/DGB_%28large_feed_reels%29_-_Cinema_projector.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "La Fonderie (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:DGB (large feed reels) - Cinema projector.webm",
+          "query": "film projector",
+          "footage": true
+        },
+        {
+          "id": "commons:62041749",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/How_a_Film_Projector_Works.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "engineerguy on YouTube (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:How a Film Projector Works.webm",
+          "query": "film projector",
+          "footage": true
+        },
+        {
+          "id": "commons:148146714",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/KSC-04-S-00159_%28ksc_043004_icing%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA Kennedy Space Center (Public domain, via Wikimedia Commons)",
+          "source": "File:KSC-04-S-00159 (ksc 043004 icing).webm",
+          "query": "airplane formation",
+          "footage": true
+        },
+        {
+          "id": "generated:airplane formation, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic digital illustration, dramatic lighting, rich saturated colour, shallow depth of field, no text, no words, no watermark, no logos, no human faces in close-up. airplane formation, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:airplane formation, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic digital illustration, dramatic lighting, rich saturated colour, shallow depth of field, no text, no words, no watermark, no logos, no human faces in close-up. airplane formation, close-up detail",
+          "generated": true
         }
       ]
     }
