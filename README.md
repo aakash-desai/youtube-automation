@@ -716,8 +716,8 @@ To render without publishing, comment out the two `yt.upload` calls in
 - **Footage coverage is patchy, so most shots are still moving photographs.**
   Commons is an archive, not a stock library, and a generic query can return
   nothing usable. Where it does return a clip that is real video; everywhere
-  else the Ken Burns move carries the shot, measured at 13-25 average luma
-  change per second against 3.7 before it was fixed. Generated video would
+  else the Ken Burns move carries the shot, measured at 12.5-14.7 average
+  luma change per second against 3.7 before it was fixed. Generated video would
   close the gap and costs orders of magnitude more than this pipeline does
   in total — see "Why not generated video" above.
 - **Captions are approximate.** Piper gives one wav per scene, so cue timing is

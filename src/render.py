@@ -34,11 +34,21 @@ def run(args):
     )
 
 
-# How far a still travels over its clip. 12% spread across a 25-second
-# scene measured at 3.7 average luma change per second -- about 1.5% on a
-# 0-255 scale, which reads as a photograph rather than a video. 30% over a
-# shorter clip is roughly four times that and is clearly moving.
-ZOOM = 0.30
+# How far a still travels over its clip, as a fraction of its size.
+#
+# 12% spread across a whole 25-second scene measured at 3.7 average luma
+# change per second -- about 1.5% on a 0-255 scale, which reads as a
+# photograph rather than a video. Cutting every ~8 seconds instead, and
+# zooming 30%, took that to 13-25 and clearly moves.
+#
+# 30% was too far though. Measured on photo-like content, 16% still gives
+# 12.5-14.7 -- within 5% of what 30% gives, because the motion comes
+# mostly from the pan, not the depth of the zoom. What the extra 14% did
+# buy was framing: at 30% the peak shows 77% of the picture, at 16% it
+# shows 86%. On a 3:2 generated image already cropped to 16:9, and with
+# half the motions starting at peak zoom, that compounded into shots that
+# opened looking cropped in.
+ZOOM = 0.16
 
 # Cycled per clip. Zoom alone, however strong, still looks like a slowly
 # swelling photo; a drift across the frame is what registers as camera
