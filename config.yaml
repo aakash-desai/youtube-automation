@@ -196,7 +196,7 @@ footage:
   # shot silently falls back to a generated still. A public URL you are
   # happy to publish -- the project's own repository is the usual choice.
   # This string is sent to Wikimedia on every request.
-  contact: ""
+  contact: "https://github.com/aakash-desai/youtube-automation"
 
 upload:
   # Category the uploads are filed under. Leave empty to reuse

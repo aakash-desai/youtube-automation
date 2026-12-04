@@ -467,11 +467,24 @@ makes the whole video a derivative that must also be BY-SA, which does not
 sit well with a monetised channel. NC is excluded for the same reason.
 Every clip used is credited in the description.
 
-**Stock-media sites are often blocked on corporate networks** — Pixabay,
-Coverr and Videvo all return 503 from one tested office network while
-Openverse and Wikimedia return 200, which is a web filter blocking
-stock-media as a category. This does not affect the pipeline: only the
-Actions runner calls these APIs.
+**Media sites are often blocked on corporate networks**, which makes local
+testing misleading. On one tested office network Pixabay, Coverr and
+Videvo return 503 outright, and `commons.wikimedia.org` worked for a few
+hours and then began failing TLS verification entirely:
+
+```
+SSLError: certificate verify failed: self-signed certificate in certificate chain
+```
+
+That is a TLS-inspecting proxy, not a problem with the code or the
+contact URL — the same requests succeeded on the same machine earlier the
+same day. **It does not affect the pipeline**, because only the Actions
+runner calls these APIs. It does mean a local `python src/main.py` can
+silently produce an all-stills video while CI produces a mixed one.
+
+The failure is handled rather than fatal: `fetch_clip` catches
+`requests.RequestException`, of which `SSLError` is one, logs the
+provider and falls through to a generated still.
 
 Why not generated video? Azure's only video model, `sora-2`, is deprecated
 and cannot be deployed, and every other catalog entry is `MaaS` — Azure
