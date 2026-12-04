@@ -317,14 +317,28 @@ def main():
     if az_endpoint and az_key and (azure.get("openai") or {}).get("image_deployment"):
         image_api = images.client(az_endpoint, az_key)
 
-    # Either key alone is enough; with neither, every scene is a still.
+    # Commons needs no key, so footage is attempted whenever it is switched
+    # on -- the Pexels and Pixabay keys only add providers on top.
+    use_footage = bool(vid.get("footage", True))
     footage_keys = {}
-    if vid.get("footage", True):
+    if use_footage:
+        # Wikimedia refuses anonymous automated downloads; see footage.CONTACT.
+        footage.CONTACT = (cfg.get("footage") or {}).get("contact", "")
         footage_keys = {k: v for k, v in (
             ("pexels", os.environ.get("PEXELS_API_KEY")),
             ("pixabay", os.environ.get("PIXABAY_API_KEY")),
         ) if v}
-    print(f"[footage] providers: {', '.join(footage_keys) or 'none (stills only)'}")
+        available = list(footage_keys)
+        if footage.CONTACT:
+            available.append("commons")
+        else:
+            print("[footage] footage.contact is empty in config.yaml, so "
+                  "Wikimedia will refuse every download")
+        print(f"[footage] providers: {', '.join(available) or 'none'}")
+        if not available:
+            use_footage = False
+    if not use_footage:
+        print("[footage] off -- every shot is a generated still")
 
     # One still held for 25 seconds reads as a slideshow however good the
     # picture is. Cutting every 8 or so seconds is what holds attention.
@@ -344,7 +358,7 @@ def main():
             # Real footage first: it moves. A generated still is on-topic
             # but static, so it is the fallback rather than the default.
             picture = None
-            if footage_keys:
+            if use_footage:
                 src = BUILD / f"foot{i:02d}_{k}.mp4"
                 try:
                     picture = footage.fetch_clip(

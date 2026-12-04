@@ -158,8 +158,9 @@ inside all of them with room to spare:
 | YouTube Data API v3 key | Cloud console -> enable the API -> Credentials -> API key |
 | `client_secret.json` | Same project -> Credentials -> OAuth client ID -> **Desktop app** |
 
-There is no stock-footage key to collect. See "Why images, not stock
-video" below.
+There is no stock-footage key to collect — the footage provider that
+actually works, Wikimedia Commons, needs a contact URL in `config.yaml`
+instead of a key. See "Real footage, free" below.
 
 Create the OAuth client through
 [Personal mode](https://console.cloud.google.com/auth/overview/personal) —
@@ -420,20 +421,57 @@ footage moves but is generic.** Nothing free is both. So each shot tries
 stock footage first and falls back to a generated still, and most videos
 end up a mix.
 
-Two free providers, either or both:
+Three providers are wired up. Only one of them is actually usable today:
+
+| Provider | Key | Status as of December 2026 |
+|---|---|---|
+| **Wikimedia Commons** | none | works, and is what runs |
+| Pexels | `PEXELS_API_KEY` | new key issuance paused since 1 Oct 2026 |
+| Pixabay | `PIXABAY_API_KEY` | rate-limits whole regions, not just keys |
+
+The keyed two stay in the code because they cost nothing when their keys
+are absent and their libraries are better matched to modern topics if a
+key ever arrives:
 
 ```bash
 gh secret set PEXELS_API_KEY      # pexels.com/api  - 200 req/hour
 gh secret set PIXABAY_API_KEY     # pixabay.com/api - ~100 req/min
 ```
 
-Set `video.footage: false` to turn it off and go back to stills only.
+### Commons needs a contact URL, not a key
 
-**Their sites are often blocked on corporate networks** — Pixabay, Coverr
-and Videvo all return 503 from one tested office network while Openverse
-and Wikimedia return 200, which is a web filter blocking stock-media as a
-category. This does not affect the pipeline: only the Actions runner calls
-these APIs. Register for the key on a phone.
+Wikimedia's [User-Agent policy](https://foundation.wikimedia.org/wiki/Policy:User-Agent_policy)
+requires automated clients to say who runs them. This is not advisory:
+
+```
+User-Agent: yt-autopilot/1.0                        -> 429 on every download
+User-Agent: yt-autopilot/1.0 (+https://github.com/…) -> 200, file downloads
+```
+
+So set `footage.contact` in `config.yaml` to a public URL you are happy to
+publish — the project's own repository is the usual choice. **That string
+is sent to Wikimedia on every request**, so do not put a personal email in
+it unless you want it in their logs.
+
+Left empty, the run says so and skips Commons rather than making requests
+that are certain to be refused — every shot becomes a generated still.
+Set `video.footage: false` to turn footage off outright.
+
+### What Commons actually gives you
+
+It is an archive, not a stock library, so coverage is uneven: "remote
+island" returned 12 usable clips, "computer server room" returned 1. The
+licence filter only accepts public domain, CC0 and plain CC BY. **BY-SA is
+deliberately excluded** — cutting a share-alike clip into a video arguably
+makes the whole video a derivative that must also be BY-SA, which does not
+sit well with a monetised channel. NC is excluded for the same reason.
+Every clip used is credited in the description.
+
+**Stock-media sites are often blocked on corporate networks** — Pixabay,
+Coverr and Videvo all return 503 from one tested office network while
+Openverse and Wikimedia return 200, which is a web filter blocking
+stock-media as a category. This does not affect the pipeline: only the
+Actions runner calls these APIs.
 
 Why not generated video? Azure's only video model, `sora-2`, is deprecated
 and cannot be deployed, and every other catalog entry is `MaaS` — Azure
@@ -629,10 +667,13 @@ To render without publishing, comment out the two `yt.upload` calls in
 
 ## Known limits
 
-- **It is still stills, not footage.** The Ken Burns move is real motion,
-  measured at 13-25 average luma change per second against 3.7 before, but
-  it is a moving photograph. Actual video generation (Sora on Azure) is the
-  next step up and costs orders of magnitude more.
+- **Footage coverage is patchy, so most shots are still moving photographs.**
+  Commons is an archive, not a stock library, and a generic query can return
+  nothing usable. Where it does return a clip that is real video; everywhere
+  else the Ken Burns move carries the shot, measured at 13-25 average luma
+  change per second against 3.7 before it was fixed. Generated video would
+  close the gap and costs orders of magnitude more than this pipeline does
+  in total — see "Why not generated video" above.
 - **Captions are approximate.** Piper gives one wav per scene, so cue timing is
   apportioned by character count rather than force-aligned. It reads naturally
   but drifts slightly within a long scene. A real fix is `faster-whisper` on the

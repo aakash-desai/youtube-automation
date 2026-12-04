@@ -1,14 +1,19 @@
-"""Real stock footage, free, from Pexels with Pixabay as a second source.
+"""Real stock footage, free: Wikimedia Commons, Pexels and Pixabay.
 
 Generated images are on-topic but they do not move; stock video moves but
-is generic. Neither is free *and* both, so the pipeline tries footage
-first and falls back to a generated still, which is the combination that
-needs no payment card.
+is generic. Nothing free is both, so the pipeline tries footage first and
+falls back to a generated still, which is the combination that needs no
+payment card.
 
-Both providers are free and need a key. Note the keys are per-account and
-their sites are commonly blocked on corporate networks -- registering from
-a phone and storing the key as a GitHub secret works fine, because only
-the Actions runner ever calls these.
+Commons is the only one of the three that needs no key, no account and no
+approval, which is why it is here: as of December 2026 Pexels has paused
+new API key issuance, and Pixabay rate-limits whole regions regardless of
+which machine asks. The keyed providers stay wired up because their
+libraries are better matched to modern topics if a key ever arrives, and
+because they cost nothing when their keys are absent.
+
+Commons does ask for one thing in exchange: its User-Agent policy requires
+automated clients to identify themselves. See CONTACT below.
 """
 
 from pathlib import Path
@@ -17,6 +22,19 @@ import requests
 
 PEXELS = "https://api.pexels.com/videos/search"
 PIXABAY = "https://pixabay.com/api/videos/"
+COMMONS = "https://commons.wikimedia.org/w/api.php"
+
+# Licences accepted from Commons. Share-alike is excluded deliberately:
+# cutting a BY-SA clip into a video arguably makes the whole video a
+# derivative that must also be BY-SA, which does not sit well with a
+# monetised channel. NC is excluded for the same reason. This matches the
+# filter visuals.py already applies to Openverse stills.
+COMMONS_OK = ("public domain", "cc0", "cc by 1.0", "cc by 2.0",
+              "cc by 2.5", "cc by 3.0", "cc by 4.0")
+
+# Commons hosts 4K files that are hundreds of megabytes and get scaled
+# straight back down to 1080p.
+MAX_BYTES = 80 * 1024 * 1024
 
 # Enough candidates to skip the ones that are the wrong shape or too
 # short, without pulling a huge response.
@@ -26,7 +44,21 @@ PAGE = 15
 # than once inside a single scene segment and the repeat becomes obvious.
 MIN_SECONDS = 4
 
-HEADERS = {"User-Agent": "yt-autopilot/1.0 (automated video pipeline)"}
+# Wikimedia's User-Agent policy requires automated clients to identify
+# themselves with a way to reach whoever runs them. A generic agent is
+# answered with 429 on every file download; the same request with a
+# contact URL returns 200. Set `footage.contact` in config.yaml to a
+# public URL you are happy to publish -- the project's own repository is
+# the usual choice. Left empty, Commons downloads will fail and every
+# shot falls back to a generated still.
+CONTACT = ""
+
+
+def _headers():
+    agent = "yt-autopilot/1.0"
+    if CONTACT:
+        agent = f"{agent} (+{CONTACT})"
+    return {"User-Agent": agent}
 
 
 def _wants_landscape(orientation):
@@ -39,7 +71,7 @@ def _pexels(key, query, orientation, timeout):
         params={"query": query, "per_page": PAGE,
                 "orientation": "landscape" if _wants_landscape(orientation)
                                else "portrait"},
-        headers={**HEADERS, "Authorization": key},
+        headers={**_headers(), "Authorization": key},
         timeout=timeout,
     )
     if not r.ok:
@@ -69,7 +101,7 @@ def _pixabay(key, query, orientation, timeout):
     r = requests.get(
         PIXABAY,
         params={"key": key, "q": query, "per_page": PAGE},
-        headers=HEADERS,
+        headers=_headers(),
         timeout=timeout,
     )
     if not r.ok:
@@ -94,6 +126,75 @@ def _pixabay(key, query, orientation, timeout):
     return found
 
 
+def _strip_html(text):
+    """Commons returns attribution as an HTML anchor."""
+    out, depth = [], 0
+    for ch in text or "":
+        if ch == "<":
+            depth += 1
+        elif ch == ">":
+            depth = max(0, depth - 1)
+        elif depth == 0:
+            out.append(ch)
+    return " ".join("".join(out).split())
+
+
+def _commons(_key, query, orientation, timeout):
+    """Wikimedia Commons. No key, no account, no rate-limit tier.
+
+    The one provider that needs no registration at all, which matters
+    because Pexels has paused key issuance and Pixabay refuses some
+    regions outright.
+    """
+    r = requests.get(
+        COMMONS,
+        params={
+            "action": "query", "format": "json",
+            "generator": "search",
+            "gsrsearch": f"filetype:video {query}",
+            "gsrnamespace": 6, "gsrlimit": PAGE,
+            "prop": "imageinfo",
+            "iiprop": "url|size|mime|extmetadata",
+        },
+        headers=_headers(),
+        timeout=timeout,
+    )
+    if not r.ok:
+        raise LookupError(f"commons HTTP {r.status_code}")
+
+    pages = (r.json().get("query") or {}).get("pages") or {}
+    found = []
+    for page in pages.values():
+        info = (page.get("imageinfo") or [{}])[0]
+        meta = info.get("extmetadata") or {}
+        licence = (meta.get("LicenseShortName", {}).get("value") or "").lower()
+        if not any(ok in licence for ok in COMMONS_OK):
+            continue
+        if (info.get("size") or 0) > MAX_BYTES:
+            continue
+        w, h = info.get("width") or 0, info.get("height") or 1
+        if not info.get("url") or not w:
+            continue
+        if _wants_landscape(orientation) != (w >= h):
+            continue
+        author = _strip_html(meta.get("Artist", {}).get("value", "")) or "Wikimedia Commons"
+        found.append({
+            "id": f"commons:{page.get('pageid')}",
+            "url": info["url"],
+            "credit": f"{author} ({meta.get('LicenseShortName', {}).get('value', 'CC')}, via Wikimedia Commons)",
+            "source": page.get("title", ""),
+        })
+    return found
+
+
+# Keyed providers first when their keys exist -- their libraries are
+# better matched to modern topics -- then the keyless archive.
+PROVIDERS = (("pexels", _pexels), ("pixabay", _pixabay), ("commons", _commons))
+
+# Providers that need no key, so they are always tried.
+KEYLESS = {"commons"}
+
+
 def fetch_clip(keys, query, out_path, orientation="landscape",
                used_ids=(), timeout=120):
     """Download one stock clip for `query`. Returns a provenance dict.
@@ -103,22 +204,22 @@ def fetch_clip(keys, query, out_path, orientation="landscape",
     caller's signal to fall back to a generated still.
     """
     candidates = []
-    for name, search in (("pexels", _pexels), ("pixabay", _pixabay)):
+    for name, search in PROVIDERS:
         key = (keys or {}).get(name)
-        if not key:
+        if not key and name not in KEYLESS:
             continue
         try:
             candidates.extend(search(key, query, orientation, timeout))
         except (LookupError, requests.RequestException, ValueError) as exc:
             # One provider being down or rate limited is not fatal while
-            # the other, or the generated-image fallback, remains.
+            # another, or the generated-image fallback, remains.
             print(f"[footage] {name}: {exc}")
 
     for item in candidates:
         if item["id"] in used_ids:
             continue
         try:
-            data = requests.get(item["url"], headers=HEADERS, timeout=timeout)
+            data = requests.get(item["url"], headers=_headers(), timeout=timeout)
             data.raise_for_status()
         except requests.RequestException as exc:
             print(f"[footage] download failed for {item['id']}: {exc}")

@@ -159,7 +159,11 @@ video:
   # to a generated still per shot. Footage moves but is generic; a
   # generated image is on-topic but static. Nothing free is both, so
   # footage leads and imagery covers what it cannot find.
-  # Needs PEXELS_API_KEY and/or PIXABAY_API_KEY as GitHub secrets.
+  # Wikimedia Commons needs no key and is always tried. Pexels and
+  # Pixabay are used only if PEXELS_API_KEY / PIXABAY_API_KEY exist as
+  # GitHub secrets -- as of December 2026 Pexels has paused new key
+  # issuance and Pixabay blocks some regions outright, so Commons is
+  # realistically the only one running.
   footage: true
   # Pictures per scene. A scene runs about 25 seconds, so 1 image means a
   # 25-second slideshow frame and 3 means a cut every 8 seconds, which is
@@ -185,6 +189,14 @@ branding:
   outro_subtitle: "Shining Star"
   # Long-form only. A Short lives or dies on its first second, so spending
   # 2.5 of a 30-second clip on a title card throws the video away.
+
+footage:
+  # Wikimedia's User-Agent policy requires automated clients to say who
+  # runs them. Without this, every Commons download returns 429 and each
+  # shot silently falls back to a generated still. A public URL you are
+  # happy to publish -- the project's own repository is the usual choice.
+  # This string is sent to Wikimedia on every request.
+  contact: ""
 
 upload:
   # Category the uploads are filed under. Leave empty to reuse
