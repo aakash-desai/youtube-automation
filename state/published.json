@@ -2,7 +2,8 @@
   "topics": [
     "best ps5 games",
     "star-wars-starfighter-dogfight-physics",
-    "rechargeable-aa-controller-battery-behavior"
+    "rechargeable-aa-controller-battery-behavior",
+    "iron-man-palm-thruster-control"
   ],
   "videos": [
     {
@@ -716,6 +717,374 @@
           "source": "",
           "query": "cinematic digital illustration, dramatic lighting, rich saturated colour, shallow depth of field, no text, no words, no watermark, no logos, no human faces in close-up. controller batteries, close-up detail",
           "generated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "niche": "gaming",
+      "topic": "iron-man-palm-thruster-control",
+      "title": "Why Iron Man\u2019s Hands Are Also His Steering Wheel",
+      "long": "iIKSi_z3VBI",
+      "shorts": [
+        "IhWXI0LxN74",
+        "0lXq07nWl60",
+        "zoBdl5QfwOk"
+      ],
+      "images": [
+        {
+          "id": "commons:98017419",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Transmutation_from_the_Alchemy_set.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "MEL Chemistry (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Transmutation from the Alchemy set.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "metal glove",
+          "footage": true
+        },
+        {
+          "id": "generated:metal glove, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic digital illustration, dramatic lighting, rich saturated colour, shallow depth of field, no text, no words, no watermark, no logos, no human faces in close-up. metal glove, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:metal glove, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic digital illustration, dramatic lighting, rich saturated colour, shallow depth of field, no text, no words, no watermark, no logos, no human faces in close-up. metal glove, close-up detail",
+          "generated": true
+        },
+        {
+          "id": "commons:151565619",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Hubble_Reveals_Ultra-Relativistic_Jet_%28SVS14220_JET_WIDE_MP4%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA's Scientific Visualization Studio - KBR Wyle Services, LLC/Paul Morris, Cassandra Morris, ADNET Systems, Inc./Aaron E. Lepsch (Public domain, via Wikimedia Commons)",
+          "source": "File:Hubble Reveals Ultra-Relativistic Jet (SVS14220 JET WIDE MP4).webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "jet engine",
+          "footage": true
+        },
+        {
+          "id": "commons:115088183",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Jet_d%27Eau_Short_Video.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Michael (Public domain, via Wikimedia Commons)",
+          "source": "File:Jet d'Eau Short Video.webm",
+          "width": 3840,
+          "height": 2160,
+          "query": "jet engine",
+          "footage": true
+        },
+        {
+          "id": "commons:68430814",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Jet_d%27eau_de_Gen%C3%A8ve_%282018%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Beno\u00eet Prieur (CC0, via Wikimedia Commons)",
+          "source": "File:Jet d'eau de Gen\u00e8ve (2018).webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "jet engine",
+          "footage": true
+        },
+        {
+          "id": "commons:65624873",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Chaos_in_Nijmegen_door_storm.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "RN7 (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Chaos in Nijmegen door storm.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "door handle",
+          "footage": true
+        },
+        {
+          "id": "commons:56181480",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Front_door_spyhole.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Matt Dalby (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Front door spyhole.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "door handle",
+          "footage": true
+        },
+        {
+          "id": "commons:77088388",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Schade_door_noodweer_in_Nijmegen.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "RN7 (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Schade door noodweer in Nijmegen.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "door handle",
+          "footage": true
+        },
+        {
+          "id": "commons:18337857",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Global_Mass_Balance_from_GRACE.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA/Goddard Space Flight Center (Public domain, via Wikimedia Commons)",
+          "source": "File:Global Mass Balance from GRACE.ogv",
+          "width": 1920,
+          "height": 1080,
+          "query": "balance scale",
+          "footage": true
+        },
+        {
+          "id": "commons:18337279",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Ice_Sheet_Mass_Balance_from_GRACE.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA/Goddard Space Flight Center (Public domain, via Wikimedia Commons)",
+          "source": "File:Ice Sheet Mass Balance from GRACE.ogv",
+          "width": 1920,
+          "height": 1080,
+          "query": "balance scale",
+          "footage": true
+        },
+        {
+          "id": "commons:18337562",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Mass_Balance_Change_over_India_from_GRACE.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA/Goddard Space Flight Center (Public domain, via Wikimedia Commons)",
+          "source": "File:Mass Balance Change over India from GRACE.ogv",
+          "width": 1920,
+          "height": 1080,
+          "query": "balance scale",
+          "footage": true
+        },
+        {
+          "id": "commons:120203954",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Hugh_Freeman_-_Pandora_%282014%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Hugh Freeman (wheresmycheesecake) (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Hugh Freeman - Pandora (2014).webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "robot arms",
+          "footage": true
+        },
+        {
+          "id": "commons:146154344",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/TJ-FlyingFish_drone_flies_through_the_air_and_%27swims%27_underwater.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "\u4e2d\u56fd\u65b0\u95fb\u793e (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:TJ-FlyingFish drone flies through the air and 'swims' underwater.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "robot arms",
+          "footage": true
+        },
+        {
+          "id": "commons:75045316",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Gigaset_Cordless_Telephone_Production_III_-_Engel_%E2%80%9CIn_Mould_Decoration%E2%80%9D_Part_I.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Sound Recordist: Kathinka Engels, Photographer: Inke Pickhardt, Video Recordist: Inke Pickhardt (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Gigaset Cordless Telephone Production III - Engel \u201cIn Mould Decoration\u201d Part I.webm",
+          "width": 1280,
+          "height": 720,
+          "query": "robot arms",
+          "footage": true
+        },
+        {
+          "id": "commons:146799426",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/6%3B_Siege_-_The_Board_Game_Teaser_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Mythic Games (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:6; Siege - The Board Game Teaser Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "circuit board",
+          "footage": true
+        },
+        {
+          "id": "commons:146781321",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Darkest_Dungeon%3B_The_Board_Game_-_Official_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Mythic Games (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Darkest Dungeon; The Board Game - Official Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "circuit board",
+          "footage": true
+        },
+        {
+          "id": "generated:circuit board, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic digital illustration, dramatic lighting, rich saturated colour, shallow depth of field, no text, no words, no watermark, no logos, no human faces in close-up. circuit board, close-up detail",
+          "generated": true
+        },
+        {
+          "id": "commons:104051252",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Enhanced_Video_Shows_Dust_During_Ingenuity%27s_Flight_alongside_flight_time_in_upper_left_corner.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Nasa/JPL (Public domain, via Wikimedia Commons)",
+          "source": "File:Enhanced Video Shows Dust During Ingenuity's Flight alongside flight time in upper left corner.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "helicopter hovering",
+          "footage": true
+        },
+        {
+          "id": "commons:61880079",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Helicopter_Crash_Pearl_Harbor_2-18-16_1015_am_ORIGINAL_Eyewitness.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "mrmotofy (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Helicopter Crash Pearl Harbor 2-18-16 1015 am ORIGINAL Eyewitness.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "helicopter hovering",
+          "footage": true
+        },
+        {
+          "id": "commons:78940801",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Helicopter_Crash_Pearl_Harbor_SLOW_MOTION_Original_2-18-16_10-15am.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "mrmotofy (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Helicopter Crash Pearl Harbor SLOW MOTION Original 2-18-16 10-15am.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "helicopter hovering",
+          "footage": true
+        },
+        {
+          "id": "commons:94479249",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Plane_Spotting_4_CARGO_airplanes_takeoff_Runway_at_Taiwan_airport_%E5%8F%B0%E7%81%A3%E6%A1%83%E5%9C%92%E6%A9%9F%E5%A0%B4%E8%B5%B7%E9%A3%9B.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "\ud2f0\ube44\ud150 (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Plane Spotting 4 CARGO airplanes takeoff Runway at Taiwan airport \u53f0\u7063\u6843\u5712\u6a5f\u5834\u8d77\u98db.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "airplane takeoff",
+          "footage": true
+        },
+        {
+          "id": "commons:58854725",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Twin_Otter_Takeoff_-_Solomon_Airlines_-_Fera%2C_Solomon_Islands.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "skilled_methodz (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Twin Otter Takeoff - Solomon Airlines - Fera, Solomon Islands.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "airplane takeoff",
+          "footage": true
+        },
+        {
+          "id": "commons:58800266",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/United_Airlines_N69826_737-900ER_Takeoff_Portland_Airport_%28PDX%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "PDX Aviation - HD(ish) Plane Spotting (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:United Airlines N69826 737-900ER Takeoff Portland Airport (PDX).webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "airplane takeoff",
+          "footage": true
+        },
+        {
+          "id": "commons:47056662",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Emergency_Braking_Done_Right.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "idioterna (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Emergency Braking Done Right.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "car braking",
+          "footage": true
+        },
+        {
+          "id": "commons:41310461",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Track_bracket_emergency_brake_subway_moscow_polezhaevskaya_track_two.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "\u0414\u043e\u0440\u043e\u0444\u0435\u0435\u0432 \u0410\u043b\u0435\u043a\u0435\u0441\u0439 (CC BY 4.0, via Wikimedia Commons)",
+          "source": "File:Track bracket emergency brake subway moscow polezhaevskaya track two.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "car braking",
+          "footage": true
+        },
+        {
+          "id": "commons:197660841",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Staff_and_Pets_Uninjured_After_Car_Crashes_Into_Animal_Clinic.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Storyful News &amp; Weather (Public domain, via Wikimedia Commons)",
+          "source": "File:Staff and Pets Uninjured After Car Crashes Into Animal Clinic.webm",
+          "width": 1910,
+          "height": 1080,
+          "query": "car braking",
+          "footage": true
+        },
+        {
+          "id": "commons:55696718",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Noninvasive-Electroencephalogram-Based-Control-of-a-Robotic-Arm-for-Reach-and-Grasp-Tasks-srep38565-s2.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Meng J, Zhang S, Bekyo A, Olsoe J, Baxter B, He B (CC BY 4.0, via Wikimedia Commons)",
+          "source": "File:Noninvasive-Electroencephalogram-Based-Control-of-a-Robotic-Arm-for-Reach-and-Grasp-Tasks-srep38565-s2.ogv",
+          "width": 1920,
+          "height": 1080,
+          "query": "robot hand",
+          "footage": true
+        },
+        {
+          "id": "commons:55696735",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Noninvasive-Electroencephalogram-Based-Control-of-a-Robotic-Arm-for-Reach-and-Grasp-Tasks-srep38565-s3.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Meng J, Zhang S, Bekyo A, Olsoe J, Baxter B, He B (CC BY 4.0, via Wikimedia Commons)",
+          "source": "File:Noninvasive-Electroencephalogram-Based-Control-of-a-Robotic-Arm-for-Reach-and-Grasp-Tasks-srep38565-s3.ogv",
+          "width": 1920,
+          "height": 1080,
+          "query": "robot hand",
+          "footage": true
+        },
+        {
+          "id": "commons:55696792",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Noninvasive-Electroencephalogram-Based-Control-of-a-Robotic-Arm-for-Reach-and-Grasp-Tasks-srep38565-s4.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Meng J, Zhang S, Bekyo A, Olsoe J, Baxter B, He B (CC BY 4.0, via Wikimedia Commons)",
+          "source": "File:Noninvasive-Electroencephalogram-Based-Control-of-a-Robotic-Arm-for-Reach-and-Grasp-Tasks-srep38565-s4.ogv",
+          "width": 1920,
+          "height": 1080,
+          "query": "robot hand",
+          "footage": true
+        },
+        {
+          "id": "commons:170606362",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Ancestors_Legacy_-_Nintendo_Switch_Launch_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Destructive Creations (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Ancestors Legacy - Nintendo Switch Launch Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "game controller",
+          "footage": true
+        },
+        {
+          "id": "commons:170606153",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Ancestors_Legacy_-_PlayStation_4_Launch_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Destructive Creations (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Ancestors Legacy - PlayStation 4 Launch Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "game controller",
+          "footage": true
+        },
+        {
+          "id": "commons:48699931",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Dark_Souls_III_-_Steam_Controller_Demo.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Bandai Namco Entertainment America (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Dark Souls III - Steam Controller Demo.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "game controller",
+          "footage": true
+        },
+        {
+          "id": "commons:42162504",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Saw_blade_sharpening_machine.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Work With Sounds / Sound recordist: Konrad Gutkowski/Julian Blaschke. Video recordist: Konrad Gutkowski/Julian Blaschke (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Saw blade sharpening machine.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "mechanical hand",
+          "footage": true
+        },
+        {
+          "id": "commons:141762803",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Tastsinn_der_Finger.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "ZDF/3sat/Marco Polo Film AG/Herbert Ostwald/Holger Hauff/Armin Riegel/Maximilian He\u00df (CC BY 4.0, via Wikimedia Commons)",
+          "source": "File:Tastsinn der Finger.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "mechanical hand",
+          "footage": true
+        },
+        {
+          "id": "commons:113443529",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/German_Pool_hand_dryer_with_AXIAL_fan%21.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Katana Harlan (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:German Pool hand dryer with AXIAL fan!.webm",
+          "width": 1280,
+          "height": 720,
+          "query": "mechanical hand",
+          "footage": true
         }
       ]
     }
