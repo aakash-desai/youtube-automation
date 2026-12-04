@@ -292,15 +292,47 @@ narrated explainer cannot compete with those, so a run never reads the whole
 chart. It reads one niche.
 
 `niches:` in `config.yaml` is the rotation. Each entry names a category to
-research and file under, optionally the channels to measure, and the search
-seeds to mine:
+research and file under, optionally the channels to measure, the search
+seeds to mine, what the strand is allowed to be about, and how its
+pictures should look:
 
 ```yaml
 - name: gaming
   category_id: "20"
   channels: []
   searches: ["best ps5 games", "how to beat", "gaming tips"]
+  angle: >-
+    video games -- how a game works, why a design decision was made,
+    a studio's history, a mechanic players argue about, or the story
+    behind a specific game. Not film, not comics, not general tech.
+  image_style: >-
+    vivid game-art illustration, neon rim lighting, deep shadows,
+    high contrast, no text, no words, no watermark, no logos
 ```
+
+### `angle` is what stops a run drifting off its own niche
+
+Choosing the category is not enough, and the first two real runs proved
+it. The `gaming` slot produced *"Why Iron Man's Hands Are Also His
+Steering Wheel"*; the `anime` slot produced one about Star Wars fighters.
+Neither is a defect in the research step — it picked the right chart both
+times.
+
+The problem was that the niche **stopped** at the research step. The
+script model was handed a list of outlier titles and told to favour the
+highest multiple, and was never told what channel it was writing for. A
+category's trending chart is full of videos that are not about that
+category, so the highest multiple is regularly off-subject.
+
+`angle` is passed into the prompt along with an explicit instruction that
+a weaker topic that fits beats a stronger one that does not. Omit it and
+the strand still gets the stay-on-subject rule, just without a definition
+of the subject — which is weaker, so write one.
+
+`image_style` overrides `azure.openai.image_style` for that strand only,
+so the niches are visually distinguishable. The **thumbnail** style stays
+global on purpose: a thumbnail has to be bold and legible at
+postage-stamp size whatever it is about.
 
 Rotation is by **videos published, not by weekday**, so a skipped or failed
 run does not drop a niche from the cycle. With six niches each comes round

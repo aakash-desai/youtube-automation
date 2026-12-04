@@ -285,9 +285,17 @@ def main():
     prompt = script_gen.build_prompt(
         candidates, state["topics"][-40:],
         cfg["script"]["scenes"], cfg["script"]["shorts"], searched,
+        niche=niche,
     )
 
     azure = cfg.get("azure") or {}
+    # A niche may dress its scenes differently -- cel-shaded for anime,
+    # neon for gaming -- so the strands are told apart at a glance. The
+    # thumbnail style stays global on purpose: a thumbnail has to be bold
+    # and legible at postage-stamp size whatever it is about.
+    if niche.get("image_style"):
+        azure = {**azure, "openai": {**(azure.get("openai") or {}),
+                                     "image_style": niche["image_style"]}}
     az_endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT")
     az_key = os.environ.get("AZURE_OPENAI_KEY")
 

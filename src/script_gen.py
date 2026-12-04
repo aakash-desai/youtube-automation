@@ -12,7 +12,7 @@ import time
 from google import genai
 
 PROMPT = """You write scripts for a faceless YouTube channel.
-
+{niche}
 Each video below recently beat its OWN channel's typical view count. The
 multiple is how far above that channel's own median it landed, so a high
 multiple means the TOPIC pulled -- not that the channel is large:
@@ -29,8 +29,8 @@ These are topics this channel has ALREADY covered -- do not repeat them:
 {covered}
 
 Pick the single strongest theme from the over-performing list and write an
-original explainer about it. Favour a high multiple over a high raw view
-count.
+original explainer about it. Among topics that fit the channel, favour a
+high multiple over a high raw view count.
 
 Use the search phrases only to judge what viewers already want to
 understand about that theme, and answer that curiosity inside the script.
@@ -136,9 +136,40 @@ def _ask(client, model, prompt):
     raise RuntimeError(f"{model} failed every attempt")
 
 
-def build_prompt(candidates, covered, scenes, shorts, searched=()):
+def niche_block(niche):
+    """The channel framing, or nothing when no niche is configured.
+
+    Without this the model was told only to favour the highest multiple,
+    and a trending chart for one category is full of videos that are not
+    about that category -- a film trailer out-performs on the gaming
+    chart, and the gaming slot produced a film explainer. The research
+    step already picks the right chart; this is what stops the model
+    wandering off it.
+    """
+    if not niche or not niche.get("name") or niche["name"] == "default":
+        return ""
+
+    label = niche["name"].replace("-", " ").upper()
+    angle = (niche.get("angle") or "").strip().rstrip(".")
+    subject = f" It must be about {angle}." if angle else ""
+
+    return f"""
+This video is for the channel's {label} strand.{subject}
+
+Some candidates below will not be about that: a trending chart mixes
+everything together. Ignore any that are off-subject, however high their
+multiple. A weaker topic that fits beats a stronger one that does not,
+because every video has to earn the same audience.
+
+If nothing in the list fits, write about the closest subject that does
+rather than following the list off-topic.
+"""
+
+
+def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None):
     """The prompt, independent of which provider will answer it."""
     return PROMPT.format(
+        niche=niche_block(niche),
         candidates="\n".join(_candidate_line(c) for c in candidates),
         covered="\n".join(f"- {c}" for c in covered) or "- (nothing yet)",
         searched="\n".join(f"- {s}" for s in searched) or "- (none found)",

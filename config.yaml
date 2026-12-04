@@ -46,21 +46,51 @@ research:
 #                what people are actively looking for rather than what they
 #                happen to be watching. 2-4 seeds is plenty; every seed is a
 #                live request and the endpoint rate-limits.
+#   angle        what this strand is allowed to be about, in the script
+#                model's own words. Without it the model is told only to
+#                pick the highest-performing candidate, and a trending
+#                chart for one category is full of videos that are not
+#                about that category -- the gaming chart produced a film
+#                explainer. This is the sentence that holds it on subject.
+#   image_style  optional. Overrides azure.openai.image_style for this
+#                strand so the niches look different from each other.
+#                Omit it and the global style is used.
 niches:
   - name: gaming
     category_id: "20"
     channels: []
     searches: ["best ps5 games", "how to beat", "gaming tips"]
+    angle: >-
+      video games -- how a game works, why a design decision was made,
+      a studio's history, a mechanic players argue about, or the story
+      behind a specific game. Not film, not comics, not general tech.
+    image_style: >-
+      vivid game-art illustration, neon rim lighting, deep shadows,
+      high contrast, no text, no words, no watermark, no logos
 
   - name: anime
     category_id: "1"
     channels: []
     searches: ["anime explained", "best anime", "anime theory"]
+    angle: >-
+      anime and manga -- a series, a character, a studio, an arc, or how
+      the medium is actually made. Not live-action film, not Western
+      animation, not video games.
+    image_style: >-
+      cel-shaded anime illustration, clean linework, saturated colour,
+      dramatic sky, no text, no words, no watermark, no logos
 
   - name: gaming-tech
     category_id: "28"
     channels: []
     searches: ["how game graphics", "game engine explained", "ps5 vs"]
+    angle: >-
+      the technology behind games -- rendering, engines, consoles,
+      hardware, netcode, physics. The subject is how games are built and
+      run, not the games as entertainment.
+    image_style: >-
+      clean technical illustration, cool blue and cyan palette, glowing
+      circuitry, dark background, no text, no words, no watermark, no logos
 
   # Cut from the rotation to let the three above build a recognisable
   # channel. Uncomment to put one back; islands and mystery are the better
