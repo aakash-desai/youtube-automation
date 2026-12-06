@@ -4,7 +4,8 @@
     "star-wars-starfighter-dogfight-physics",
     "rechargeable-aa-controller-battery-behavior",
     "iron-man-palm-thruster-control",
-    "one-piece-devil-fruit-water-weakness"
+    "one-piece-devil-fruit-water-weakness",
+    "switchable-controller-layouts"
   ],
   "videos": [
     {
@@ -1434,6 +1435,354 @@
           "height": 1080,
           "query": "ship deck",
           "footage": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "niche": "gaming-tech",
+      "topic": "switchable-controller-layouts",
+      "title": "How One Controller Can Speak Both Nintendo and Xbox",
+      "long": "SiT84B7gpRA",
+      "shorts": [
+        "rkxFgmKDji8",
+        "9rSAB1BpaoY",
+        "hiLyridpWA8"
+      ],
+      "images": [
+        {
+          "id": "commons:170606362",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Ancestors_Legacy_-_Nintendo_Switch_Launch_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Destructive Creations (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Ancestors Legacy - Nintendo Switch Launch Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "game controller",
+          "footage": true
+        },
+        {
+          "id": "commons:170606153",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Ancestors_Legacy_-_PlayStation_4_Launch_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Destructive Creations (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Ancestors Legacy - PlayStation 4 Launch Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "game controller",
+          "footage": true
+        },
+        {
+          "id": "commons:48699931",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Dark_Souls_III_-_Steam_Controller_Demo.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Bandai Namco Entertainment America (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Dark Souls III - Steam Controller Demo.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "game controller",
+          "footage": true
+        },
+        {
+          "id": "generated:controller buttons, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. controller buttons, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:controller buttons, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. controller buttons, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:controller buttons, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. controller buttons, close-up detail",
+          "generated": true
+        },
+        {
+          "id": "commons:146799426",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/6%3B_Siege_-_The_Board_Game_Teaser_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Mythic Games (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:6; Siege - The Board Game Teaser Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "circuit board",
+          "footage": true
+        },
+        {
+          "id": "commons:146781321",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Darkest_Dungeon%3B_The_Board_Game_-_Official_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Mythic Games (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Darkest Dungeon; The Board Game - Official Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "circuit board",
+          "footage": true
+        },
+        {
+          "id": "generated:circuit board, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. circuit board, close-up detail",
+          "generated": true
+        },
+        {
+          "id": "commons:195837086",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/FS25_Full-Scale_Air_Component_Rehearsal_%28955910%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "U.S. Air Force 7thAF by Tech. Sgt. Noah Tancer (Public domain, via Wikimedia Commons)",
+          "source": "File:FS25 Full-Scale Air Component Rehearsal (955910).webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "electronic components",
+          "footage": true
+        },
+        {
+          "id": "commons:175559684",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/WE_2.2_Lexeme_Sense_UI_component_for_Wikifunctions_Demo.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "DSmit-WMF (CC0, via Wikimedia Commons)",
+          "source": "File:WE 2.2 Lexeme Sense UI component for Wikifunctions Demo.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "electronic components",
+          "footage": true
+        },
+        {
+          "id": "commons:198309475",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Wii_U_INTERNAL_SSD_MOD-g5hXmertk3M.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "ImmoderNation (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Wii U INTERNAL SSD MOD-g5hXmertk3M.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "electronic components",
+          "footage": true
+        },
+        {
+          "id": "commons:158530714",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Astronauts_Practice_NICER_Repair_%28SVS14678_-_4_-EV1-PETTIT-Quad_View%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Sophia Roberts, University of Maryland College Park/Jeanette Kazmierczak, NASA/GSFC/Keith C. Gendreau, NASA/GSFC/Zaven Arzoumanian (Public domain, via Wikimedia Commons)",
+          "source": "File:Astronauts Practice NICER Repair (SVS14678 - 4 -EV1-PETTIT-Quad View).webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "controller repair",
+          "footage": true
+        },
+        {
+          "id": "commons:158530708",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Astronauts_Practice_NICER_Repair_%28SVS14678_-_4_-_EV1-PETTIT_In_NBL_Pool_Single_View%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Sophia Roberts, University of Maryland College Park/Jeanette Kazmierczak, NASA/GSFC/Keith C. Gendreau, NASA/GSFC/Zaven Arzoumanian (Public domain, via Wikimedia Commons)",
+          "source": "File:Astronauts Practice NICER Repair (SVS14678 - 4 - EV1-PETTIT In NBL Pool Single View).webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "controller repair",
+          "footage": true
+        },
+        {
+          "id": "commons:158530722",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Astronauts_Practice_NICER_Repair_%28SVS14678_-_EV2-HAGUE_In_NBL_Pool%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Sophia Roberts, University of Maryland College Park/Jeanette Kazmierczak, NASA/GSFC/Keith C. Gendreau, NASA/GSFC/Zaven Arzoumanian (Public domain, via Wikimedia Commons)",
+          "source": "File:Astronauts Practice NICER Repair (SVS14678 - EV2-HAGUE In NBL Pool).webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "controller repair",
+          "footage": true
+        },
+        {
+          "id": "commons:198328091",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Come_potenziare_la_batteria_del_Wii_U_GamePad-vIDMTEMjKVI.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Bafio (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Come potenziare la batteria del Wii U GamePad-vIDMTEMjKVI.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "hands controller",
+          "footage": true
+        },
+        {
+          "id": "commons:156908016",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/Human_Physical_Guidance_by_a_Tethered_Aerial_Vehicle_%28M%C3%A9diHAL_2594623%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Rachid Alami / Toulouse Capitole University / Institut national des sciences appliqu\u00e9es de Toulouse / National Center for Scientific Research / National Polytechnic Institute of Toulouse (Public domain, via Wikimedia Commons)",
+          "source": "File:Human Physical Guidance by a Tethered Aerial Vehicle (M\u00e9diHAL 2594623).webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "hands controller",
+          "footage": true
+        },
+        {
+          "id": "commons:146705530",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/SUPERHOT_VR_Reveal_Gameplay_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "SUPERHOT (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:SUPERHOT VR Reveal Gameplay Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "hands controller",
+          "footage": true
+        },
+        {
+          "id": "commons:149573813",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/2_San_Jose_Police_Officers_Shot_During_Gun_Battle_With_Armed_Suspect_in_a_Hotel_Hallway.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "SJPD (Public domain, via Wikimedia Commons)",
+          "source": "File:2 San Jose Police Officers Shot During Gun Battle With Armed Suspect in a Hotel Hallway.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "computer desk",
+          "footage": true
+        },
+        {
+          "id": "commons:169387816",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Googleveo3-2.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Google Veo 3 (Public domain, via Wikimedia Commons)",
+          "source": "File:Googleveo3-2.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "computer desk",
+          "footage": true
+        },
+        {
+          "id": "commons:192542338",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Home_studio.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Ieruca (CC BY 4.0, via Wikimedia Commons)",
+          "source": "File:Home studio.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "computer desk",
+          "footage": true
+        },
+        {
+          "id": "commons:188712800",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Hunt_and_peck_typing_%E2%80%94_Monkeytype_benchmark.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "C40115 (CC BY 4.0, via Wikimedia Commons)",
+          "source": "File:Hunt and peck typing \u2014 Monkeytype benchmark.webm",
+          "width": 3840,
+          "height": 2160,
+          "query": "computer keyboard",
+          "footage": true
+        },
+        {
+          "id": "generated:computer keyboard, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. computer keyboard, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:computer keyboard, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. computer keyboard, close-up detail",
+          "generated": true
+        },
+        {
+          "id": "commons:42814476",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Lace_monitor_%28Varanus_varius%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "gailhampshire (CC BY 2.0, via Wikimedia Commons)",
+          "source": "File:Lace monitor (Varanus varius).webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "gaming monitor",
+          "footage": true
+        },
+        {
+          "id": "commons:151204022",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Take_Flight_with_NASA%27s_STAQS_Campaign_%28SVS14386%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Kathleen Gaeta, ADNET Systems, Inc./Aaron E. Lepsch (Public domain, via Wikimedia Commons)",
+          "source": "File:Take Flight with NASA's STAQS Campaign (SVS14386).webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "gaming monitor",
+          "footage": true
+        },
+        {
+          "id": "generated:gaming monitor, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. gaming monitor, close-up detail",
+          "generated": true
+        },
+        {
+          "id": "commons:199881153",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Escape_the_Backrooms_OST_-_Walls_Winding_%28TRAILER%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "insOmic (CC BY 4.0, via Wikimedia Commons)",
+          "source": "File:Escape the Backrooms OST - Walls Winding (TRAILER).webm",
+          "width": 3840,
+          "height": 2160,
+          "query": "console ports",
+          "footage": true
+        },
+        {
+          "id": "commons:166389930",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/SpongeBob_SquarePants-_The_Cosmic_Shake_--_Mobile_Pre-Order_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "HandyGames (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:SpongeBob SquarePants- The Cosmic Shake -- Mobile Pre-Order Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "console ports",
+          "footage": true
+        },
+        {
+          "id": "commons:147544822",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/SpongeBob_SquarePants-_The_Cosmic_Shake_--_Mobile_Release_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "HandyGames (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:SpongeBob SquarePants- The Cosmic Shake -- Mobile Release Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "console ports",
+          "footage": true
+        },
+        {
+          "id": "generated:wireless controller, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. wireless controller, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:wireless controller, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. wireless controller, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:wireless controller, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. wireless controller, close-up detail",
+          "generated": true
+        },
+        {
+          "id": "generated:controller closeup, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. controller closeup, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:controller closeup, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. controller closeup, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:controller closeup, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. controller closeup, close-up detail",
+          "generated": true
         }
       ]
     }
