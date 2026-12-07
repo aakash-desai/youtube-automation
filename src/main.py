@@ -298,6 +298,21 @@ def _describe(script, scenes, segments, used, cfg):
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
+def _recent_titles(state):
+    """Titles actually published, newest last.
+
+    In shorts mode the titles viewers see are the per-scene ones, not
+    the run's working label, so both are collected -- otherwise the
+    anti-repetition feedback would be looking at the wrong strings.
+    """
+    out = []
+    for video in state.get("videos", []):
+        out.extend(t for t in (video.get("titles") or []) if t)
+        if not video.get("titles") and video.get("title"):
+            out.append(video["title"])
+    return out
+
+
 def _report_rejections(youtube, state):
     """Flag anything YouTube rejected since the last run.
 
@@ -347,8 +362,13 @@ def main():
     # "visual_query" should be phrased depends on whether it will be
     # searched for in an archive or handed to an illustrator.
     use_footage = bool(niche.get("footage", (cfg["video"]).get("footage", True)))
+    # "shorts": every scene is its own standalone video and no long-form
+    # is built. Decided here because the script has to be written as
+    # independent pieces rather than one narrative cut up afterwards.
+    shorts_only = (cfg["video"].get("mode") or "long").lower() == "shorts"
     print(f"[niche] {niche['name']}  "
-          f"({'footage' if use_footage else 'illustrated'})")
+          f"({'footage' if use_footage else 'illustrated'}, "
+          f"{'shorts' if shorts_only else 'long-form'})")
 
     search = {**cfg["research"], **niche}
     candidates = research.find_topics(need("YOUTUBE_API_KEY"), search)
@@ -367,8 +387,8 @@ def main():
     prompt = script_gen.build_prompt(
         candidates, state["topics"][-40:],
         cfg["script"]["scenes"], cfg["script"]["shorts"], searched,
-        niche=niche, illustrated=not use_footage,
-        recent_titles=[v.get("title", "") for v in state["videos"]],
+        niche=niche, illustrated=not use_footage, shorts_only=shorts_only,
+        recent_titles=_recent_titles(state),
     )
 
     azure = cfg.get("azure") or {}
@@ -488,57 +508,66 @@ def main():
               f"{moving} footage  {scene['visual_query']}")
 
     # 3. Long-form: cards, concat, burn captions, attach narration.
+    #    Skipped wholesale in shorts mode -- no cards, no concat, no
+    #    thumbnail. A Short is not a clip of something longer here; each
+    #    one is the whole video.
     brand = cfg.get("branding") or {}
+    long_id, long_mp4, segments = None, None, []
     clips = [clip for s in scenes for clip in s["clips"]]
     waves = [s["wav"] for s in scenes]
     intro_len = outro_len = 0.0
 
-    if brand.get("channel_name"):
-        reference = scenes[0]["wav"]        # match Piper's exact wav format
-        try:
-            seconds = float(brand.get("intro_seconds") or 0)
-            if seconds > 0:
-                card = BUILD / "intro.mp4"
-                render.card(card, seconds, vid["width"], vid["height"], vid["fps"],
-                            brand["channel_name"], brand.get("intro_subtitle", ""),
-                            BUILD)
-                clips.insert(0, card)
-                waves.insert(0, voice.silence(reference, BUILD / "intro.wav", seconds))
-                # Set last: the caption offset must only move once the clip
-                # it is offsetting against actually exists.
-                intro_len = seconds
+    if shorts_only:
+        # Each scene is its own video: nothing to concatenate, and a
+        # title card would eat the first seconds a Short lives on.
+        print(f"[render] shorts mode: {len(scenes)} standalone videos")
+    else:
+        if brand.get("channel_name"):
+            reference = scenes[0]["wav"]        # match Piper's exact wav format
+            try:
+                seconds = float(brand.get("intro_seconds") or 0)
+                if seconds > 0:
+                    card = BUILD / "intro.mp4"
+                    render.card(card, seconds, vid["width"], vid["height"], vid["fps"],
+                                brand["channel_name"], brand.get("intro_subtitle", ""),
+                                BUILD)
+                    clips.insert(0, card)
+                    waves.insert(0, voice.silence(reference, BUILD / "intro.wav", seconds))
+                    # Set last: the caption offset must only move once the clip
+                    # it is offsetting against actually exists.
+                    intro_len = seconds
 
-            seconds = float(brand.get("outro_seconds") or 0)
-            if seconds > 0:
-                card = BUILD / "outro.mp4"
-                render.card(card, seconds, vid["width"], vid["height"], vid["fps"],
-                            brand.get("outro_text", "Thanks for watching"),
-                            brand.get("outro_subtitle", ""), BUILD)
-                clips.append(card)
-                waves.append(voice.silence(reference, BUILD / "outro.wav", seconds))
-                outro_len = seconds
-        except RuntimeError as exc:
-            # drawtext needs a font fontconfig can resolve, which is the one
-            # part of the pipeline that varies by machine. Cards are
-            # decoration; losing them must not lose a finished video.
-            print(f"[render] branding cards skipped: {exc}")
+                seconds = float(brand.get("outro_seconds") or 0)
+                if seconds > 0:
+                    card = BUILD / "outro.mp4"
+                    render.card(card, seconds, vid["width"], vid["height"], vid["fps"],
+                                brand.get("outro_text", "Thanks for watching"),
+                                brand.get("outro_subtitle", ""), BUILD)
+                    clips.append(card)
+                    waves.append(voice.silence(reference, BUILD / "outro.wav", seconds))
+                    outro_len = seconds
+            except RuntimeError as exc:
+                # drawtext needs a font fontconfig can resolve, which is the one
+                # part of the pipeline that varies by machine. Cards are
+                # decoration; losing them must not lose a finished video.
+                print(f"[render] branding cards skipped: {exc}")
 
-    # Captions start after the intro, or they run against the title card.
-    segments, at = [], intro_len
-    for scene in scenes:
-        segments.append((scene["narration"], at, scene["duration"]))
-        at += scene["duration"]
+        # Captions start after the intro, or they run against the title card.
+        segments, at = [], intro_len
+        for scene in scenes:
+            segments.append((scene["narration"], at, scene["duration"]))
+            at += scene["duration"]
 
-    srt = BUILD / "long.srt"
-    render.srt_for(segments, srt)
-    render.concat(clips, BUILD / "long_mute.mp4", BUILD, "v")
-    render.concat(waves, BUILD / "long.wav", BUILD, "a")
+        srt = BUILD / "long.srt"
+        render.srt_for(segments, srt)
+        render.concat(clips, BUILD / "long_mute.mp4", BUILD, "v")
+        render.concat(waves, BUILD / "long.wav", BUILD, "a")
 
-    long_mp4 = BUILD / "long.mp4"
-    render.mux(
-        BUILD / "long_mute.mp4", BUILD / "long.wav", srt, long_mp4, render.LONG_STYLE
-    )
-    print(f"[render] long-form {(at + outro_len) / 60:.1f} min")
+        long_mp4 = BUILD / "long.mp4"
+        render.mux(
+            BUILD / "long_mute.mp4", BUILD / "long.wav", srt, long_mp4, render.LONG_STYLE
+        )
+        print(f"[render] long-form {(at + outro_len) / 60:.1f} min")
 
     # 4. Publish the long-form, then the Shorts that point back at it.
     youtube = yt.client(
@@ -557,22 +586,24 @@ def main():
     # everything is simpler than tracking which is which.
     description = _describe(script, scenes, segments, used, cfg)
 
-    long_id = yt.upload(
-        youtube, long_mp4, script["title"], description,
-        script["tags"], privacy, upload_category,
-    )
-    print(f"[upload] long-form https://youtu.be/{long_id}")
+    if not shorts_only:
+        long_id = yt.upload(
+            youtube, long_mp4, script["title"], description,
+            script["tags"], privacy, upload_category,
+        )
+        print(f"[upload] long-form https://youtu.be/{long_id}")
 
-    # Long-form only: the Shorts feed renders its own frame and largely
-    # ignores a custom thumbnail.
-    _set_thumbnail(
-        youtube, long_id, script,
-        _thumbnail_source(script, scenes, azure, image_api, vid), brand,
-    )
+        # Long-form only: the Shorts feed renders its own frame and
+        # ignores a custom thumbnail, so generating one would spend
+        # image quota on something nobody is ever shown.
+        _set_thumbnail(
+            youtube, long_id, script,
+            _thumbnail_source(script, scenes, azure, image_api, vid), brand,
+        )
 
     short_ids = []
     for i, scene in enumerate(scenes):
-        if not scene.get("short_worthy"):
+        if not shorts_only and not scene.get("short_worthy"):
             continue
 
         # Re-animate from the original stills, not the landscape clips, so
@@ -616,10 +647,16 @@ def main():
         # commit. YouTube caps uploads per day, so this is routine rather
         # than exceptional.
         try:
+            # In shorts mode each scene is its own video with its own
+            # title, and there is no long-form to point back at.
+            if shorts_only:
+                title = f"{scene.get('title') or script['title']} #Shorts"
+                body = description
+            else:
+                title = f"{script['title']} #Shorts"
+                body = f"Full video: https://youtu.be/{long_id}\n\n{description}"
             short_ids.append(yt.upload(
-                youtube, short_mp4,
-                f"{script['title']} #Shorts",
-                f"Full video: https://youtu.be/{long_id}\n\n{description}",
+                youtube, short_mp4, title[:100], body,
                 script["tags"], privacy, upload_category,
             ))
             print(f"[upload] short https://youtu.be/{short_ids[-1]}")
@@ -637,7 +674,11 @@ def main():
         "niche": niche["name"],
         "topic": script["topic"],
         "title": script["title"],
-        "long": long_id,
+        # Every title actually published, so the next run can be told
+        # not to reuse their shapes. In shorts mode these are the ones
+        # viewers see; script["title"] is only the run's working label.
+        "titles": [s.get("title") for s in scenes if s.get("title")],
+        "long": long_id,          # None in shorts mode
         "shorts": short_ids,
         # Kept so a copyright dispute months from now has evidence.
         "images": used,

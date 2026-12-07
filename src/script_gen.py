@@ -45,12 +45,7 @@ question, mechanism, story or decision and go deep on it instead.
 Do not react to or summarise any specific video; explain the underlying
 subject so the video is still watchable in a year.
 
-Write exactly {scenes} scenes. Each scene's narration must be 55-75 words of
-plain spoken English -- no stage directions, no "welcome back", no asking for
-likes. Scene 1 must open with a concrete hook in the first sentence.
-
-Mark exactly {shorts} scenes with "short_worthy": true. A short-worthy scene
-must stand completely on its own without the scenes around it.
+{format_rules}
 
 {visuals}
 
@@ -93,7 +88,7 @@ Return ONLY this JSON, no markdown fence:
   "topic": "short slug naming the theme, for the dedupe list",
   "scenes": [
     {{"narration": "...", "visual_query": "...", "chapter": "...",
-     "short_worthy": false}}
+     "title": "only in Shorts mode", "short_worthy": false}}
   ]
 }}"""
 
@@ -221,10 +216,42 @@ def recent_block(titles):
             + ", ".join(openings) + ".")
 
 
+LONG_RULES = """Write exactly {scenes} scenes. Each scene's narration must be 55-75 words of
+plain spoken English -- no stage directions, no "welcome back", no asking for
+likes. Scene 1 must open with a concrete hook in the first sentence.
+
+Mark exactly {shorts} scenes with "short_worthy": true. A short-worthy scene
+must stand completely on its own without the scenes around it."""
+
+# A Short is not a trimmed long video. It is watched from a feed, with no
+# title read first and no patience for a wind-up, and it is judged almost
+# entirely on whether the first second stops the scroll.
+SHORTS_RULES = """Write exactly {shorts} SEPARATE Shorts. These are not parts of one video --
+each is a standalone vertical video of its own, on its own angle of the
+topic, and a viewer will see only one of them. Never refer to another one,
+and never say "in this video" or "part two".
+
+Each one's narration must be 45-60 words of plain spoken English, which
+runs about 20 seconds. No stage directions, no "welcome back", no asking
+for likes, no sign-off.
+
+The FIRST SENTENCE decides everything. It must land a concrete, surprising
+fact in under three seconds -- a Short is watched from a feed with no title
+read first, so there is no room to set anything up. Never open with a
+greeting, a question to the viewer, or "have you ever".
+
+Each one also needs its own "title": under 60 characters, specific, and
+written to make sense alone.
+
+Set "short_worthy": true on every one."""
+
+
 def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
-                 illustrated=False, recent_titles=()):
+                 illustrated=False, recent_titles=(), shorts_only=False):
     """The prompt, independent of which provider will answer it."""
+    rules = SHORTS_RULES if shorts_only else LONG_RULES
     return PROMPT.format(
+        format_rules=rules.format(scenes=scenes, shorts=shorts),
         niche=niche_block(niche),
         recent=recent_block(recent_titles),
         visuals=ILLUSTRATED_VISUALS if illustrated else SEARCHED_VISUALS,

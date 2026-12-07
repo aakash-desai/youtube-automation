@@ -63,20 +63,6 @@ research:
 #                illustrated with measuring tape. Costs ~18 min of extra
 #                run time at the current 2 RPM image quota.
 niches:
-  - name: gaming
-    category_id: "20"
-    channels: []
-    searches: ["best ps5 games", "how to beat", "gaming tips"]
-    # Games are not on Wikimedia Commons; stock clips of door handles are.
-    footage: false
-    angle: >-
-      video games -- how a game works, why a design decision was made,
-      a studio's history, a mechanic players argue about, or the story
-      behind a specific game. Not film, not comics, not general tech.
-    image_style: >-
-      vivid game-art illustration, neon rim lighting, deep shadows,
-      high contrast, no text, no words, no watermark, no logos
-
   - name: anime
     category_id: "1"
     channels: []
@@ -91,6 +77,20 @@ niches:
     image_style: >-
       cel-shaded anime illustration, clean linework, saturated colour,
       dramatic sky, no text, no words, no watermark, no logos
+
+  - name: gaming
+    category_id: "20"
+    channels: []
+    searches: ["best ps5 games", "how to beat", "gaming tips"]
+    # Games are not on Wikimedia Commons; stock clips of door handles are.
+    footage: false
+    angle: >-
+      video games -- how a game works, why a design decision was made,
+      a studio's history, a mechanic players argue about, or the story
+      behind a specific game. Not film, not comics, not general tech.
+    image_style: >-
+      vivid game-art illustration, neon rim lighting, deep shadows,
+      high contrast, no text, no words, no watermark, no logos
 
   - name: gaming-tech
     category_id: "28"
@@ -185,10 +185,14 @@ script:
   fallback_models:
     - gemini-3.6-flash
     - gemini-3.5-flash-lite
-  # Target number of scenes. ~35s of narration each.
+  # Long-form only: number of scenes, ~35s of narration each.
   scenes: 12
-  # Scenes the model should flag as Shorts-worthy.
-  shorts: 3
+  # In long mode, how many scenes to also cut as Shorts.
+  # In shorts mode (video.mode), how many standalone Shorts to write.
+  # Each is ~20s, and each costs 3 generated images on an illustrated
+  # niche -- at the current 2 RPM quota, 5 Shorts is about 8 minutes of
+  # waiting on images alone.
+  shorts: 5
 
 voice:
   # Piper voice. Downloaded at run time from the rhasspy/piper-voices repo.
@@ -197,6 +201,11 @@ voice:
   length_scale: 1.0
 
 video:
+  # "shorts" = every scene is its own standalone vertical video and no
+  # long-form is built: no title cards, no concat, no custom thumbnail
+  # (the Shorts feed renders its own frame and ignores one).
+  # "long" = one long-form video plus a few Shorts cut out of it.
+  mode: shorts
   width: 1920
   height: 1080
   fps: 30
