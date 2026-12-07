@@ -52,9 +52,7 @@ likes. Scene 1 must open with a concrete hook in the first sentence.
 Mark exactly {shorts} scenes with "short_worthy": true. A short-worthy scene
 must stand completely on its own without the scenes around it.
 
-Each scene needs a "visual_query": two or three common English words for a
-stock-footage search (e.g. "server room", "city traffic night"). Use literal
-physical subjects, never abstractions like "innovation" or "the future".
+{visuals}
 
 Each scene also needs a "chapter": 2 to 5 words naming what that scene
 covers, for the chapter list in the description. Write it as a signpost a
@@ -172,10 +170,33 @@ rather than following the list off-topic.
 """
 
 
-def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None):
+# How to write "visual_query" depends entirely on what will answer it.
+# A stock archive is searched by keyword and holds only things someone
+# filmed, so the query has to be a plain, common object. An image model
+# is prompted, not searched, and will draw anything -- so asking it for
+# "measuring tape" wastes it. The same instruction cannot serve both.
+SEARCHED_VISUALS = """Each scene needs a "visual_query": two or three common English words for a
+stock-footage search (e.g. "server room", "city traffic night"). Use literal
+physical subjects, never abstractions like "innovation" or "the future"."""
+
+ILLUSTRATED_VISUALS = """Each scene needs a "visual_query": a short description of one picture
+illustrating that scene, which an illustrator will draw from. Eight to
+fifteen words. Describe a concrete scene with a subject doing something
+-- "a lone swordsman bracing against a wall of blue light", not "sword".
+
+Draw on the subject of the video itself rather than retreating to
+everyday objects: the scene should be recognisable to someone who knows
+the topic. Do not name a real person, a studio, or a copyrighted
+character -- describe the figure instead. No style words, no camera
+jargon, no text or logos in the picture."""
+
+
+def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
+                 illustrated=False):
     """The prompt, independent of which provider will answer it."""
     return PROMPT.format(
         niche=niche_block(niche),
+        visuals=ILLUSTRATED_VISUALS if illustrated else SEARCHED_VISUALS,
         candidates="\n".join(_candidate_line(c) for c in candidates),
         covered="\n".join(f"- {c}" for c in covered) or "- (nothing yet)",
         searched="\n".join(f"- {s}" for s in searched) or "- (none found)",

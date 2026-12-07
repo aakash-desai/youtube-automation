@@ -343,7 +343,12 @@ def main():
     # 1. Which niche is this run's, what over-performed in it, and what
     #    are people searching for there?
     niche = _todays_niche(cfg, state)
-    print(f"[niche] {niche['name']}")
+    # Decided here, before the script is written, because how a scene's
+    # "visual_query" should be phrased depends on whether it will be
+    # searched for in an archive or handed to an illustrator.
+    use_footage = bool(niche.get("footage", (cfg["video"]).get("footage", True)))
+    print(f"[niche] {niche['name']}  "
+          f"({'footage' if use_footage else 'illustrated'})")
 
     search = {**cfg["research"], **niche}
     candidates = research.find_topics(need("YOUTUBE_API_KEY"), search)
@@ -362,7 +367,7 @@ def main():
     prompt = script_gen.build_prompt(
         candidates, state["topics"][-40:],
         cfg["script"]["scenes"], cfg["script"]["shorts"], searched,
-        niche=niche,
+        niche=niche, illustrated=not use_footage,
     )
 
     azure = cfg.get("azure") or {}
@@ -404,7 +409,9 @@ def main():
 
     # Commons needs no key, so footage is attempted whenever it is switched
     # on -- the Pexels and Pixabay keys only add providers on top.
-    use_footage = bool(vid.get("footage", True))
+    #
+    # Whether this niche uses footage at all was settled before the
+    # script was written; see the note there.
     footage_keys = {}
     if use_footage:
         # Wikimedia refuses anonymous automated downloads; see footage.CONTACT.

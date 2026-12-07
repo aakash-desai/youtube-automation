@@ -55,11 +55,20 @@ research:
 #   image_style  optional. Overrides azure.openai.image_style for this
 #                strand so the niches look different from each other.
 #                Omit it and the global style is used.
+#   footage      optional. Overrides video.footage for this strand.
+#                Set false where the subject does not exist on film --
+#                an archive has servers and aircraft, it has nothing for
+#                an anime character, so an anime script left on footage
+#                asks for generic props instead and the video ends up
+#                illustrated with measuring tape. Costs ~18 min of extra
+#                run time at the current 2 RPM image quota.
 niches:
   - name: gaming
     category_id: "20"
     channels: []
     searches: ["best ps5 games", "how to beat", "gaming tips"]
+    # Games are not on Wikimedia Commons; stock clips of door handles are.
+    footage: false
     angle: >-
       video games -- how a game works, why a design decision was made,
       a studio's history, a mechanic players argue about, or the story
@@ -72,6 +81,9 @@ niches:
     category_id: "1"
     channels: []
     searches: ["anime explained", "best anime", "anime theory"]
+    # A Jujutsu Kaisen video came out illustrated with a measuring tape
+    # and family photographs. Nothing in a free archive depicts anime.
+    footage: false
     angle: >-
       anime and manga -- a series, a character, a studio, an arc, or how
       the medium is actually made. Not live-action film, not Western
@@ -84,6 +96,9 @@ niches:
     category_id: "28"
     channels: []
     searches: ["how game graphics", "game engine explained", "ps5 vs"]
+    # Kept on footage: server rooms, silicon and hardware really were
+    # filmed, so the archive has genuinely relevant material here.
+    footage: true
     angle: >-
       the technology behind games -- rendering, engines, consoles,
       hardware, netcode, physics. The subject is how games are built and
