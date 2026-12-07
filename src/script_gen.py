@@ -84,7 +84,7 @@ Return ONLY this JSON, no markdown fence:
   "thumbnail_text": "2 to 4 words",
   "thumbnail_visual": "one sentence describing the thumbnail picture",
   "description": "2-3 sentence YouTube description",
-  "tags": ["8 to 12 lowercase tags"],
+  "tags": ["15 to 20 lowercase tags, specific before generic"],
   "topic": "short slug naming the theme, for the dedupe list",
   "scenes": [
     {{"narration": "...", "visual_query": "...", "chapter": "...",
@@ -246,15 +246,47 @@ written to make sense alone.
 Set "short_worthy": true on every one."""
 
 
+# One vertical Short built from a handful of generated clips. Each clip
+# is a separate generation, so nothing carries between them: a character
+# in clip one is a different character in clip two. The prompt is
+# written around that rather than against it.
+ANIMATED_RULES = """Write exactly {scenes} scenes making ONE short vertical video, about
+{seconds} seconds each.
+
+Each scene's narration must be 18-26 words of plain spoken English. The
+first sentence has to land a concrete, surprising fact immediately --
+this is watched from a feed with no title read first.
+
+Each scene's "visual_query" is a prompt for a short animated clip, and
+each clip is generated independently. Nothing carries from one to the
+next, so never describe a continuing character, a named character, or
+an action that depends on the clip before it. Describe one self-
+contained moment: a subject, what it is doing, and where. Ten to
+twenty words. No text or logos in the picture.
+
+Set "short_worthy": false on all of them -- the whole video is the
+Short."""
+
+
 def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
-                 illustrated=False, recent_titles=(), shorts_only=False):
+                 illustrated=False, recent_titles=(), shorts_only=False,
+                 animated=False, clip_seconds=5):
     """The prompt, independent of which provider will answer it."""
-    rules = SHORTS_RULES if shorts_only else LONG_RULES
+    if animated:
+        # The animated rules describe their own visual_query, because a
+        # clip prompt is neither an archive search nor a still.
+        rules = ANIMATED_RULES.format(scenes=scenes, seconds=clip_seconds)
+        visuals = ""
+    else:
+        rules = (SHORTS_RULES if shorts_only else LONG_RULES).format(
+            scenes=scenes, shorts=shorts)
+        visuals = ILLUSTRATED_VISUALS if illustrated else SEARCHED_VISUALS
+
     return PROMPT.format(
-        format_rules=rules.format(scenes=scenes, shorts=shorts),
+        format_rules=rules,
         niche=niche_block(niche),
         recent=recent_block(recent_titles),
-        visuals=ILLUSTRATED_VISUALS if illustrated else SEARCHED_VISUALS,
+        visuals=visuals,
         candidates="\n".join(_candidate_line(c) for c in candidates),
         covered="\n".join(f"- {c}" for c in covered) or "- (nothing yet)",
         searched="\n".join(f"- {s}" for s in searched) or "- (none found)",

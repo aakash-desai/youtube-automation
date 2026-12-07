@@ -10,6 +10,7 @@ from pathlib import Path
 import yaml
 
 import demand
+import animate
 import footage
 import images
 import render
@@ -266,9 +267,18 @@ def _chapters(segments, scenes):
         f"{_stamp(start)} {label}" for start, label in rows)
 
 
-def _hashtags(tags, limit=3):
-    """The first few tags as hashtags. YouTube shows up to three above
-    the title, and ignores any beyond fifteen in the description."""
+# YouTube shows the first three hashtags above the title and ignores
+# EVERY hashtag in a description that carries more than fifteen, so the
+# cap is a real limit rather than a style choice.
+HASHTAG_LIMIT = 12
+
+
+def _hashtags(tags, limit=HASHTAG_LIMIT):
+    """Tags as hashtags, most specific first.
+
+    The first three are the ones shown above the title, so the model is
+    asked for specific tags before generic ones and that order is kept.
+    """
     out = []
     for tag in tags[:limit]:
         word = "".join(c for c in tag.title() if c.isalnum())
@@ -283,6 +293,10 @@ def _describe(script, scenes, segments, used, cfg):
         "description": script["description"].strip(),
         "chapters": _chapters(segments, scenes),
         "hashtags": _hashtags(script.get("tags") or []),
+        # Still available as a placeholder, but no longer in the shipped
+        # template. YouTube's own altered-content toggle in Studio is the
+        # mechanism it actually reads; a line of description text was
+        # never what satisfied it.
         "disclosure": _disclosure(used).strip(),
         "credits": _credits_block(used).strip(),
     }
@@ -365,10 +379,20 @@ def main():
     # "shorts": every scene is its own standalone video and no long-form
     # is built. Decided here because the script has to be written as
     # independent pieces rather than one narrative cut up afterwards.
-    shorts_only = (cfg["video"].get("mode") or "long").lower() == "shorts"
+    # YT_MODE lets the monthly workflow ask for an animated run without
+    # committing the daily one to it -- config.yaml stays on "shorts",
+    # so a mistake in the schedule cannot start billing a card.
+    mode = (os.environ.get("YT_MODE")
+            or cfg["video"].get("mode") or "long").lower()
+    shorts_only = mode == "shorts"
+    # "animated" is also a Short, but one vertical video built from a few
+    # generated clips rather than several standalone ones. Structurally
+    # that is the long-form path -- scenes concatenated into one video --
+    # just at Shorts dimensions with no title cards.
+    animated = mode == "animated"
     print(f"[niche] {niche['name']}  "
           f"({'footage' if use_footage else 'illustrated'}, "
-          f"{'shorts' if shorts_only else 'long-form'})")
+          f"{mode})")
 
     search = {**cfg["research"], **niche}
     # Making Shorts means wanting to know what works AS a Short. Those
@@ -427,6 +451,26 @@ def main():
 
     # 2. Narration for the whole run, then imagery scene by scene.
     vid = cfg["video"]
+    anim_cfg = cfg.get("animate") or {}
+    if animated:
+        # A Short, so vertical -- and built from clips, so no Ken Burns
+        # dimensions to match. Shot count is what is being paid for, so
+        # it comes from the animate block rather than images_per_scene.
+        vid = {**vid, "width": cfg["shorts"]["width"],
+               "height": cfg["shorts"]["height"],
+               "orientation": "portrait", "images_per_scene": 1,
+               "footage": False}
+        animate.reset_budget()
+        clips_wanted = int(anim_cfg.get("clips", 3))
+        cost = animate.estimate_cost(
+            clips_wanted, int(anim_cfg.get("seconds", 5)),
+            float(anim_cfg.get("rate_per_second", 0.07)))
+        print(f"[animate] {clips_wanted} clips x "
+              f"{anim_cfg.get('seconds', 5)}s on {anim_cfg.get('model')} "
+              f"-- about ${cost:.2f} this run")
+        if clips_wanted > animate.MAX_CLIPS_PER_RUN:
+            sys.exit(f"animate.clips={clips_wanted} exceeds the "
+                     f"{animate.MAX_CLIPS_PER_RUN}-clip safety cap")
     _narrate(scenes, cfg, azure)
 
     image_api = None
@@ -473,10 +517,30 @@ def main():
             shot_no = i * per_scene + k
             clip = BUILD / f"clip{i:02d}_{k}.mp4"
 
-            # Real footage first: it moves. A generated still is on-topic
-            # but static, so it is the fallback rather than the default.
             picture = None
-            if use_footage:
+            if animated:
+                # The only path here that spends money, so there is no
+                # silent retry: a failure falls through to a generated
+                # still, which is free, rather than billing again.
+                src = BUILD / f"anim{i:02d}_{k}.mp4"
+                try:
+                    picture = animate.clip(
+                        need("REPLICATE_API_TOKEN"), anim_cfg["model"],
+                        scene["visual_query"], src,
+                        seconds=int(anim_cfg.get("seconds", 5)),
+                        resolution=anim_cfg.get("resolution", "720p"),
+                        aspect_ratio=anim_cfg.get("aspect_ratio", "9:16"),
+                    )
+                    render.video_clip(src, clip, span,
+                                      vid["width"], vid["height"], vid["fps"])
+                    print(f"[scene {i:02d}] animated clip {k}")
+                except Exception as exc:
+                    print(f"[scene {i:02d}] animation failed: {str(exc)[:160]}")
+                    picture = None
+
+            # Real footage next: it moves. A generated still is on-topic
+            # but static, so it is the fallback rather than the default.
+            if picture is None and use_footage:
                 src = BUILD / f"foot{i:02d}_{k}.mp4"
                 try:
                     picture = footage.fetch_clip(
@@ -516,7 +580,9 @@ def main():
     #    Skipped wholesale in shorts mode -- no cards, no concat, no
     #    thumbnail. A Short is not a clip of something longer here; each
     #    one is the whole video.
-    brand = cfg.get("branding") or {}
+    # No title card on an animated Short: it is 25 seconds long and the
+    # first of them decides whether anyone watches the rest.
+    brand = {} if animated else (cfg.get("branding") or {})
     long_id, long_mp4, segments = None, None, []
     clips = [clip for s in scenes for clip in s["clips"]]
     waves = [s["wav"] for s in scenes]
@@ -592,22 +658,29 @@ def main():
     description = _describe(script, scenes, segments, used, cfg)
 
     if not shorts_only:
+        title = script["title"]
+        if animated:
+            title = f"{title} #Shorts"[:100]
         long_id = yt.upload(
-            youtube, long_mp4, script["title"], description,
+            youtube, long_mp4, title, description,
             script["tags"], privacy, upload_category,
         )
-        print(f"[upload] long-form https://youtu.be/{long_id}")
+        print(f"[upload] {'animated short' if animated else 'long-form'} "
+              f"https://youtu.be/{long_id}")
 
         # Long-form only: the Shorts feed renders its own frame and
         # ignores a custom thumbnail, so generating one would spend
         # image quota on something nobody is ever shown.
-        _set_thumbnail(
-            youtube, long_id, script,
-            _thumbnail_source(script, scenes, azure, image_api, vid), brand,
-        )
+        if not animated:
+            _set_thumbnail(
+                youtube, long_id, script,
+                _thumbnail_source(script, scenes, azure, image_api, vid), brand,
+            )
 
     short_ids = []
     for i, scene in enumerate(scenes):
+        if animated:
+            break          # the video just uploaded is the Short
         if not shorts_only and not scene.get("short_worthy"):
             continue
 

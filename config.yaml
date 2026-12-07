@@ -269,6 +269,31 @@ footage:
   # This string is sent to Wikimedia on every request.
   contact: "https://github.com/aakash-desai/youtube-automation"
 
+# The monthly animated Short, and the ONLY part of this project that
+# costs real money. It bills a card through Replicate -- Azure credit
+# cannot pay for it, because every video model in Azure's catalogue is
+# either deprecated or billed through Marketplace, which a Visual
+# Studio subscription excludes.
+#
+# Reached only by a run with video.mode=animated, which is the monthly
+# workflow, never the daily one. Without REPLICATE_API_TOKEN it cannot
+# run at all.
+animate:
+  # https://replicate.com/alibaba/wan-3 -- text to video, 480p to 1080p.
+  model: alibaba/wan-3
+  # Clips are generated independently, so nothing carries between them:
+  # a character in one is a different character in the next. Three of
+  # eight seconds gives a ~24s Short while keeping each clip a single
+  # self-contained moment, which is what hides the discontinuity.
+  clips: 3
+  seconds: 8
+  resolution: 720p
+  aspect_ratio: "9:16"
+  # Only used to print what a run is about to spend before it spends it.
+  # 720p Wan 3 was about $0.07/sec in December 2026; check the model page
+  # if the bill looks wrong, because this figure does not control it.
+  rate_per_second: 0.07
+
 upload:
   # Category the uploads are filed under. Leave empty to reuse
   # research.category_id. Set it when the channel's own category differs
@@ -307,14 +332,7 @@ upload:
 
     {hashtags}
 
-    {disclosure}
     {credits}
 
-    ---
-    Produced with an automated pipeline.
-
   # Used only when description_template is empty.
-  footer: |
-
-    ---
-    This channel is produced with an automated pipeline.
+  footer: ""
