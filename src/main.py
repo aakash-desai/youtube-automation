@@ -4,7 +4,7 @@ import json
 import os
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import yaml
@@ -285,6 +285,25 @@ def _hashtags(tags, limit=HASHTAG_LIMIT):
         if word:
             out.append(f"#{word}")
     return " ".join(out)
+
+
+def _publish_at(position, hours, privacy):
+    """When the Short at `position` in this run should go live, or None.
+
+    A Short is seeded to a small test audience and grows only if that
+    audience watches it, so publishing a run's Shorts in the same minute
+    puts them in front of the same people and makes them compete. The
+    first goes out now; the rest are spaced `hours` apart.
+
+    Returns None for the first Short, and for any privacy other than
+    public -- YouTube only schedules a private video, so asking for a
+    publish time on an already-private upload would be a no-op that
+    silently changed what "unlisted" meant.
+    """
+    if not position or not hours or privacy != "public":
+        return None
+    when = datetime.now(timezone.utc) + timedelta(hours=hours * position)
+    return when.replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
 def _describe(script, scenes, segments, used, cfg):
@@ -733,11 +752,17 @@ def main():
             else:
                 title = f"{script['title']} #Shorts"
                 body = f"Full video: https://youtu.be/{long_id}\n\n{description}"
+            # Counted off successful uploads, not the scene index: if the
+            # first Short fails, the second should go out now rather than
+            # sit scheduled behind a video that does not exist.
+            when = _publish_at(
+                len(short_ids), cfg["upload"].get("stagger_hours", 0), privacy)
             short_ids.append(yt.upload(
                 youtube, short_mp4, title[:100], body,
-                script["tags"], privacy, upload_category,
+                script["tags"], privacy, upload_category, publish_at=when,
             ))
-            print(f"[upload] short https://youtu.be/{short_ids[-1]}")
+            print(f"[upload] short https://youtu.be/{short_ids[-1]}"
+                  + (f"  (scheduled {when})" if when else ""))
         except Exception as exc:
             print(f"[upload] short {i:02d} failed: {str(exc)[:160]}")
             if "uploadLimitExceeded" in str(exc):

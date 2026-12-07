@@ -59,8 +59,20 @@ def set_thumbnail(youtube, video_id, path):
     ).execute()
 
 
-def upload(youtube, path, title, description, tags, privacy, category_id="28"):
-    """Upload one video, resuming through transient network errors."""
+def upload(youtube, path, title, description, tags, privacy, category_id="28",
+           publish_at=None):
+    """Upload one video, resuming through transient network errors.
+
+    publish_at is an RFC 3339 UTC timestamp, e.g. "2026-12-08T00:00:00Z".
+    YouTube honours it only on a private video and flips that video
+    public itself at the time given, so passing it overrides `privacy`.
+    A time in the past publishes immediately rather than erroring.
+    """
+    status = {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}
+    if publish_at:
+        status["privacyStatus"] = "private"
+        status["publishAt"] = publish_at
+
     request = youtube.videos().insert(
         part="snippet,status",
         body={
@@ -71,10 +83,7 @@ def upload(youtube, path, title, description, tags, privacy, category_id="28"):
                 "tags": tags[:15],
                 "categoryId": category_id,
             },
-            "status": {
-                "privacyStatus": privacy,
-                "selfDeclaredMadeForKids": False,
-            },
+            "status": status,
         },
         media_body=MediaFileUpload(str(path), chunksize=8 << 20, resumable=True),
     )

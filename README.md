@@ -1,7 +1,7 @@
 # yt-autopilot
 
-A faceless YouTube channel that runs itself. Once a day GitHub Actions picks
-the next niche in rotation, finds the videos that most out-performed their own
+A faceless YouTube channel that runs itself. Three times a week GitHub Actions
+picks the next niche in rotation, finds the videos that most out-performed their own
 channel in it, checks what people are searching for there, writes an explainer
 script about the strongest theme, narrates it, cuts it against Creative Commons
 imagery, and uploads one long-form video plus two or three Shorts that link
@@ -224,6 +224,73 @@ that affects what gets said or shown — the script prompt, a niche
 `angle`, the footage providers — put it back to `private` or `unlisted`
 for a run and look at the result before letting it publish again.
 
+## The schedule
+
+**Monday, Wednesday and Friday at 20:20 UTC, two Shorts per run, the second
+scheduled three hours after the first. Six Shorts a week, on three days.**
+
+Set in `.github/workflows/publish.yml` (`cron`), `script.shorts` and
+`upload.stagger_hours`.
+
+### How many
+
+The published numbers converge more than the timing ones:
+
+| Source | Finding |
+| --- | --- |
+| [flowshorts](https://flowshorts.app/blog/how-many-shorts-per-day) | 3–5/week is the sustainable baseline; >70% of the fastest-growing channels sit there |
+| [SocialPilot](https://www.socialpilot.co/insights/best-time-to-post-on-youtube) (301K videos) | 3–5 Shorts/week alongside long-form |
+| [Conbersa](https://www.conbersa.ai/learn/youtube-shorts-upload-strategy) | under 3/week struggles for momentum; over 10/week quality drops; 10+/day can trip spam detection |
+| Hootsuite 2025 | 3–4 good Shorts/week beat daily mediocre ones |
+
+So the floor that matters is **3 a week** — that is the "dead account" line,
+not zero. Six is above the sweet spot and nowhere near the ceiling, which is
+the right side to err on while the channel is new: the cost of one extra
+Short is a few minutes of runner time, and the cost of going quiet is the
+algorithm forgetting the channel exists.
+
+### Which day, and when
+
+This is where the evidence gets weak, and it is worth saying so plainly.
+
+- [SocialPilot](https://www.socialpilot.co/insights/best-time-to-post-on-youtube) (301K videos): best Friday, Saturday, Thursday; **Friday 4–7pm** strongest; worst 3–7am and Sunday evening.
+- [PostEverywhere](https://posteverywhere.ai/blog/best-time-to-schedule-youtube-shorts) (6,500+ Shorts): Monday 10am–1pm, **Friday 4–7pm**, Sunday 8–11am. Friday 5pm +42%. But **Thursday −11%, and no day is more than 11% from average.**
+- YouTube's own Shorts product lead, Todd Sherman: time of day is *"not a factor to optimize for, with the exception of someone focused on news."*
+
+Two large studies put Thursday in opposite places. That is the useful
+finding: most of the day-of-week signal is noise, or is really a signal
+about which creators happen to post on which day. What both agree on is
+Friday late afternoon, and that Sunday evening is bad.
+
+So: **Friday for the one real agreement, Monday for PostEverywhere's other
+peak, Wednesday to keep the gaps even** (48/48/72 hours — the channel is
+never quiet two days running). Thursday is skipped precisely because the
+studies disagree about it.
+
+20:20 UTC fires the job so the upload lands near **21:00 UTC** once GitHub's
+5–30 minutes of runner queue and the 15–20 minute render are absorbed. That
+is 4pm US Eastern and 10pm Central Europe — the Friday 4–7pm window, and the
+widest US/EU overlap. It is 2:30am IST, which does not matter: nobody
+watches a faceless English Shorts channel from the owner's timezone.
+
+### Why the second Short is scheduled, not published
+
+A Short is shown first to a small test audience and expands only if that
+audience watches it; that test runs over roughly the next few hours. Two
+Shorts uploaded in the same minute are put in front of the same handful of
+people and made to split them. `upload.stagger_hours: 3` publishes the first
+immediately and schedules each one after it three hours later, via
+`status.publishAt` — which YouTube honours only on a private video, and then
+flips public itself.
+
+### What this is not
+
+The effect sizes above are ±11–40% on view counts, measured observationally,
+with no control for what the creators posting at those times were actually
+posting. Do not read the cron as tuned. The lever that is genuinely
+supported by all of this is **showing up on the same days every week**, and
+the schedule's real job is to be one the pipeline can hold indefinitely.
+
 ## Why images, not stock video
 
 Stock *video* was the least reliable part of this pipeline, and each failure
@@ -438,7 +505,7 @@ match.
 
 Spending the whole monthly credit is a trap on a Visual Studio
 subscription: exhaust it on the 20th and everything stops until the 1st,
-taking the channel's daily upload — and the commit that keeps the
+taking the channel's uploads — and the commit that keeps the
 scheduled workflow alive — with it.
 
 ### The style prefix is not decoration

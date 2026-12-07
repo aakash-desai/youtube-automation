@@ -203,10 +203,12 @@ script:
   scenes: 12
   # In long mode, how many scenes to also cut as Shorts.
   # In shorts mode (video.mode), how many standalone Shorts to write.
-  # Each is ~20s, and each costs 3 generated images on an illustrated
-  # niche -- at the current 2 RPM quota, 5 Shorts is about 8 minutes of
-  # waiting on images alone.
-  shorts: 5
+  #
+  # 2 per run x 3 run days = 6 Shorts a week. The evidence band is 3-5 a
+  # week for a solo channel, with growth stalling below 3 and quality
+  # dropping above about 10; 6 sits just above the sweet spot and well
+  # under anything that looks like spam. See README "The schedule".
+  shorts: 2
 
 voice:
   # Piper voice. Downloaded at run time from the rhasspy/piper-voices repo.
@@ -309,6 +311,17 @@ upload:
   # it finishes -- set this back to "private" or "unlisted" before changing
   # anything that affects what gets said or shown.
   privacy: public
+  # Hours to space Shorts from the same run apart. A Short is first shown
+  # to a small test audience and expands only if that audience watches,
+  # and that test runs over the next few hours -- so two Shorts published
+  # in the same minute are put in front of the same handful of people and
+  # made to split it. The first goes out immediately; each one after it is
+  # scheduled this many hours later.
+  #
+  # Only applies when privacy is "public": YouTube honours a scheduled
+  # publish time only on a private video, which it then flips public
+  # itself. Set to 0 to publish everything at once.
+  stagger_hours: 3
   # The video description, assembled from these placeholders:
   #   {description}  the script model's 2-3 sentences
   #   {chapters}     timestamped chapter list, or empty when YouTube's
@@ -328,7 +341,7 @@ upload:
 
     {chapters}
 
-    New video every day.
+    New Shorts every Monday, Wednesday and Friday.
 
     {hashtags}
 

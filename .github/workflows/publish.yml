@@ -2,14 +2,26 @@ name: publish
 
 on:
   schedule:
-    # 05:30 UTC = 11:00 IST daily. Cron here is always UTC and does not
-    # follow any local clock, so this is a fixed 11:00 in India year-round.
+    # Monday, Wednesday, Friday at 20:20 UTC. See README "The schedule".
     #
-    # GitHub queues scheduled jobs on shared runners and the real start
-    # drifts 5-30 minutes at peak, so treat 11:00 as "late morning", not
-    # as a publish time anyone could set a watch by. A run also takes
-    # 15-20 minutes, so the video lands around noon IST.
-    - cron: "30 5 * * *"
+    # Days: Friday is the only day the two largest studies agree on, and
+    # Monday is the other peak in the Shorts-specific one. They contradict
+    # each other on Thursday (top-three in one, worst day in the other),
+    # which is a fair sign the day effect is mostly noise, so the rest of
+    # the choice is even spacing -- 48/48/72 hours, never two days quiet
+    # in a row. Sunday evening is the one slot every study agrees is bad.
+    #
+    # Time: the run takes 15-20 minutes and GitHub's shared runners add
+    # 5-30 minutes of queue drift, so firing at 20:20 lands the upload
+    # somewhere around 21:00 UTC -- 4pm US Eastern, 10pm Central Europe.
+    # That is the "Friday 4-7pm" window both studies rank highest, and it
+    # is the widest US/EU overlap. It is also ~2:30am IST, which is fine
+    # for an unattended job and irrelevant to a US/EU audience.
+    #
+    # Cron here is always UTC and never follows a local clock, so this
+    # drifts by an hour against US/EU time twice a year. That is well
+    # inside the noise and not worth chasing.
+    - cron: "20 20 * * 1,3,5"
   workflow_dispatch:
 
 # Needed to commit state/published.json back after a successful run.
