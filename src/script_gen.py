@@ -56,6 +56,11 @@ Each scene needs a "visual_query": two or three common English words for a
 stock-footage search (e.g. "server room", "city traffic night"). Use literal
 physical subjects, never abstractions like "innovation" or "the future".
 
+Each scene also needs a "chapter": 2 to 5 words naming what that scene
+covers, for the chapter list in the description. Write it as a signpost a
+viewer can skip to, not as a teaser -- "How the cooling fails", not "You
+won't believe this". No numbering.
+
 "thumbnail_text" is 2 to 4 words, 24 characters or fewer in total, set in
 huge type over a photo. It must sharpen the title's promise rather than
 repeat its wording, and read at a glance on a phone. No punctuation except
@@ -77,7 +82,8 @@ Return ONLY this JSON, no markdown fence:
   "tags": ["8 to 12 lowercase tags"],
   "topic": "short slug naming the theme, for the dedupe list",
   "scenes": [
-    {{"narration": "...", "visual_query": "...", "short_worthy": false}}
+    {{"narration": "...", "visual_query": "...", "chapter": "...",
+     "short_worthy": false}}
   ]
 }}"""
 

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -219,6 +220,82 @@ def _credits_block(images):
     if not lines:
         return ""
     return "\n\nVisual credits:\n" + "\n".join(lines)
+
+
+# YouTube only renders a chapter list if the first entry is at 0:00,
+# there are at least three, and each runs 10 seconds or more. Break any
+# one of those and it silently shows nothing, so the list is emitted only
+# when all three hold.
+MIN_CHAPTERS = 3
+MIN_CHAPTER_SECONDS = 10
+
+
+def _stamp(seconds):
+    m, s = divmod(int(seconds), 60)
+    h, m = divmod(m, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def _chapters(segments, scenes):
+    """A skippable chapter list, or "" when the rules cannot be met.
+
+    `segments` carries each scene's real start time, already offset by
+    the intro card, so the stamps match the rendered video rather than
+    the sum of narration lengths.
+    """
+    labels = [(scene.get("chapter") or "").strip() for scene in scenes]
+    if len(segments) != len(labels) or not all(labels):
+        return ""
+
+    # The first chapter must be 0:00, and scene 1 starts after the intro
+    # card. Giving the card a chapter of its own does not work: it runs
+    # 2.5 seconds, under the 10-second floor, which would void the whole
+    # list. So scene 1's chapter opens at 0:00 and absorbs the card.
+    rows = [(start, label) for (_, start, _), label in zip(segments, labels)]
+    rows[0] = (0.0, rows[0][1])
+
+    if len(rows) < MIN_CHAPTERS:
+        return ""
+    gaps = [b[0] - a[0] for a, b in zip(rows, rows[1:])]
+    if any(g < MIN_CHAPTER_SECONDS for g in gaps):
+        return ""
+
+    # The heading travels with the list, so a suppressed list cannot
+    # leave an empty "Chapters" heading stranded in the template.
+    return "Chapters\n" + "\n".join(
+        f"{_stamp(start)} {label}" for start, label in rows)
+
+
+def _hashtags(tags, limit=3):
+    """The first few tags as hashtags. YouTube shows up to three above
+    the title, and ignores any beyond fifteen in the description."""
+    out = []
+    for tag in tags[:limit]:
+        word = "".join(c for c in tag.title() if c.isalnum())
+        if word:
+            out.append(f"#{word}")
+    return " ".join(out)
+
+
+def _describe(script, scenes, segments, used, cfg):
+    """Assemble the video description from the configured template."""
+    parts = {
+        "description": script["description"].strip(),
+        "chapters": _chapters(segments, scenes),
+        "hashtags": _hashtags(script.get("tags") or []),
+        "disclosure": _disclosure(used).strip(),
+        "credits": _credits_block(used).strip(),
+    }
+    template = (cfg["upload"].get("description_template") or "").strip()
+    if not template:
+        # No template configured: the original layout, unchanged.
+        return (script["description"] + cfg["upload"].get("footer", "")
+                + _disclosure(used) + _credits_block(used))
+
+    text = template.format(**parts)
+    # A blank placeholder leaves its own blank line behind; collapse runs
+    # of them so an absent section does not open a hole in the layout.
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
 def _report_rejections(youtube, state):
@@ -470,10 +547,7 @@ def main():
                        or cfg["research"]["category_id"])
     # CC-BY imagery has to be credited; cc0/pdm does not, but crediting
     # everything is simpler than tracking which is which.
-    description = (
-        script["description"] + cfg["upload"]["footer"]
-        + _disclosure(used) + _credits_block(used)
-    )
+    description = _describe(script, scenes, segments, used, cfg)
 
     long_id = yt.upload(
         youtube, long_mp4, script["title"], description,

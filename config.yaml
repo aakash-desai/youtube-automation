@@ -240,7 +240,36 @@ upload:
   # few runs land somewhere you can review them -- flip it once you have
   # watched a video end to end. See README "The Google gate".
   privacy: private
-  # Appended to every description.
+  # The video description, assembled from these placeholders:
+  #   {description}  the script model's 2-3 sentences
+  #   {chapters}     timestamped chapter list, or empty when YouTube's
+  #                  rules cannot be met (needs 3+, first at 0:00, each
+  #                  10s or longer) -- it silently renders nothing
+  #                  otherwise, so an incomplete list is worse than none
+  #   {hashtags}     the first three tags; YouTube shows these above the
+  #                  title, which is free real estate most channels waste
+  #   {disclosure}   AI-imagery notice, only when imagery was generated
+  #   {credits}      CC-BY attribution, only when third-party clips ran
+  #
+  # A placeholder that resolves to nothing has its blank line collapsed,
+  # so absent sections do not leave holes. Clear this entirely to fall
+  # back to the old plain layout and `footer` below.
+  description_template: |
+    {description}
+
+    {chapters}
+
+    New video every day.
+
+    {hashtags}
+
+    {disclosure}
+    {credits}
+
+    ---
+    Produced with an automated pipeline.
+
+  # Used only when description_template is empty.
   footer: |
 
     ---
