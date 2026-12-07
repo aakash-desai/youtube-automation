@@ -29,10 +29,17 @@ PARAMS = {
 }
 
 import json
+import os
 import subprocess
 import sys
 import traceback
 from pathlib import Path
+
+# Must be set before CUDA initialises. Video models allocate a few very
+# large tensors among many small ones, which fragments the heap badly --
+# the first OOM here reported 3.36 GiB free and still failed a 6 GiB
+# allocation. Suggested by that error message.
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 OUT = Path("/kaggle/working")
 
@@ -84,6 +91,18 @@ def main():
     for trick in ("enable_tiling", "enable_slicing"):
         if hasattr(vae, trick):
             getattr(vae, trick)()
+
+    # fp16 VAE decode is the classic source of an all-black or NaN video
+    # across every model in this family, and diffusers' own Wan example
+    # loads the VAE in fp32 for exactly this reason. Tiling is already
+    # on, which is what keeps the wider dtype affordable.
+    if vae is not None and dtype is torch.float16:
+        pipe.vae.to(torch.float32)
+        print("[gpu] VAE upcast to fp32", flush=True)
+
+    free, total = torch.cuda.mem_get_info()
+    print(f"[gpu] {free / 2**30:.1f} GiB free of {total / 2**30:.1f} "
+          "after loading", flush=True)
 
     fps = int(PARAMS["fps"])
     # Wan-family models want 4n+1 frames and silently misbehave otherwise.
