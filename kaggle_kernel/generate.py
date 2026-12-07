@@ -60,17 +60,21 @@ def main():
     print(f"[gpu] {device.name}, {device.total_memory / 2**30:.1f} GiB",
           flush=True)
 
-    # A T4 is sm_75 and has no bfloat16 tensor cores. Asking for bf16
-    # there is slow at best and unsupported at worst, so this follows
-    # the card rather than the model card's recommendation.
-    dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
-    print(f"[gpu] dtype {dtype}", flush=True)
+    # Compute capability, not torch.cuda.is_bf16_supported(). That call
+    # is not the question it looks like: it returns True on a T4,
+    # because CUDA will emulate bf16 on a card that has no bf16 tensor
+    # cores, and the emulated path is slow and a known source of NaNs.
+    # bf16 tensor cores arrive with Ampere, which is sm_80.
+    major, minor = torch.cuda.get_device_capability()
+    dtype = torch.bfloat16 if major >= 8 else torch.float16
+    print(f"[gpu] sm_{major}{minor}, dtype {dtype}", flush=True)
 
     # from_pretrained resolves the pipeline class out of the model's own
     # model_index.json, so swapping model_id to a different video model
     # needs no change here.
-    pipe = DiffusionPipeline.from_pretrained(
-        PARAMS["model_id"], torch_dtype=dtype)
+    # `dtype`, not `torch_dtype`: diffusers deprecated the old name and
+    # removes it at 1.0, and nothing here pins a diffusers version.
+    pipe = DiffusionPipeline.from_pretrained(PARAMS["model_id"], dtype=dtype)
 
     # Keeps one module on the GPU at a time -- the text encoder and VAE
     # are evicted while the transformer runs. This is the thing that
