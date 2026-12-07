@@ -304,11 +304,20 @@ animate:
     slug: edge-case-animate
     # Resolved by diffusers from the model's own model_index.json, so
     # another text-to-video model can be swapped in without a code
-    # change. Wan 2.2 TI2V-5B is the largest thing reported to run on a
-    # free T4, and only with CPU offload -- if a run reports OOM, the
-    # documented fallbacks are THUDM/CogVideoX-2b (much lower VRAM
-    # floor, visibly older output) or a smaller Wan checkpoint.
-    model_id: Wan-AI/Wan2.2-TI2V-5B-Diffusers
+    # change.
+    #
+    # Wan 2.2 TI2V-5B was tried first and has no working configuration
+    # on a T4: in bf16 the memory-efficient attention kernel is
+    # unavailable on sm_75, so it falls back to the NxN math backend and
+    # OOMs; in fp16 it runs at 15s/step and then returns pure black
+    # (luma 0.3), NaN somewhere before the VAE.
+    #
+    # This one is a quarter the size, 832x480 is its native resolution,
+    # and fp16 inference was tested on a Kaggle T4 specifically --
+    # unslothai/unsloth#15147, LPIPS 0.030 against fp32, no black
+    # frames. Next fallback if it disappoints is THUDM/CogVideoX-2b,
+    # which is fp16-native but only does landscape 720x480.
+    model_id: Wan-AI/Wan2.1-T2V-1.3B-Diffusers
     # 9:16 for Shorts. Both must divide by 16. 480x832 rather than the
     # model's native 704x1280 because the native size does not fit.
     width: 480

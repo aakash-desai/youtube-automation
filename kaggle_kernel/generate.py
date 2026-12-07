@@ -17,7 +17,7 @@ run from the repo root.
 # Replaced wholesale by kaggle_clips.generate before the push. Left as a
 # real dict so the file stays valid Python and can be opened in Kaggle.
 PARAMS = {
-    "model_id": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+    "model_id": "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
     "prompts": ["a paper boat drifting down a rain-filled gutter at night"],
     "width": 480,
     "height": 832,
@@ -113,6 +113,18 @@ def main():
     print(f"[plan] {len(PARAMS['prompts'])} clips, {frames} frames at "
           f"{fps}fps, {PARAMS['width']}x{PARAMS['height']}", flush=True)
 
+    # Black output says only "something produced NaN". This says which
+    # half: latents that are already non-finite on the first step rule
+    # the VAE out, because the VAE has not run yet -- it is the text
+    # encoder or the transformer. Costs one tensor scan per clip and
+    # reports inside the first 20 seconds rather than after 8 minutes.
+    def on_step(_pipe, step, _timestep, kwargs):
+        latents = kwargs.get("latents")
+        if step == 0 and latents is not None and not torch.isfinite(latents).all():
+            print("[diag] latents non-finite at step 0 -- text encoder or "
+                  "transformer, NOT the VAE", flush=True)
+        return kwargs
+
     report = []
     for i, prompt in enumerate(PARAMS["prompts"]):
         entry = {"index": i, "prompt": prompt}
@@ -124,6 +136,7 @@ def main():
                 height=int(PARAMS["height"]),
                 num_frames=frames,
                 num_inference_steps=int(PARAMS["steps"]),
+                callback_on_step_end=on_step,
             )
             clip = result.frames[0]
             luma = float(np.mean([np.asarray(f, dtype=np.float32).mean()

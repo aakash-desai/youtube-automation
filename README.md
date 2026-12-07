@@ -355,13 +355,30 @@ the kernel measures mean luma and *deliberately writes no file* below a
 threshold — a missing clip becomes a still, while a black one would have gone
 out as a black Short.
 
-**The model is the risky part.** `Wan-AI/Wan2.2-TI2V-5B-Diffusers` at 480x832
-with `enable_model_cpu_offload()` and VAE tiling is the largest thing reported
-to run on a free T4, and the official model card documents 24 GB as its floor.
-If a run reports OOM, `animate.kaggle.model_id` takes any diffusers
-text-to-video checkpoint — `THUDM/CogVideoX-2b` has a much lower VRAM floor
-and visibly older output. The pipeline class is resolved from the model's own
-`model_index.json`, so swapping it needs no code change.
+**The model is the risky part, and the first choice was wrong.** Wan 2.2
+TI2V-5B has no working configuration on a T4:
+
+| Precision | What happens |
+| --- | --- |
+| bf16 | The memory-efficient SDPA kernel does not exist for bf16 on sm_75, so attention falls back to the math backend, materialises the full N×N matrix, asks for 6 GiB and OOMs |
+| fp16 | Runs fine — 15.1 s/step, 7m44s for 30 steps — and returns pure black. Luma 0.3, with the VAE already in fp32, so the NaN is upstream of the decoder |
+
+So the model is now `Wan-AI/Wan2.1-T2V-1.3B-Diffusers`: a quarter the size,
+832×480 native, and fp16 inference
+[tested on a Kaggle T4 specifically](https://github.com/unslothai/unsloth/pull/15147)
+at LPIPS 0.030 against fp32 with no black frames. fp16 is not a compromise
+here — ComfyUI ranks Wan output quality fp16 > bf16 > fp8.
+
+`animate.kaggle.model_id` takes any diffusers text-to-video checkpoint and the
+pipeline class comes from the model's own `model_index.json`, so swapping
+costs one config line. Next fallback is `THUDM/CogVideoX-2b`, which is
+fp16-native but only does landscape 720×480 — a Short would be letterboxed.
+
+**Black output is diagnosed, not guessed at.** A `callback_on_step_end` scans
+the latents on the first step. Non-finite there rules the VAE out entirely —
+the VAE has not run yet — so it is the text encoder or the transformer, and
+UMT5 in fp16 is the usual answer. It reports in the first 20 seconds instead
+of after eight minutes of denoising into a black video.
 
 ## Why images, not stock video
 
