@@ -271,30 +271,67 @@ footage:
   # This string is sent to Wikimedia on every request.
   contact: "https://github.com/aakash-desai/youtube-automation"
 
-# The monthly animated Short, and the ONLY part of this project that
-# costs real money. It bills a card through Replicate -- Azure credit
-# cannot pay for it, because every video model in Azure's catalogue is
-# either deprecated or billed through Marketplace, which a Visual
-# Studio subscription excludes.
+# The monthly animated Short: one vertical video built from a few
+# genuinely moving clips rather than panning stills.
 #
 # Reached only by a run with video.mode=animated, which is the monthly
-# workflow, never the daily one. Without REPLICATE_API_TOKEN it cannot
-# run at all.
+# workflow and never the daily one. Azure cannot do this at any price --
+# its only video model is deprecated and everything else in the
+# catalogue bills through Marketplace, which a Visual Studio credit
+# excludes -- so it needs an account somewhere else.
 animate:
-  # https://replicate.com/alibaba/wan-3 -- text to video, 480p to 1080p.
-  model: alibaba/wan-3
+  # "kaggle"    free. 30 GPU-hours a week for a phone number, no card.
+  #             Slow (a run is 40-90 minutes, most of it model download
+  #             and queueing) and the output is whatever an open model
+  #             on a 15 GiB T4 can manage.
+  # "replicate" costs real money, billed to a card, and is better and
+  #             faster. Needs REPLICATE_API_TOKEN.
+  provider: kaggle
   # Clips are generated independently, so nothing carries between them:
   # a character in one is a different character in the next. Three of
-  # eight seconds gives a ~24s Short while keeping each clip a single
+  # five seconds gives a ~15s Short while keeping each clip a single
   # self-contained moment, which is what hides the discontinuity.
+  # This is also the scene count for an animated run.
   clips: 3
-  seconds: 8
-  resolution: 720p
-  aspect_ratio: "9:16"
-  # Only used to print what a run is about to spend before it spends it.
-  # 720p Wan 3 was about $0.07/sec in December 2026; check the model page
-  # if the bill looks wrong, because this figure does not control it.
-  rate_per_second: 0.07
+  seconds: 5
+
+  kaggle:
+    # Your Kaggle account name, from kaggle.com/settings. Public, not a
+    # secret -- the credential is the KAGGLE_API_TOKEN repo secret.
+    owner: ""
+    # The notebook this pushes to, created on first run. Reused every
+    # month: each push is a new version of the same kernel.
+    slug: edge-case-animate
+    # Resolved by diffusers from the model's own model_index.json, so
+    # another text-to-video model can be swapped in without a code
+    # change. Wan 2.2 TI2V-5B is the largest thing reported to run on a
+    # free T4, and only with CPU offload -- if a run reports OOM, the
+    # documented fallbacks are THUDM/CogVideoX-2b (much lower VRAM
+    # floor, visibly older output) or a smaller Wan checkpoint.
+    model_id: Wan-AI/Wan2.2-TI2V-5B-Diffusers
+    # 9:16 for Shorts. Both must divide by 16. 480x832 rather than the
+    # model's native 704x1280 because the native size does not fit.
+    width: 480
+    height: 832
+    fps: 16
+    # Denoising steps per clip. Below ~25 the motion falls apart; above
+    # ~40 costs minutes per clip for very little.
+    steps: 30
+    # NvidiaTeslaT4 is what the free tier gives. A run that queues
+    # longer than this is abandoned rather than left to hang.
+    machine: NvidiaTeslaT4
+    timeout_minutes: 120
+
+  replicate:
+    # https://replicate.com/alibaba/wan-3 -- text to video, 480p to 1080p.
+    model: alibaba/wan-3
+    resolution: 720p
+    aspect_ratio: "9:16"
+    # Only used to print what a run is about to spend before it spends
+    # it. 720p Wan 3 was about $0.07/sec in December 2026; check the
+    # model page if the bill looks wrong, because this figure does not
+    # control it.
+    rate_per_second: 0.07
 
 upload:
   # Category the uploads are filed under. Leave empty to reuse

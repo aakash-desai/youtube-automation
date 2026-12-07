@@ -291,6 +291,78 @@ posting. Do not read the cron as tuned. The lever that is genuinely
 supported by all of this is **showing up on the same days every week**, and
 the schedule's real job is to be one the pipeline can hold indefinitely.
 
+## The monthly animated Short
+
+Everything else here is a still with a pan over it. Once a month
+`.github/workflows/animate.yml` makes one Short where things actually move:
+`YT_MODE=animated`, three generated clips concatenated into one ~15 second
+vertical video. It never touches the regular schedule.
+
+**Azure cannot do this at any price.** Its only video model is deprecated and
+cannot be deployed, GPU quota is zero in every modern family, and every other
+video entry in the catalogue bills through Azure Marketplace, which a Visual
+Studio credit excludes. So this needs an account somewhere else, and
+`animate.provider` picks which:
+
+| | `kaggle` | `replicate` |
+| --- | --- | --- |
+| Cost | free — 30 GPU-hours/week for a phone number, no card | billed per second to a card |
+| Speed | 40–90 min (queue + ~10GB of weights per run) | a minute or two per clip |
+| Quality | whatever an open model fits on a 15 GiB T4 | current hosted models |
+| Secret | `KAGGLE_API_TOKEN` | `REPLICATE_API_TOKEN` |
+
+### Kaggle setup
+
+1. Phone-verify at [kaggle.com/settings](https://www.kaggle.com/settings).
+   Without it a notebook gets no GPU **and no internet**, so the kernel boots
+   and then cannot reach Hugging Face. No card is involved.
+2. [kaggle.com/settings/api](https://www.kaggle.com/settings/api) →
+   **Generate New Token** → set the `KGAT_` string as the `KAGGLE_API_TOKEN`
+   repo secret. Not `KAGGLE_USERNAME`/`KAGGLE_KEY` — those are the older
+   `kaggle.json` credential format and a `KGAT_` token does not go in them.
+3. Put your Kaggle account name in `animate.kaggle.owner`. That one is public,
+   so it lives in config rather than in a secret.
+
+### How the batch works
+
+A Replicate call is per-clip. A Kaggle kernel is a whole machine that boots,
+installs diffusers and pulls ten gigabytes of weights before it generates
+anything — so asking it for one clip at a time would pay that setup three
+times. `src/kaggle_clips.py` therefore generates everything in one run:
+
+```
+stage kaggle_kernel/generate.py + kernel-metadata.json  (prompts baked in)
+        -> kaggle kernels push
+        -> poll `kernels status` every 30s
+        -> kaggle kernels output  ->  clip00.mp4 clip01.mp4 ... report.json
+```
+
+Outputs are fetched **even when the kernel reports `error`**: the kernel
+writes each clip as it finishes, so a run that died on the last prompt still
+has the earlier ones and the GPU time is already spent. A missing clip falls
+back to a generated still for that scene, exactly like a failed footage fetch.
+
+`kaggle_kernel/generate.py` runs unchanged pasted into the Kaggle editor,
+which is the right way to debug it — a batch kernel only reports "error",
+while the editor shows the traceback.
+
+### Two things that will bite
+
+**fp16, not bf16.** A T4 is sm_75 and has no bfloat16 tensor cores, so the
+kernel picks precision from `torch.cuda.is_bf16_supported()` rather than from
+the model card. Video models in fp16 sometimes produce an all-black clip, so
+the kernel measures mean luma and *deliberately writes no file* below a
+threshold — a missing clip becomes a still, while a black one would have gone
+out as a black Short.
+
+**The model is the risky part.** `Wan-AI/Wan2.2-TI2V-5B-Diffusers` at 480x832
+with `enable_model_cpu_offload()` and VAE tiling is the largest thing reported
+to run on a free T4, and the official model card documents 24 GB as its floor.
+If a run reports OOM, `animate.kaggle.model_id` takes any diffusers
+text-to-video checkpoint — `THUDM/CogVideoX-2b` has a much lower VRAM floor
+and visibly older output. The pipeline class is resolved from the model's own
+`model_index.json`, so swapping it needs no code change.
+
 ## Why images, not stock video
 
 Stock *video* was the least reliable part of this pipeline, and each failure

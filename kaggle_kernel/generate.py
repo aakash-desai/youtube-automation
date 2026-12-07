@@ -1,0 +1,135 @@
+"""Text-to-video clips, generated on a free Kaggle GPU.
+
+Pushed and run by src/kaggle_clips.py. It also runs unchanged pasted
+into the Kaggle editor, which is the right way to debug it -- a batch
+kernel only tells you "error", while the editor shows the traceback.
+
+Why Kaggle: Azure cannot generate video at any price (its only video
+model is deprecated and everything else in the catalogue bills through
+Marketplace, which a Visual Studio credit excludes), and Replicate
+bills a card. Kaggle gives 30 GPU-hours a week for a phone number.
+
+The directory is called kaggle_kernel/ and not kaggle/ on purpose: a
+top-level kaggle/ would shadow the `kaggle` pip package for anything
+run from the repo root.
+"""
+
+# Replaced wholesale by kaggle_clips.generate before the push. Left as a
+# real dict so the file stays valid Python and can be opened in Kaggle.
+PARAMS = {
+    "model_id": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+    "prompts": ["a paper boat drifting down a rain-filled gutter at night"],
+    "width": 480,
+    "height": 832,
+    "seconds": 5,
+    "fps": 16,
+    "steps": 30,
+    "negative": "blurry, low quality, watermark, text, caption, logo, "
+                "distorted face, extra limbs, static image",
+}
+
+import json
+import subprocess
+import sys
+import traceback
+from pathlib import Path
+
+OUT = Path("/kaggle/working")
+
+# A clip that comes back black is worse than no clip. The pipeline can
+# fall back to a generated still for a missing file, but it cannot tell
+# a black video from a deliberately dark one, so a black Short would go
+# out as-is. fp16 on a Turing card is where this happens, so it is
+# measured rather than hoped about.
+MIN_LUMA = 6.0
+
+PACKAGES = ["diffusers", "transformers", "accelerate", "ftfy",
+            "imageio", "imageio-ffmpeg"]
+
+
+def main():
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U",
+                    *PACKAGES], check=True)
+
+    import numpy as np
+    import torch
+    from diffusers import DiffusionPipeline
+    from diffusers.utils import export_to_video
+
+    device = torch.cuda.get_device_properties(0)
+    print(f"[gpu] {device.name}, {device.total_memory / 2**30:.1f} GiB",
+          flush=True)
+
+    # A T4 is sm_75 and has no bfloat16 tensor cores. Asking for bf16
+    # there is slow at best and unsupported at worst, so this follows
+    # the card rather than the model card's recommendation.
+    dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    print(f"[gpu] dtype {dtype}", flush=True)
+
+    # from_pretrained resolves the pipeline class out of the model's own
+    # model_index.json, so swapping model_id to a different video model
+    # needs no change here.
+    pipe = DiffusionPipeline.from_pretrained(
+        PARAMS["model_id"], torch_dtype=dtype)
+
+    # Keeps one module on the GPU at a time -- the text encoder and VAE
+    # are evicted while the transformer runs. This is the thing that
+    # makes a 5B video model fit in 15 GiB at all.
+    pipe.enable_model_cpu_offload()
+    vae = getattr(pipe, "vae", None)
+    for trick in ("enable_tiling", "enable_slicing"):
+        if hasattr(vae, trick):
+            getattr(vae, trick)()
+
+    fps = int(PARAMS["fps"])
+    # Wan-family models want 4n+1 frames and silently misbehave otherwise.
+    frames = int(PARAMS["seconds"]) * fps
+    frames = frames - (frames % 4) + 1
+    print(f"[plan] {len(PARAMS['prompts'])} clips, {frames} frames at "
+          f"{fps}fps, {PARAMS['width']}x{PARAMS['height']}", flush=True)
+
+    report = []
+    for i, prompt in enumerate(PARAMS["prompts"]):
+        entry = {"index": i, "prompt": prompt}
+        try:
+            result = pipe(
+                prompt=prompt,
+                negative_prompt=PARAMS["negative"],
+                width=int(PARAMS["width"]),
+                height=int(PARAMS["height"]),
+                num_frames=frames,
+                num_inference_steps=int(PARAMS["steps"]),
+            )
+            clip = result.frames[0]
+            luma = float(np.mean([np.asarray(f, dtype=np.float32).mean()
+                                  for f in clip]))
+            entry["luma"] = round(luma, 2)
+
+            if luma < MIN_LUMA:
+                # Deliberately writes no file: a missing clip falls back
+                # to a generated still, a black one does not.
+                entry["error"] = f"near-black output (luma {luma:.1f})"
+                print(f"[clip {i}] DISCARDED -- {entry['error']}", flush=True)
+            else:
+                path = OUT / f"clip{i:02d}.mp4"
+                export_to_video(clip, str(path), fps=fps)
+                entry["file"] = path.name
+                print(f"[clip {i}] {path.name}  luma {luma:.1f}", flush=True)
+        except Exception as exc:
+            # One failed clip must not cost the whole run: the others are
+            # already written and the pipeline fills gaps with stills.
+            entry["error"] = f"{type(exc).__name__}: {exc}"[:300]
+            print(f"[clip {i}] FAILED -- {entry['error']}", flush=True)
+            traceback.print_exc()
+
+        report.append(entry)
+        torch.cuda.empty_cache()
+
+    (OUT / "report.json").write_text(json.dumps(report, indent=2))
+    made = sum(1 for e in report if e.get("file"))
+    print(f"[done] {made}/{len(report)} clips", flush=True)
+    if not made:
+        raise SystemExit("every clip failed -- see the per-clip errors above")
+
+
+main()

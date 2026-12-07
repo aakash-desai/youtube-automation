@@ -1,9 +1,9 @@
 name: animate
 
-# The monthly animated Short. Separate from publish.yml because this is
-# the only workflow that spends real money -- it bills a card through
-# Replicate rather than running on free quota -- and because a mistake
-# here should never be able to affect the daily run.
+# The monthly animated Short. Separate from publish.yml because it runs
+# on a different machine entirely -- a Kaggle GPU, or a paid Replicate
+# card -- takes an hour or more, and a mistake here should never be able
+# to affect the three-times-a-week run.
 on:
   schedule:
     # 06:00 UTC = 11:30 IST on the 1st of each month, half an hour after
@@ -24,21 +24,25 @@ concurrency:
 jobs:
   animate:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Most of this is spent waiting on Kaggle: the kernel queues for the
+    # free GPU, then downloads ~10GB of model weights before it generates
+    # anything. animate.kaggle.timeout_minutes (120) gives up first.
+    timeout-minutes: 180
 
     steps:
       - uses: actions/checkout@v4
 
-      # Nothing below should run without the paid token, and failing
+      # Nothing below should run without a video backend, and failing
       # here costs nothing -- failing after the script is written would
       # have burned Azure calls for a video that cannot be finished.
-      - name: Require the Replicate token
+      - name: Require a video provider token
         env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
         run: |
-          if [ -z "${REPLICATE_API_TOKEN}" ]; then
-            echo "::error::REPLICATE_API_TOKEN is not set -- the animated" \
-                 "run bills a card and cannot fall back to the free stack."
+          if [ -z "${KAGGLE_API_TOKEN}" ] && [ -z "${REPLICATE_API_TOKEN}" ]; then
+            echo "::error::neither KAGGLE_API_TOKEN nor REPLICATE_API_TOKEN" \
+                 "is set -- an animated run has nothing to generate video on."
             exit 1
           fi
 
@@ -52,8 +56,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
 
+      # kaggle is not in requirements.txt: the three-times-a-week run has
+      # no use for it, and the KGAT_ token format needs a recent release.
       - name: Install Python dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt kaggle
 
       - name: Cache Piper voice
         uses: actions/cache@v4
@@ -72,6 +78,8 @@ jobs:
           AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
           AZURE_OPENAI_KEY: ${{ secrets.AZURE_OPENAI_KEY }}
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          # Whichever animate.provider is set to in config.yaml.
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
         run: python src/main.py
 

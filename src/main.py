@@ -13,6 +13,7 @@ import demand
 import animate
 import footage
 import images
+import kaggle_clips
 import render
 import research
 import script_gen
@@ -287,6 +288,63 @@ def _hashtags(tags, limit=HASHTAG_LIMIT):
     return " ".join(out)
 
 
+def _animate_all(scenes, anim_cfg, build_dir):
+    """Every animated clip for the run, as {scene index: (path, source)}.
+
+    Batched rather than generated inside the scene loop because Kaggle
+    is a batch machine: it boots, downloads ten gigabytes of weights and
+    then runs, so one kernel per clip would pay that setup every time.
+    Replicate is per-call and does not need this, but running both the
+    same way keeps one shape in the scene loop instead of two.
+
+    A short return is normal. A clip that fails is simply absent, and
+    the caller falls back to a generated still for that scene.
+    """
+    provider = (anim_cfg.get("provider") or "replicate").lower()
+    prompts = [s["visual_query"] for s in scenes]
+
+    if provider == "kaggle":
+        kag = anim_cfg.get("kaggle") or {}
+        if not kag.get("owner"):
+            sys.exit("animate.kaggle.owner is empty -- set it to your "
+                     "Kaggle account name (kaggle.com/settings)")
+        if not kaggle_clips.available():
+            sys.exit("the kaggle CLI is not installed -- `pip install kaggle`")
+        clips = kaggle_clips.generate(
+            {"model_id": kag["model_id"], "prompts": prompts,
+             "width": int(kag["width"]), "height": int(kag["height"]),
+             "seconds": int(anim_cfg.get("seconds", 5)),
+             "fps": int(kag["fps"]), "steps": int(kag["steps"])},
+            kag["owner"], kag["slug"], build_dir / "kaggle",
+            build_dir / "kernel", kag.get("machine", "NvidiaTeslaT4"),
+            int(kag.get("timeout_minutes", 120)),
+        )
+        return {i: (path, {"id": f"kaggle:{kag['slug']}:{i}", "credit": "",
+                           "licence": "generated", "source": "",
+                           "query": prompts[i], "generated": True,
+                           "animated": True})
+                for i, path in clips.items()}
+
+    rep = anim_cfg.get("replicate") or {}
+    animate.reset_budget()
+    out = {}
+    for i, prompt in enumerate(prompts):
+        src = build_dir / f"anim{i:02d}.mp4"
+        try:
+            # The only path in this project that spends money, so there
+            # is no silent retry: a failure drops to a free still rather
+            # than billing again.
+            out[i] = (src, animate.clip(
+                need("REPLICATE_API_TOKEN"), rep["model"], prompt, src,
+                seconds=int(anim_cfg.get("seconds", 5)),
+                resolution=rep.get("resolution", "720p"),
+                aspect_ratio=rep.get("aspect_ratio", "9:16"),
+            ))
+        except Exception as exc:
+            print(f"[animate] clip {i} failed: {str(exc)[:160]}")
+    return out
+
+
 def _publish_at(position, hours, privacy):
     """When the Short at `position` in this run should go live, or None.
 
@@ -432,11 +490,19 @@ def main():
         niche.get("searches") or [], cfg["research"]["region"]
     )
 
+    anim_cfg = cfg.get("animate") or {}
+    # An animated run writes one scene per clip, and clips are what is
+    # being paid for -- so the shot count comes from the animate block,
+    # not from script.scenes. Without this the model wrote twelve scenes
+    # against a three-clip budget and nine of them came out as stills.
+    scene_count = (int(anim_cfg.get("clips", 3)) if animated
+                   else cfg["script"]["scenes"])
     prompt = script_gen.build_prompt(
         candidates, state["topics"][-40:],
-        cfg["script"]["scenes"], cfg["script"]["shorts"], searched,
+        scene_count, cfg["script"]["shorts"], searched,
         niche=niche, illustrated=not use_footage, shorts_only=shorts_only,
-        recent_titles=_recent_titles(state),
+        recent_titles=_recent_titles(state), animated=animated,
+        clip_seconds=int(anim_cfg.get("seconds", 5)),
     )
 
     azure = cfg.get("azure") or {}
@@ -470,26 +536,30 @@ def main():
 
     # 2. Narration for the whole run, then imagery scene by scene.
     vid = cfg["video"]
-    anim_cfg = cfg.get("animate") or {}
+    anim_clips = {}
     if animated:
-        # A Short, so vertical -- and built from clips, so no Ken Burns
-        # dimensions to match. Shot count is what is being paid for, so
-        # it comes from the animate block rather than images_per_scene.
+        # A Short, so vertical -- and built from clips, so there are no
+        # Ken Burns dimensions to match and one shot per scene.
         vid = {**vid, "width": cfg["shorts"]["width"],
                "height": cfg["shorts"]["height"],
                "orientation": "portrait", "images_per_scene": 1,
                "footage": False}
-        animate.reset_budget()
-        clips_wanted = int(anim_cfg.get("clips", 3))
-        cost = animate.estimate_cost(
-            clips_wanted, int(anim_cfg.get("seconds", 5)),
-            float(anim_cfg.get("rate_per_second", 0.07)))
-        print(f"[animate] {clips_wanted} clips x "
-              f"{anim_cfg.get('seconds', 5)}s on {anim_cfg.get('model')} "
-              f"-- about ${cost:.2f} this run")
-        if clips_wanted > animate.MAX_CLIPS_PER_RUN:
-            sys.exit(f"animate.clips={clips_wanted} exceeds the "
-                     f"{animate.MAX_CLIPS_PER_RUN}-clip safety cap")
+        provider = (anim_cfg.get("provider") or "replicate").lower()
+        print(f"[animate] {len(scenes)} clips x "
+              f"{anim_cfg.get('seconds', 5)}s via {provider}")
+        if provider == "replicate":
+            # Kaggle is free and capped by its own weekly GPU budget;
+            # this cap exists because Replicate bills per second and a
+            # runaway loop there costs money rather than time.
+            cost = animate.estimate_cost(
+                len(scenes), int(anim_cfg.get("seconds", 5)),
+                float((anim_cfg.get("replicate") or {})
+                      .get("rate_per_second", 0.07)))
+            print(f"[animate] about ${cost:.2f} this run")
+            if len(scenes) > animate.MAX_CLIPS_PER_RUN:
+                sys.exit(f"{len(scenes)} clips exceeds the "
+                         f"{animate.MAX_CLIPS_PER_RUN}-clip safety cap")
+        anim_clips = _animate_all(scenes, anim_cfg, BUILD)
     _narrate(scenes, cfg, azure)
 
     image_api = None
@@ -537,25 +607,14 @@ def main():
             clip = BUILD / f"clip{i:02d}_{k}.mp4"
 
             picture = None
-            if animated:
-                # The only path here that spends money, so there is no
-                # silent retry: a failure falls through to a generated
-                # still, which is free, rather than billing again.
-                src = BUILD / f"anim{i:02d}_{k}.mp4"
-                try:
-                    picture = animate.clip(
-                        need("REPLICATE_API_TOKEN"), anim_cfg["model"],
-                        scene["visual_query"], src,
-                        seconds=int(anim_cfg.get("seconds", 5)),
-                        resolution=anim_cfg.get("resolution", "720p"),
-                        aspect_ratio=anim_cfg.get("aspect_ratio", "9:16"),
-                    )
-                    render.video_clip(src, clip, span,
-                                      vid["width"], vid["height"], vid["fps"])
-                    print(f"[scene {i:02d}] animated clip {k}")
-                except Exception as exc:
-                    print(f"[scene {i:02d}] animation failed: {str(exc)[:160]}")
-                    picture = None
+            if animated and i in anim_clips:
+                # Already generated in one batch before this loop; a
+                # scene missing from it failed there and falls through
+                # to a still, which is free.
+                src, picture = anim_clips[i]
+                render.video_clip(src, clip, span,
+                                  vid["width"], vid["height"], vid["fps"])
+                print(f"[scene {i:02d}] animated clip")
 
             # Real footage next: it moves. A generated still is on-topic
             # but static, so it is the fallback rather than the default.
