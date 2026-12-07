@@ -196,6 +196,34 @@ def _shortlist(outliers, limit):
     return kept
 
 
+# Below this many on-format outliers, filtering would leave too thin a
+# list to pick a good topic from, so the rest are kept as backup.
+MIN_PREFERRED = 5
+
+
+def _prefer_format(outliers, want, limit):
+    """Put outliers of the wanted format first.
+
+    A channel making Shorts wants to know what is working as a Short.
+    Those are a different thing from long-form hits: they peak faster,
+    they turn over faster, and the same subject can carry one format and
+    not the other.
+
+    This sorts rather than filters. A hard filter on a thin day would cut
+    the list to two candidates and force a weak topic, which is worse
+    than reading across to a long-form hit on the same subject.
+    """
+    if not want:
+        return outliers
+    on = [v for v in outliers if v.get("format") == want]
+    off = [v for v in outliers if v.get("format") != want]
+    print(f"[research] {len(on)} {want}-format outliers, {len(off)} other")
+    if len(on) < MIN_PREFERRED:
+        print(f"[research] fewer than {MIN_PREFERRED} {want} outliers, "
+              "keeping the rest as backup")
+    return (on + off)[:max(limit, len(on))]
+
+
 def find_topics(api_key, cfg):
     """Return candidate topics, strongest signal first.
 
@@ -232,6 +260,8 @@ def find_topics(api_key, cfg):
 
     if outliers:
         outliers.sort(key=lambda v: v["multiple"], reverse=True)
+        outliers = _prefer_format(outliers, cfg.get("prefer_format"),
+                                  cfg["limit"])
         return _shortlist(outliers, cfg["limit"])
 
     # Nothing cleared the bar -- rather than lose the day, fall back to the

@@ -30,6 +30,13 @@ research:
   min_bucket: 5
   # Outliers passed to the script model.
   limit: 15
+  # "short", "long", or empty for no preference. Set automatically to
+  # "short" when video.mode is shorts, so research surfaces what is
+  # working as a Short rather than what is working as a long video --
+  # they are different, and the same subject can carry one and not the
+  # other. It sorts rather than filters: on a thin day a hard filter
+  # would leave two candidates and force a weak topic.
+  prefer_format: ""
 
 # The channel is a mix, so each run takes the next niche in this list and
 # researches only that one. Rotation is by videos published, not by weekday,
@@ -139,7 +146,14 @@ azure:
   openai:
     # The deployment NAMES you chose in Microsoft Foundry, not model ids.
     chat_deployment: script-model
-    image_deployment: image-model
+    # image-fast is gpt-image-1.5 at 9 RPM. image-model is
+    # gpt-image-2.5-flare, a newer model but capped at 2 RPM, which is
+    # the whole family allowance and cannot be topped up without an
+    # approval. Quota is per model family, so moving family was simply
+    # faster than asking for more of the same one -- 15 images drops
+    # from ~8 minutes of waiting to under 2. Swap back if the newer
+    # model's pictures turn out to be worth the wait.
+    image_deployment: image-fast
     # low | medium | high. medium is ~4 US cents an image; high is ~16 and
     # is not four times better for background b-roll.
     image_quality: medium
@@ -147,7 +161,7 @@ azure:
     # subscription gets 2, so twelve scenes take about six minutes. Raise
     # this only after raising the quota in the portal -- too high and every
     # call 429s, and a refused request still costs wall-clock time.
-    image_rpm: 2
+    image_rpm: 9
     # Prefixed to every scene prompt. Without it twelve independently
     # generated images have twelve different looks and the video reads as
     # a collage rather than one piece.

@@ -371,6 +371,11 @@ def main():
           f"{'shorts' if shorts_only else 'long-form'})")
 
     search = {**cfg["research"], **niche}
+    # Making Shorts means wanting to know what works AS a Short. Those
+    # outliers behave differently from long-form hits, and the research
+    # step already buckets the two separately to get its baselines right.
+    if shorts_only and not search.get("prefer_format"):
+        search["prefer_format"] = "short"
     candidates = research.find_topics(need("YOUTUBE_API_KEY"), search)
     if not candidates:
         sys.exit("research returned nothing -- check region/category and the API key")
