@@ -298,7 +298,7 @@ animate:
   kaggle:
     # Your Kaggle account name, from kaggle.com/settings. Public, not a
     # secret -- the credential is the KAGGLE_API_TOKEN repo secret.
-    owner: ""
+    owner: aakash-desai3
     # The notebook this pushes to, created on first run. Reused every
     # month: each push is a new version of the same kernel.
     slug: edge-case-animate
