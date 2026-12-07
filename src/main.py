@@ -368,6 +368,7 @@ def main():
         candidates, state["topics"][-40:],
         cfg["script"]["scenes"], cfg["script"]["shorts"], searched,
         niche=niche, illustrated=not use_footage,
+        recent_titles=[v.get("title", "") for v in state["videos"]],
     )
 
     azure = cfg.get("azure") or {}

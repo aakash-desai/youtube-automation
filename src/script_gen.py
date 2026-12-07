@@ -70,6 +70,18 @@ empty space along the bottom where the text will sit. It must read at the
 size of a postage stamp. Describe only what is in frame -- no style words,
 no camera jargon.
 
+The title is the only thing most people will ever see of this video.
+Under 70 characters, concrete, and about this specific subject -- a
+title that could sit on any video in the genre is a wasted one.
+
+{recent}
+
+Vary the shape. A channel whose titles all open the same way stops
+registering as new in a subscriptions feed, however good each one is.
+A question is one shape among several: a flat statement of something
+surprising, a specific number, a comparison, a thing that went wrong,
+or the mechanism named outright all work. Do not force a question.
+
 Return ONLY this JSON, no markdown fence:
 
 {{
@@ -191,11 +203,30 @@ character -- describe the figure instead. No style words, no camera
 jargon, no text or logos in the picture."""
 
 
+def recent_block(titles):
+    """Recent titles, so the model can avoid repeating their shape.
+
+    Guidance alone did not hold: eight of the first nine titles opened
+    with "Why" or "How". Showing the model what it actually just
+    published, and naming the openings as off-limits, is concrete where
+    "vary the shape" is not.
+    """
+    titles = [t for t in titles if t][-6:]
+    if not titles:
+        return ""
+    openings = sorted({t.split()[0].lower() for t in titles if t.split()})
+    lines = "\n".join(f"- {t}" for t in titles)
+    return ("These are this channel's most recent titles:\n" + lines
+            + "\n\nDo NOT open your title with any of these words: "
+            + ", ".join(openings) + ".")
+
+
 def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
-                 illustrated=False):
+                 illustrated=False, recent_titles=()):
     """The prompt, independent of which provider will answer it."""
     return PROMPT.format(
         niche=niche_block(niche),
+        recent=recent_block(recent_titles),
         visuals=ILLUSTRATED_VISUALS if illustrated else SEARCHED_VISUALS,
         candidates="\n".join(_candidate_line(c) for c in candidates),
         covered="\n".join(f"- {c}" for c in covered) or "- (nothing yet)",

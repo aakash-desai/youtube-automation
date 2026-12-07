@@ -108,7 +108,7 @@ THUMB_LINES = 3
 
 # Bands used to fake a vertical gradient under the text. Eight is enough
 # that the steps are invisible once the tile is scaled down in a feed.
-SCRIM_BANDS = 8
+# Peak darkening at the very bottom of the scrim ramp.
 SCRIM_MAX = 0.72
 
 
@@ -157,17 +157,23 @@ def thumbnail(src, out, text, channel="", workdir="."):
         f"scale={THUMB_W}:{THUMB_H}:force_original_aspect_ratio=increase",
         f"crop={THUMB_W}:{THUMB_H}",
     ]
-    # Pictures are unpredictably bright, so the text sits on a scrim rather
-    # than relying on its outline. One box leaves a hard seam straight
-    # across the image; stacked bands of rising opacity read as a gradient.
+    # Pictures are unpredictably bright, so the text sits on a scrim
+    # rather than relying on its outline. One box leaves a hard seam
+    # across the image. Eight stacked bands of rising opacity were the
+    # next attempt and are visibly stepped on any smooth background --
+    # eight seams instead of one.
+    #
+    # geq darkens per pixel instead, so the ramp is continuous. It runs
+    # on the luma plane only: dimming luma alone keeps the hue and
+    # leaves colour untouched, where darkening all three planes would
+    # wash the picture grey.
     scrim_top = int(THUMB_H * 0.40)
-    band = (THUMB_H - scrim_top) / SCRIM_BANDS
-    for b in range(SCRIM_BANDS):
-        alpha = SCRIM_MAX * (b + 1) / SCRIM_BANDS
-        layers.append(
-            f"drawbox=x=0:y={int(scrim_top + b * band)}:w=iw"
-            f":h={int(band) + 1}:color=black@{alpha:.3f}:t=fill"
-        )
+    span = THUMB_H - scrim_top
+    layers.append(
+        "geq=lum='lum(X,Y)*(1-{max}*clip((Y-{top})/{span},0,1))'"
+        ":cb='cb(X,Y)':cr='cr(X,Y)'".format(
+            max=SCRIM_MAX, top=scrim_top, span=span)
+    )
     layers += [
         f"drawtext=font='{CARD_FONT}':textfile='{text_file.as_posix()}'"
         f":fontcolor=white:fontsize={size}:line_spacing={int(size * 0.18)}"
