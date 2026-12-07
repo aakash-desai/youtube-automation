@@ -211,12 +211,15 @@ shorts:
 
 branding:
   # Clear channel_name to turn the cards off entirely.
-  channel_name: Shining Star
+  channel_name: Edge Case
   intro_seconds: 2.5
   intro_subtitle: ""
   outro_seconds: 4.0
   outro_text: "Like · Subscribe · Share"
-  outro_subtitle: "Shining Star"
+  # The handle rather than the name: someone who just watched to the end
+  # already knows the name, and the handle is the thing they can type in
+  # to find it again.
+  outro_subtitle: "@The_Edge_Case"
   # Long-form only. A Short lives or dies on its first second, so spending
   # 2.5 of a 30-second clip on a title card throws the video away.
 
