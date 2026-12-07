@@ -100,9 +100,11 @@ def main():
         pipe.vae.to(torch.float32)
         print("[gpu] VAE upcast to fp32", flush=True)
 
-    free, total = torch.cuda.mem_get_info()
-    print(f"[gpu] {free / 2**30:.1f} GiB free of {total / 2**30:.1f} "
-          "after loading", flush=True)
+    # Deliberately not printed before the first clip: cpu_offload moves
+    # nothing to the card until a forward pass asks for it, so free VRAM
+    # at this point reads as a near-empty GPU whatever the model's size.
+    # The peak below is the number that says how much headroom there is.
+    torch.cuda.reset_peak_memory_stats()
 
     fps = int(PARAMS["fps"])
     # Wan-family models want 4n+1 frames and silently misbehave otherwise.
@@ -145,7 +147,13 @@ def main():
             print(f"[clip {i}] FAILED -- {entry['error']}", flush=True)
             traceback.print_exc()
 
+        peak = torch.cuda.max_memory_allocated() / 2**30
+        total = torch.cuda.get_device_properties(0).total_memory / 2**30
+        print(f"[clip {i}] peak {peak:.1f} of {total:.1f} GiB", flush=True)
+        entry["peak_gib"] = round(peak, 1)
+
         report.append(entry)
+        torch.cuda.reset_peak_memory_stats()
         torch.cuda.empty_cache()
 
     (OUT / "report.json").write_text(json.dumps(report, indent=2))
