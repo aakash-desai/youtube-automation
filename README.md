@@ -355,30 +355,50 @@ the kernel measures mean luma and *deliberately writes no file* below a
 threshold — a missing clip becomes a still, while a black one would have gone
 out as a black Short.
 
-**The model is the risky part, and the first choice was wrong.** Wan 2.2
-TI2V-5B has no working configuration on a T4:
+**Precision on a T4 is the whole problem.** bf16 looks like the obvious choice
+— every Wan model is trained in it — and it does not work here: the
+memory-efficient SDPA kernel does not exist for bf16 on sm_75, so attention
+falls back to the math backend, materialises the full N×N matrix, asks for
+6 GiB in one allocation and OOMs. fp16 gets the efficient kernel and fits.
+That is not a compromise either: ComfyUI ranks Wan output fp16 > bf16 > fp8.
 
-| Precision | What happens |
-| --- | --- |
-| bf16 | The memory-efficient SDPA kernel does not exist for bf16 on sm_75, so attention falls back to the math backend, materialises the full N×N matrix, asks for 6 GiB and OOMs |
-| fp16 | Runs fine — 15.1 s/step, 7m44s for 30 steps — and returns pure black. Luma 0.3, with the VAE already in fp32, so the NaN is upstream of the decoder |
+But fp16 needs the VAE in fp32 or the decode returns black — and **the cast
+has to happen before `enable_model_cpu_offload()`.** Those hooks own each
+module's device and dtype once installed, so casting afterwards is exactly
+what diffusers means by *"casting directly with `to()` can lead to
+inconsistent results"*. Getting that order wrong cost two full runs of
+black output.
 
-So the model is now `Wan-AI/Wan2.1-T2V-1.3B-Diffusers`: a quarter the size,
-832×480 native, and fp16 inference
-[tested on a Kaggle T4 specifically](https://github.com/unslothai/unsloth/pull/15147)
-at LPIPS 0.030 against fp32 with no black frames. fp16 is not a compromise
-here — ComfyUI ranks Wan output quality fp16 > bf16 > fp8.
+**Bigger is faster here.** Measured on a free T4 at 480×832, 81 frames,
+30 steps:
+
+| Model | Per step | Per clip |
+| --- | --- | --- |
+| `Wan2.2-TI2V-5B` | 15.1 s | 7m44s |
+| `Wan2.1-T2V-1.3B` | 64.5 s | 32m15s |
+
+The model four times larger is four times quicker, which is backwards until
+you look at the VAEs: 2.2 TI2V compresses 16× spatially where 2.1 compresses
+8×, so the same clip is a quarter of the tokens and attention dominates
+everything else. Parameter count is not what costs on this card.
 
 `animate.kaggle.model_id` takes any diffusers text-to-video checkpoint and the
 pipeline class comes from the model's own `model_index.json`, so swapping
-costs one config line. Next fallback is `THUDM/CogVideoX-2b`, which is
-fp16-native but only does landscape 720×480 — a Short would be letterboxed.
+costs one config line. Fallback is `THUDM/CogVideoX-2b`, fp16-native but
+landscape-only at 720×480 — a Short would be letterboxed.
 
-**Black output is diagnosed, not guessed at.** A `callback_on_step_end` scans
-the latents on the first step. Non-finite there rules the VAE out entirely —
-the VAE has not run yet — so it is the text encoder or the transformer, and
-UMT5 in fp16 is the usual answer. It reports in the first 20 seconds instead
-of after eight minutes of denoising into a black video.
+**Black output is diagnosed, not guessed at.** A `callback_on_step_end`
+watches the latents every step and records the first one that goes
+non-finite. If the latents stayed finite all the way through, the transformer
+is innocent and the decoder produced the black; if they broke at step N, the
+VAE never got the chance. One bit, and it is printed next to the luma figure
+rather than inferred from a model's reputation.
+
+**The standalone defaults are a smoke test, not the real settings** —
+256×448, 1 second, 6 steps, about a minute. Whether output is *black* is a
+precision question and does not depend on resolution or step count, so there
+is no reason to spend eight minutes learning it. Get a non-black clip at
+these settings first, then raise the numbers to judge how it actually looks.
 
 ## Why images, not stock video
 

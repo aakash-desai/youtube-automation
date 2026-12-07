@@ -16,14 +16,21 @@ run from the repo root.
 
 # Replaced wholesale by kaggle_clips.generate before the push. Left as a
 # real dict so the file stays valid Python and can be opened in Kaggle.
+#
+# These defaults are deliberately a one-minute smoke test, not the real
+# thing: a T4 run at full settings takes 8-32 minutes depending on the
+# model, which is far too slow to debug against. Whether the output is
+# BLACK does not depend on resolution, frame count or step count -- it
+# is a precision and dtype question -- so get a non-black clip here
+# first and only then raise the numbers to see how it actually looks.
 PARAMS = {
-    "model_id": "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
+    "model_id": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
     "prompts": ["a paper boat drifting down a rain-filled gutter at night"],
-    "width": 480,
-    "height": 832,
-    "seconds": 5,
+    "width": 256,
+    "height": 448,
+    "seconds": 1,
     "fps": 16,
-    "steps": 30,
+    "steps": 6,
     "negative": "blurry, low quality, watermark, text, caption, logo, "
                 "distorted face, extra limbs, static image",
 }
@@ -83,22 +90,25 @@ def main():
     # removes it at 1.0, and nothing here pins a diffusers version.
     pipe = DiffusionPipeline.from_pretrained(PARAMS["model_id"], dtype=dtype)
 
-    # Keeps one module on the GPU at a time -- the text encoder and VAE
-    # are evicted while the transformer runs. This is the thing that
-    # makes a 5B video model fit in 15 GiB at all.
-    pipe.enable_model_cpu_offload()
+    # Order matters here and getting it wrong cost two runs. fp16 VAE
+    # decode is the classic source of an all-black video in this family
+    # and diffusers' own Wan example loads the VAE in fp32 -- but
+    # enable_model_cpu_offload() installs accelerate hooks that own each
+    # module's device and dtype from then on, so casting afterwards is
+    # what diffusers means by "casting directly with to() can lead to
+    # inconsistent results". Cast first, then hand the pipeline over.
     vae = getattr(pipe, "vae", None)
+    if vae is not None and dtype is torch.float16:
+        pipe.vae.to(torch.float32)
+        print("[gpu] VAE upcast to fp32", flush=True)
     for trick in ("enable_tiling", "enable_slicing"):
         if hasattr(vae, trick):
             getattr(vae, trick)()
 
-    # fp16 VAE decode is the classic source of an all-black or NaN video
-    # across every model in this family, and diffusers' own Wan example
-    # loads the VAE in fp32 for exactly this reason. Tiling is already
-    # on, which is what keeps the wider dtype affordable.
-    if vae is not None and dtype is torch.float16:
-        pipe.vae.to(torch.float32)
-        print("[gpu] VAE upcast to fp32", flush=True)
+    # Keeps one module on the GPU at a time -- the text encoder and VAE
+    # are evicted while the transformer runs. This is the thing that
+    # makes a 5B video model fit in 15 GiB at all.
+    pipe.enable_model_cpu_offload()
 
     # Deliberately not printed before the first clip: cpu_offload moves
     # nothing to the card until a forward pass asks for it, so free VRAM
@@ -118,16 +128,20 @@ def main():
     # the VAE out, because the VAE has not run yet -- it is the text
     # encoder or the transformer. Costs one tensor scan per clip and
     # reports inside the first 20 seconds rather than after 8 minutes.
+    broke_at = {}
+
     def on_step(_pipe, step, _timestep, kwargs):
         latents = kwargs.get("latents")
-        if step == 0 and latents is not None and not torch.isfinite(latents).all():
-            print("[diag] latents non-finite at step 0 -- text encoder or "
-                  "transformer, NOT the VAE", flush=True)
+        if (latents is not None and "step" not in broke_at
+                and not torch.isfinite(latents).all()):
+            broke_at["step"] = step
+            print(f"[diag] latents went non-finite at step {step}", flush=True)
         return kwargs
 
     report = []
     for i, prompt in enumerate(PARAMS["prompts"]):
         entry = {"index": i, "prompt": prompt}
+        broke_at.clear()
         try:
             result = pipe(
                 prompt=prompt,
@@ -148,6 +162,14 @@ def main():
                 # to a generated still, a black one does not.
                 entry["error"] = f"near-black output (luma {luma:.1f})"
                 print(f"[clip {i}] DISCARDED -- {entry['error']}", flush=True)
+                # Which half produced the black. Latents that stayed
+                # finite all the way through leave only the decoder.
+                entry["broke_at"] = broke_at.get("step")
+                print("[diag] " + (
+                    f"latents failed at step {broke_at['step']} -- "
+                    "transformer, not the VAE" if "step" in broke_at else
+                    "latents stayed finite to the end -- the VAE decode is "
+                    "what produced black"), flush=True)
             else:
                 path = OUT / f"clip{i:02d}.mp4"
                 export_to_video(clip, str(path), fps=fps)
