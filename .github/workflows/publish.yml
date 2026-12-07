@@ -2,9 +2,14 @@ name: publish
 
 on:
   schedule:
-    # 06:00 UTC daily. GitHub queues scheduled jobs on shared runners, so the
-    # real start time drifts by 5-30 minutes at peak. That is fine here.
-    - cron: "0 6 * * *"
+    # 05:30 UTC = 11:00 IST daily. Cron here is always UTC and does not
+    # follow any local clock, so this is a fixed 11:00 in India year-round.
+    #
+    # GitHub queues scheduled jobs on shared runners and the real start
+    # drifts 5-30 minutes at peak, so treat 11:00 as "late morning", not
+    # as a publish time anyone could set a watch by. A run also takes
+    # 15-20 minutes, so the video lands around noon IST.
+    - cron: "30 5 * * *"
   workflow_dispatch:
 
 # Needed to commit state/published.json back after a successful run.

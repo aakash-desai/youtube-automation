@@ -212,10 +212,17 @@ see "The Google gate" above. Do that first.
 
 ### 3. Watch the first run
 
-20-35 minutes, almost all of it ffmpeg on 2 cores. The video lands **private**
-in [YouTube Studio](https://studio.youtube.com), because `upload.privacy` is
-`private` by default — not because anything is blocking you. Watch it end to
-end, then flip the config to `public` when you are happy with the output.
+15-35 minutes, almost all of it ffmpeg on 2 cores. Where the video lands
+is `upload.privacy`.
+
+**Start on `private`.** Nothing reviews a video between render and
+publish — no human, no check in the pipeline — so on `public` a bad run
+is live the moment it finishes. Watch one end to end first, then flip it.
+
+This repo runs `public` as of 7 December 2026. If you change anything
+that affects what gets said or shown — the script prompt, a niche
+`angle`, the footage providers — put it back to `private` or `unlisted`
+for a run and look at the result before letting it publish again.
 
 ## Why images, not stock video
 

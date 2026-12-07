@@ -239,10 +239,13 @@ upload:
   #   20 = Gaming   28 = Science & Technology   27 = Education
   category_id: ""
   # Google stopped force-locking unaudited uploads to private on 2 Nov 2026,
-  # so "public" now works without the audit. Left on "private" so the first
-  # few runs land somewhere you can review them -- flip it once you have
-  # watched a video end to end. See README "The Google gate".
-  privacy: private
+  # so "public" works without the audit. See README "The Google gate".
+  #
+  # Public from 7 December 2026, on the Edge Case channel. Nothing reviews
+  # a video between render and publish, so a bad run is public the moment
+  # it finishes -- set this back to "private" or "unlisted" before changing
+  # anything that affects what gets said or shown.
+  privacy: public
   # The video description, assembled from these placeholders:
   #   {description}  the script model's 2-3 sentences
   #   {chapters}     timestamped chapter list, or empty when YouTube's
