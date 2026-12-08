@@ -9,7 +9,8 @@
     "roblox-massive-crowd-server-instances",
     "jujutsu-kaisen-gojo-infinity-distance",
     "gaming-setup-airflow-recirculation",
-    "your-name-romance-across-time"
+    "your-name-romance-across-time",
+    "minecraft-impossible-worlds"
   ],
   "videos": [
     {
@@ -2965,6 +2966,71 @@
           "licence": "generated",
           "source": "",
           "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A teenage shrine maiden runs through her town beneath a falling comet, close-up detail",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "niche": "gaming",
+      "topic": "minecraft-impossible-worlds",
+      "title": "Minecraft Worlds a Seed Alone Cannot Bring Back",
+      "titles": [
+        "Minecraft\u2019s Far Lands Exist Because the Math Broke",
+        "A Minecraft Seed Won\u2019t Bring Back a Hidden Base"
+      ],
+      "long": null,
+      "shorts": [
+        "7GZdW8aTXT8",
+        "mRHKSpysFa4"
+      ],
+      "images": [
+        {
+          "id": "generated:A blocky explorer climbs a fractured terrain wall riddled with enormous tunnels, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. A blocky explorer climbs a fractured terrain wall riddled with enormous tunnels, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A blocky explorer climbs a fractured terrain wall riddled with enormous tunnels, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. A blocky explorer climbs a fractured terrain wall riddled with enormous tunnels, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A blocky explorer climbs a fractured terrain wall riddled with enormous tunnels, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. A blocky explorer climbs a fractured terrain wall riddled with enormous tunnels, close-up detail",
+          "generated": true
+        },
+        {
+          "id": "generated:A blocky explorer builds a hidden stone doorway inside a grassy hillside, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. A blocky explorer builds a hidden stone doorway inside a grassy hillside, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A blocky explorer builds a hidden stone doorway inside a grassy hillside, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. A blocky explorer builds a hidden stone doorway inside a grassy hillside, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A blocky explorer builds a hidden stone doorway inside a grassy hillside, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. A blocky explorer builds a hidden stone doorway inside a grassy hillside, close-up detail",
           "generated": true
         }
       ]
