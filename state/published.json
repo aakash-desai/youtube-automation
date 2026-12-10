@@ -10,7 +10,8 @@
     "jujutsu-kaisen-gojo-infinity-distance",
     "gaming-setup-airflow-recirculation",
     "your-name-romance-across-time",
-    "minecraft-impossible-worlds"
+    "minecraft-impossible-worlds",
+    "hall-effect-controller-stick-sensing"
   ],
   "videos": [
     {
@@ -3032,6 +3033,83 @@
           "source": "",
           "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. A blocky explorer builds a hidden stone doorway inside a grassy hillside, close-up detail",
           "generated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "niche": "gaming-tech",
+      "topic": "hall-effect-controller-stick-sensing",
+      "title": "Magnetic Controller Sticks Can Still Drift",
+      "titles": [
+        "Controller Sticks That Read Magnets Instead of Contacts",
+        "Why Magnetic Sticks Still Need a Dead Zone"
+      ],
+      "long": null,
+      "shorts": [
+        "Ynv9HuOUjiA",
+        "HA2orloolDc"
+      ],
+      "images": [
+        {
+          "id": "commons:202334293",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/ACE_COMBAT_7-_SKIES_UNKNOWN_-_Golden_Joystick_Awards_Trailer_-_PS4%2C_PSVR%2C_X1%2C_PC.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Bandai Namco Entertainment America (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:ACE COMBAT 7- SKIES UNKNOWN - Golden Joystick Awards Trailer - PS4, PSVR, X1, PC.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "controller joystick",
+          "footage": true
+        },
+        {
+          "id": "commons:27568241",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Operation-of-a-brain-computer-interface-walking-simulator-for-individuals-with-spinal-cord-injury-1743-0003-10-77-S2.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "King C, Wang P, Chui L, Do A, Nenadic Z (CC BY 2.0, via Wikimedia Commons)",
+          "source": "File:Operation-of-a-brain-computer-interface-walking-simulator-for-individuals-with-spinal-cord-injury-1743-0003-10-77-S2.ogv",
+          "width": 1024,
+          "height": 768,
+          "query": "controller joystick",
+          "footage": true
+        },
+        {
+          "id": "commons:115649942",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Amibian_na_Monster_Joystick.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Adam Podstawczy\u0144ski (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Amibian na Monster Joystick.webm",
+          "width": 1280,
+          "height": 720,
+          "query": "controller joystick",
+          "footage": true
+        },
+        {
+          "id": "commons:170606362",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Ancestors_Legacy_-_Nintendo_Switch_Launch_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Destructive Creations (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Ancestors Legacy - Nintendo Switch Launch Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "game controller",
+          "footage": true
+        },
+        {
+          "id": "commons:170606153",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Ancestors_Legacy_-_PlayStation_4_Launch_Trailer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Destructive Creations (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Ancestors Legacy - PlayStation 4 Launch Trailer.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "game controller",
+          "footage": true
+        },
+        {
+          "id": "commons:48699931",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Dark_Souls_III_-_Steam_Controller_Demo.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Bandai Namco Entertainment America (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Dark Souls III - Steam Controller Demo.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "game controller",
+          "footage": true
         }
       ]
     }
