@@ -11,7 +11,8 @@
     "gaming-setup-airflow-recirculation",
     "your-name-romance-across-time",
     "minecraft-impossible-worlds",
-    "hall-effect-controller-stick-sensing"
+    "hall-effect-controller-stick-sensing",
+    "death-note-television-decoy-trap"
   ],
   "videos": [
     {
@@ -3110,6 +3111,71 @@
           "height": 1080,
           "query": "game controller",
           "footage": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "niche": "anime",
+      "topic": "death-note-television-decoy-trap",
+      "title": "Death Note\u2019s TV Trap Made Kira Reveal Too Much",
+      "titles": [
+        "Death Note\u2019s Worldwide Broadcast Only Reached Kanto",
+        "Kira\u2019s First Attack on L Killed the Wrong Man"
+      ],
+      "long": null,
+      "shorts": [
+        "zc6lqA-iqzc",
+        "M6IffDXzj3w"
+      ],
+      "images": [
+        {
+          "id": "generated:A barefoot dark haired detective crouches before a glowing map of eastern Japan., wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A barefoot dark haired detective crouches before a glowing map of eastern Japan., wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A barefoot dark haired detective crouches before a glowing map of eastern Japan., medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A barefoot dark haired detective crouches before a glowing map of eastern Japan., medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A barefoot dark haired detective crouches before a glowing map of eastern Japan., close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A barefoot dark haired detective crouches before a glowing map of eastern Japan., close-up detail",
+          "generated": true
+        },
+        {
+          "id": "generated:A brown haired schoolboy writes in a black notebook beside a television., wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A brown haired schoolboy writes in a black notebook beside a television., wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A brown haired schoolboy writes in a black notebook beside a television., medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A brown haired schoolboy writes in a black notebook beside a television., medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A brown haired schoolboy writes in a black notebook beside a television., close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A brown haired schoolboy writes in a black notebook beside a television., close-up detail",
+          "generated": true
         }
       ]
     }
