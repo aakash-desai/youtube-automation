@@ -12,7 +12,8 @@
     "your-name-romance-across-time",
     "minecraft-impossible-worlds",
     "hall-effect-controller-stick-sensing",
-    "death-note-television-decoy-trap"
+    "death-note-television-decoy-trap",
+    "baldurs-gate-3-shoves-and-critical-checks"
   ],
   "videos": [
     {
@@ -3175,6 +3176,71 @@
           "licence": "generated",
           "source": "",
           "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A brown haired schoolboy writes in a black notebook beside a television., close-up detail",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "niche": "gaming",
+      "topic": "baldurs-gate-3-shoves-and-critical-checks",
+      "title": "Baldur\u2019s Gate 3: Lethal Shoves and Unbeatable Ones",
+      "titles": [
+        "Baldur\u2019s Gate 3 Shoves Can Cost You the Loot",
+        "Even Huge Bonuses Can Fail Baldur\u2019s Gate 3 Skill Checks"
+      ],
+      "long": null,
+      "shorts": [
+        "_ZQzSp9-qlU",
+        "GtDOXRQwD6I"
+      ],
+      "images": [
+        {
+          "id": "generated:An armored adventurer shoves a goblin backward into a deep cavern chasm, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. An armored adventurer shoves a goblin backward into a deep cavern chasm, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:An armored adventurer shoves a goblin backward into a deep cavern chasm, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. An armored adventurer shoves a goblin backward into a deep cavern chasm, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:An armored adventurer shoves a goblin backward into a deep cavern chasm, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. An armored adventurer shoves a goblin backward into a deep cavern chasm, close-up detail",
+          "generated": true
+        },
+        {
+          "id": "generated:An elven adventurer fails to pick a lock beside a die showing one, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. An elven adventurer fails to pick a lock beside a die showing one, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:An elven adventurer fails to pick a lock beside a die showing one, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. An elven adventurer fails to pick a lock beside a die showing one, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:An elven adventurer fails to pick a lock beside a die showing one, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. An elven adventurer fails to pick a lock beside a die showing one, close-up detail",
           "generated": true
         }
       ]
