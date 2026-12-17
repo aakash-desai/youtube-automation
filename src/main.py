@@ -291,7 +291,7 @@ def _hashtags(tags, limit=HASHTAG_LIMIT):
     return " ".join(out)
 
 
-def _animate_all(scenes, anim_cfg, build_dir):
+def _animate_all(scenes, anim_cfg, build_dir, style=""):
     """Every animated clip for the run, as {scene index: (path, source)}.
 
     Batched rather than generated inside the scene loop because Kaggle
@@ -304,7 +304,11 @@ def _animate_all(scenes, anim_cfg, build_dir):
     the caller falls back to a generated still for that scene.
     """
     provider = (anim_cfg.get("provider") or "replicate").lower()
-    prompts = [s["visual_query"] for s in scenes]
+    # A video model draws what it is told, in whatever look it defaults
+    # to -- photo-real, for this one. An anime strand's clips need the
+    # look asked for explicitly, the way an image strand has image_style.
+    prompts = [f"{style}, {s['visual_query']}" if style else s["visual_query"]
+               for s in scenes]
 
     if provider == "kaggle":
         kag = anim_cfg.get("kaggle") or {}
@@ -474,8 +478,12 @@ def main():
     # The animated Short has its own subject -- cute, moving things -- and
     # does not take a turn from the regular rotation. Footage is never
     # used on it, whatever the rotation's niche says.
-    if animated and (cfg.get("animate") or {}).get("niche"):
-        niche = cfg["animate"]["niche"]
+    anim_niches = (cfg.get("animate") or {}).get("niches") or []
+    if animated and anim_niches:
+        # Its own rotation, counted on animated posts only, so it cycles
+        # through its subjects one month at a time.
+        done = sum(1 for v in state["videos"] if v.get("animated"))
+        niche = anim_niches[done % len(anim_niches)]
         use_footage = False
     print(f"[niche] {niche['name']}  "
           f"({'footage' if use_footage else 'illustrated'}, "
@@ -571,7 +579,8 @@ def main():
             if len(scenes) > animate.MAX_CLIPS_PER_RUN:
                 sys.exit(f"{len(scenes)} clips exceeds the "
                          f"{animate.MAX_CLIPS_PER_RUN}-clip safety cap")
-        anim_clips = _animate_all(scenes, anim_cfg, BUILD)
+        anim_clips = _animate_all(scenes, anim_cfg, BUILD,
+                                  style=(niche.get("clip_style") or "").strip())
     _narrate(scenes, cfg, azure)
 
     image_api = None

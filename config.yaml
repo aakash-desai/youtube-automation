@@ -347,21 +347,56 @@ animate:
   clips: 4
   seconds: 5
 
-  # The animated Short's own subject, used instead of the rotation's.
-  # Cute animals because that is what this run is for, and because one
-  # animal doing one simple thing is exactly what a 5B video model on a
-  # free GPU draws well -- the test kitten came out recognisable and
-  # consistent for the whole clip. Same keys as an entry in `niches`.
-  niche:
-    name: cute-animals
-    category_id: "15"           # Pets & Animals
-    region: US
-    channels: []
-    searches: ["cute kitten", "funny animals", "baby animals"]
-    angle: >-
-      cute and funny animals -- a surprising fact about how an animal
-      behaves, why kittens or puppies do something, or a remarkable
-      baby animal. Warm and light, never sad, never an animal in danger.
+  # The animated Short's own subjects, used instead of the regular
+  # rotation and cycled one per animated post: cute-animals, then anime,
+  # then gaming. Same keys as an entry in `niches`, plus:
+  #
+  #   clip_style  prefixed to every clip prompt. The video model draws
+  #               photo-real by default, so an anime strand has to ask for
+  #               the anime look outright, the way an image strand has
+  #               image_style. Cute-animals needs none -- photo-real is
+  #               what made the first kitten Short work.
+  #
+  # One subject doing one simple thing is what a 5B video model on a free
+  # GPU draws well. For anime and gaming that means a described figure,
+  # never a named character: the clip prompt rules already forbid naming
+  # one, and Content ID and the studios both care.
+  niches:
+    - name: cute-animals
+      category_id: "15"         # Pets & Animals
+      region: US
+      channels: []
+      searches: ["cute kitten", "funny animals", "baby animals"]
+      angle: >-
+        cute and funny animals -- a surprising fact about how an animal
+        behaves, why kittens or puppies do something, or a remarkable
+        baby animal. Warm and light, never sad, never an animal in danger.
+
+    - name: anime
+      category_id: "1"          # Film & Animation
+      region: US
+      channels: []
+      searches: ["anime explained", "anime theory", "anime facts"]
+      angle: >-
+        anime and manga -- a series, a character, an arc, a trope, or how
+        the medium is made. Each clip is one original anime-style figure
+        or creature doing one thing; never a named or recognisable
+        character from an existing series.
+      clip_style: >-
+        anime style animation, cel-shaded, clean linework, vibrant colour
+
+    - name: gaming
+      category_id: "20"         # Gaming
+      region: US
+      channels: []
+      searches: ["gaming facts", "video game secrets", "how games work"]
+      angle: >-
+        video games -- how a game works, why a design decision was made, a
+        mechanic players argue about, or the story behind a game. Each
+        clip is one original game-style character or object doing one
+        thing; never a recognisable character, logo or game world.
+      clip_style: >-
+        stylised 3D video game render, vivid colour, dramatic lighting
 
   kaggle:
     # Your Kaggle account name, from kaggle.com/settings. Public, not a
