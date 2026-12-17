@@ -60,7 +60,7 @@ def set_thumbnail(youtube, video_id, path):
 
 
 def upload(youtube, path, title, description, tags, privacy, category_id="28",
-           publish_at=None):
+           publish_at=None, synthetic=False):
     """Upload one video, resuming through transient network errors.
 
     publish_at is an RFC 3339 UTC timestamp, e.g. "2026-12-08T00:00:00Z".
@@ -69,6 +69,13 @@ def upload(youtube, path, title, description, tags, privacy, category_id="28",
     A time in the past publishes immediately rather than erroring.
     """
     status = {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}
+    # YouTube requires disclosure of realistic AI-generated content, and
+    # this is the field for it -- it shows viewers an "altered or
+    # synthetic" label rather than adding anything to the description.
+    # Set for the generated-video Shorts: the first one was a photo-real
+    # kitten. Stylised still illustration is not what the rule targets.
+    if synthetic:
+        status["containsSyntheticMedia"] = True
     if publish_at:
         status["privacyStatus"] = "private"
         status["publishAt"] = publish_at

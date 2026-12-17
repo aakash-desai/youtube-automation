@@ -775,6 +775,7 @@ def main():
         long_id = yt.upload(
             youtube, long_mp4, title, description,
             script["tags"], privacy, upload_category,
+            synthetic=animated,
         )
         print(f"[upload] {'animated short' if animated else 'long-form'} "
               f"https://youtu.be/{long_id}")
