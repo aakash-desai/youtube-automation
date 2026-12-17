@@ -1,0 +1,93 @@
+name: kaggle-smoke
+
+# Runs kaggle_kernel/generate.py on a real Kaggle T4 at smoke-test
+# settings and prints Kaggle's own log here. No script, no narration,
+# no upload -- it exists to debug the kernel without a browser session,
+# and without spending Azure calls on a run that may die at load time.
+#
+# Uses the same KAGGLE_API_TOKEN secret as animate.yml, and a separate
+# kernel slug so a smoke run never overwrites the real one's history.
+# Each run costs ~15 minutes of the 30 free GPU-hours a week, most of it
+# downloading the model, because Kaggle keeps no cache between runs.
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "Denoising steps (6 = smoke, 30 = real quality)"
+        default: "6"
+      seconds:
+        description: "Clip length in seconds (1 = smoke, 5 = real)"
+        default: "1"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -q kaggle pyyaml
+
+      - name: Run the kernel on Kaggle
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          STEPS: ${{ inputs.steps }}
+          SECONDS_: ${{ inputs.seconds }}
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          import yaml
+          sys.path.insert(0, "src")
+          import kaggle_clips
+
+          kag = yaml.safe_load(open("config.yaml"))["animate"]["kaggle"]
+          out = Path("smoke_out")
+          # 256x448 rather than the real 480x832: whether output is black,
+          # or whether loading fits in RAM, does not depend on resolution.
+          params = {"model_id": kag["model_id"],
+                    "prompts": ["a paper boat drifting down a rain-filled gutter at night"],
+                    "width": 256, "height": 448,
+                    "seconds": int(os.environ["SECONDS_"]), "fps": int(kag["fps"]),
+                    "steps": int(os.environ["STEPS"])}
+          failed = None
+          try:
+              kaggle_clips.generate(params, kag["owner"], "edge-case-smoke", out,
+                                    Path("smoke_kernel"), kag.get("machine", "NvidiaTeslaT4"),
+                                    int(kag.get("timeout_minutes", 120)))
+          except Exception as exc:
+              failed = exc
+
+          # Kaggle's log is a JSON list of {stream_name, time, data}. Print
+          # it either way: on failure it is the only place the traceback is.
+          for log in out.glob("*.log"):
+              print(f"===== Kaggle log: {log.name} =====")
+              try:
+                  for line in json.loads(log.read_text()):
+                      sys.stdout.write(line.get("data", ""))
+              except ValueError:
+                  print(log.read_text())
+          report = out / "report.json"
+          if report.exists():
+              print("===== report.json =====")
+              print(report.read_text())
+          if failed:
+              sys.exit(f"smoke run failed: {failed}")
+          PY
+
+      - name: Keep the clip
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ github.run_id }}
+          path: smoke_out/
+          retention-days: 3
+          if-no-files-found: ignore
