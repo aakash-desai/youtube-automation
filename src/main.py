@@ -486,9 +486,10 @@ def main():
 
     # Trending says what is being watched; autocomplete says what is being
     # looked for. The second is the one with unmet demand in it.
-    searched = demand.searched_for(
-        niche.get("searches") or [], cfg["research"]["region"]
-    )
+    # The niche's region, not the global one: a Bollywood strand reads
+    # India's chart, and what Americans type into search says nothing
+    # about what Indian viewers are looking for.
+    searched = demand.searched_for(niche.get("searches") or [], search["region"])
 
     anim_cfg = cfg.get("animate") or {}
     # An animated run writes one scene per clip, and clips are what is
@@ -503,6 +504,7 @@ def main():
         niche=niche, illustrated=not use_footage, shorts_only=shorts_only,
         recent_titles=_recent_titles(state), animated=animated,
         clip_seconds=int(anim_cfg.get("seconds", 5)),
+        timely=bool(niche.get("timely")),
     )
 
     azure = cfg.get("azure") or {}

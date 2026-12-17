@@ -42,8 +42,7 @@ Avoid rankings and "best of" lists. They date within months, they are the
 most contested format on the platform, and a list of titles cannot be
 narrated over stock imagery without sounding empty. Choose one specific
 question, mechanism, story or decision and go deep on it instead.
-Do not react to or summarise any specific video; explain the underlying
-subject so the video is still watchable in a year.
+{evergreen}
 
 {format_rules}
 
@@ -268,9 +267,35 @@ Set "short_worthy": false on all of them -- the whole video is the
 Short."""
 
 
+# The default: a video that is still worth watching in a year, which
+# is what a channel built on search traffic needs.
+EVERGREEN = """Do not react to or summarise any specific video; explain the underlying
+subject so the video is still watchable in a year."""
+
+# For a strand that is ABOUT what is new -- trailers, upcoming and
+# just-released films -- the evergreen rule forbids the whole subject.
+# What replaces it is a rule about facts: the script model's knowledge
+# stops at its training date, so it will confidently invent a release
+# date, a cast list or a box-office figure for a film it has never
+# seen, and on a public channel that is the thing that gets a video
+# corrected in the comments and disliked.
+TIMELY = """This strand covers what is new: trailers, upcoming releases and films
+that have just come out. Pick something that is clearly current in the
+list above and talk about it directly -- what a trailer reveals or
+hints at, what is known about a film, what its arrival means for its
+franchise or the industry. Commentary and analysis, not a recap.
+
+State as fact ONLY what the list above makes plain, or what was
+settled long before the film was announced (an actor's earlier roles,
+a franchise's history, how the comics went). Never give a release date,
+a runtime, a cast member, a box-office figure or a plot detail you
+cannot see in the list. If you are not certain, frame it as what the
+trailer suggests or what fans expect, or leave it out."""
+
+
 def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
                  illustrated=False, recent_titles=(), shorts_only=False,
-                 animated=False, clip_seconds=5):
+                 animated=False, clip_seconds=5, timely=False):
     """The prompt, independent of which provider will answer it."""
     if animated:
         # The animated rules describe their own visual_query, because a
@@ -284,6 +309,7 @@ def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
 
     return PROMPT.format(
         format_rules=rules,
+        evergreen=TIMELY if timely else EVERGREEN,
         niche=niche_block(niche),
         recent=recent_block(recent_titles),
         visuals=visuals,

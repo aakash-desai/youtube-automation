@@ -99,6 +99,56 @@ niches:
       vivid game-art illustration, neon rim lighting, deep shadows,
       high contrast, no text, no words, no watermark, no logos
 
+  # Two film strands rather than one, because they need different charts:
+  # a Bollywood trailer that is huge in India barely registers on the US
+  # chart, and the US chart is where Marvel and DC live. `region` here
+  # overrides research.region for the trending chart AND for the search
+  # suggestions, so each strand hears its own audience.
+  #
+  # timely: true swaps the "still watchable in a year" rule for one about
+  # facts -- these strands are ABOUT what is new, and the danger becomes
+  # the script model inventing release dates and cast lists for films
+  # newer than its training. See script_gen.TIMELY.
+  #
+  # Imagery stays generated, and that is not only a quality choice:
+  # trailer footage and posters are the studios' copyright and Content ID
+  # matches them within minutes. The script can name Batman; the picture
+  # cannot be Batman, and the image prompt rules already forbid naming a
+  # copyrighted character or a real actor.
+  - name: movies
+    category_id: "1"            # Film & Animation: where trailers chart
+    region: US
+    channels: []
+    searches: ["new trailer", "upcoming marvel movies", "batman movie"]
+    footage: false
+    timely: true
+    angle: >-
+      Hollywood films -- upcoming releases, new trailers and films that
+      have just come out, above all Marvel, DC and Batman. What a trailer
+      reveals, where a franchise is heading, why a release matters. Not
+      TV series, not anime, not video games, not Indian cinema.
+    image_style: >-
+      cinematic film-still illustration, anamorphic widescreen lighting,
+      moody colour grade, dramatic atmosphere, no text, no words, no
+      watermark, no logos
+
+  - name: bollywood
+    category_id: "24"           # Entertainment: India files trailers here
+    region: IN
+    channels: []
+    searches: ["bollywood trailer", "upcoming bollywood movies", "new hindi movie"]
+    footage: false
+    timely: true
+    angle: >-
+      Bollywood and Hindi cinema -- upcoming releases, new trailers and
+      films that have just come out. What a trailer reveals, what a
+      release means for its stars and the industry, how a film is doing.
+      Not Hollywood, not TV serials, not music videos on their own.
+    image_style: >-
+      vibrant cinematic illustration, rich warm colour, golden light,
+      dramatic Indian film atmosphere, no text, no words, no watermark,
+      no logos
+
   - name: gaming-tech
     category_id: "28"
     channels: []

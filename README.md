@@ -493,6 +493,31 @@ pictures should look:
     high contrast, no text, no words, no watermark, no logos
 ```
 
+The rotation is currently anime, gaming, movies, bollywood, gaming-tech.
+
+### Film strands: `region` and `timely`
+
+`movies` (Hollywood, especially Marvel, DC and Batman) and `bollywood` are two
+strands, not one, because they need different charts. A Bollywood trailer
+that is huge in India barely shows up on the US chart. `region: IN` overrides
+`research.region` for both the trending chart and the search suggestions, so
+each strand hears its own audience.
+
+`timely: true` replaces the default *"still watchable in a year"* rule, which
+would forbid a trailer breakdown outright, with a rule about facts. The script
+model's knowledge stops at its training date, so on a film newer than that it
+will confidently invent a release date, a cast list or a box-office figure.
+On a timely strand it may only state what the research titles make plain, or
+what was settled long before the film (an actor's earlier roles, how the
+comics went). Anything else has to be framed as what a trailer suggests, or
+left out.
+
+Imagery stays generated, and that is about copyright as much as quality.
+Trailer footage and posters belong to the studios, and Content ID matches them
+within minutes. The narration can say "Batman". The picture cannot be Batman,
+and the image-prompt rules already forbid naming a copyrighted character or a
+real actor.
+
 ### `angle` is what stops a run drifting off its own niche
 
 Choosing the category is not enough, and the first two real runs proved
