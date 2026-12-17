@@ -38,9 +38,25 @@ jobs:
       # clean install fails with ModuleNotFoundError before doing anything.
       - run: pip install -q kaggle six pyyaml
 
+      # The CLI rejected a non-empty secret. A token pasted with a trailing
+      # newline or space looks right in the UI and fails auth, so it is
+      # stripped into the token file the CLI also reads. Only the token's
+      # shape is printed -- length and prefix -- never any of its value.
+      - name: Install the Kaggle token
+        env:
+          RAW: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          token="$(printf '%s' "$RAW" | tr -d '[:space:]')"
+          mkdir -p ~/.kaggle
+          printf '%s' "$token" > ~/.kaggle/access_token
+          chmod 600 ~/.kaggle/access_token
+          case "$token" in KGAT_*) prefix=yes ;; *) prefix=NO ;; esac
+          echo "token: ${#token} chars after stripping (${#RAW} before), starts with KGAT_: ${prefix}"
+
+      # KAGGLE_API_TOKEN deliberately NOT set here: when it is set the CLI
+      # never reads the token file, so an unstripped env var would win.
       - name: Run the kernel on Kaggle
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           STEPS: ${{ inputs.steps }}
           SECONDS_: ${{ inputs.seconds }}
         run: |
