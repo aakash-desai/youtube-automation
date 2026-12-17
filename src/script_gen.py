@@ -85,6 +85,7 @@ Return ONLY this JSON, no markdown fence:
   "description": "2-3 sentence YouTube description",
   "tags": ["15 to 20 lowercase tags, specific before generic"],
   "topic": "short slug naming the theme, for the dedupe list",
+  "episode_key": "only if a top-episode list was given, else empty",
   "scenes": [
     {{"narration": "...", "visual_query": "...", "chapter": "...",
      "title": "only in Shorts mode", "short_worthy": false}}
@@ -197,6 +198,41 @@ character -- describe the figure instead. No style words, no camera
 jargon, no text or logos in the picture."""
 
 
+def episodes_block(episodes):
+    """The best-rated episodes, as THE topic list for this run.
+
+    The scores themselves are not shown to the model. Jikan's episode
+    score is on a different scale from the show score, and a model given
+    "4.9" will happily say "4.9 out of 10" on screen. The ranking is what
+    matters, so that is all it gets.
+    """
+    if not episodes:
+        return ""
+    lines = "\n".join(
+        f'- [{e["key"]}] {e["anime"]} -- episode {e["episode"]}'
+        + (f' "{e["title"]}"' if e["title"] else "")
+        for e in episodes)
+    return f"""
+These are the highest-rated episodes of the most popular anime, according
+to MyAnimeList users, best first:
+
+{lines}
+
+Make this video about ONE of these episodes, preferring the higher ones:
+why fans rate it above every other episode of its show -- what it does,
+what it pays off, why it landed. Treat the trending list above as
+context on what anime viewers are watching, not as the topic.
+
+Only describe what is widely known and discussed about the episode. If
+you are unsure of a plot detail, talk about its reception and why it
+matters instead. Do not give away its biggest twist or ending outright
+-- build toward why it is worth watching. Do not quote a rating number.
+
+Put the chosen episode's key, exactly as shown in brackets, in
+"episode_key".
+"""
+
+
 def recent_block(titles):
     """Recent titles, so the model can avoid repeating their shape.
 
@@ -301,7 +337,7 @@ trailer suggests or what fans expect, or leave it out."""
 
 def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
                  illustrated=False, recent_titles=(), shorts_only=False,
-                 animated=False, clip_seconds=5, timely=False):
+                 animated=False, clip_seconds=5, timely=False, episodes=()):
     """The prompt, independent of which provider will answer it."""
     if animated:
         # The animated rules describe their own visual_query, because a
@@ -321,7 +357,7 @@ def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
     return PROMPT.format(
         format_rules=rules,
         evergreen=TIMELY if timely else EVERGREEN,
-        niche=niche_block(niche),
+        niche=niche_block(niche) + episodes_block(episodes),
         recent=recent_block(recent_titles),
         visuals=visuals,
         candidates="\n".join(_candidate_line(c) for c in candidates),

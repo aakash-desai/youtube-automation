@@ -10,6 +10,7 @@ from pathlib import Path
 import yaml
 
 import demand
+import episodes as top_eps
 import animate
 import footage
 import images
@@ -509,6 +510,16 @@ def main():
     # about what Indian viewers are looking for.
     searched = demand.searched_for(niche.get("searches") or [], search["region"])
 
+    # Best-rated episodes of popular anime, for a niche that asks. Keys
+    # already used are passed in so the same favourite is not picked
+    # every run -- that list barely moves week to week.
+    best = []
+    if niche.get("episodes"):
+        best = top_eps.top_episodes(covered=[
+            v["episode"] for v in state["videos"] if v.get("episode")])
+        for e in best[:3]:
+            print(f"[episodes] {e['score']:.2f}  {e['anime']} ep {e['episode']}")
+
     anim_cfg = cfg.get("animate") or {}
     # An animated run writes one scene per clip, and clips are what is
     # being paid for -- so the shot count comes from the animate block,
@@ -522,7 +533,7 @@ def main():
         niche=niche, illustrated=not use_footage, shorts_only=shorts_only,
         recent_titles=_recent_titles(state), animated=animated,
         clip_seconds=int(anim_cfg.get("seconds", 5)),
-        timely=bool(niche.get("timely")),
+        timely=bool(niche.get("timely")), episodes=best,
     )
 
     azure = cfg.get("azure") or {}
@@ -864,6 +875,11 @@ def main():
         "titles": [s.get("title") for s in scenes if s.get("title")],
         "long": long_id,          # None in shorts mode
         "animated": animated,     # kept out of the niche rotation
+        # The top episode this run covered, so the next one skips it.
+        # Only kept if it really was one of the offered keys.
+        "episode": (script.get("episode_key")
+                    if script.get("episode_key") in {e["key"] for e in best}
+                    else None),
         "shorts": short_ids,
         # Kept so a copyright dispute months from now has evidence.
         "images": used,

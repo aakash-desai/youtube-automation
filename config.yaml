@@ -74,6 +74,10 @@ niches:
     category_id: "1"
     channels: []
     searches: ["anime explained", "best anime", "anime theory"]
+    # Each anime video is about one of the highest-rated episodes of a
+    # popular show, from MyAnimeList user scores (src/episodes.py).
+    # Ratings, not views: no one publishes per-episode view counts.
+    episodes: true
     # A Jujutsu Kaisen video came out illustrated with a measuring tape
     # and family photographs. Nothing in a free archive depicts anime.
     footage: false
@@ -376,6 +380,7 @@ animate:
       category_id: "1"          # Film & Animation
       region: US
       channels: []
+      episodes: true
       searches: ["anime explained", "anime theory", "anime facts"]
       angle: >-
         anime and manga -- a series, a character, an arc, a trope, or how
