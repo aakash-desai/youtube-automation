@@ -13,7 +13,8 @@
     "minecraft-impossible-worlds",
     "hall-effect-controller-stick-sensing",
     "death-note-television-decoy-trap",
-    "baldurs-gate-3-shoves-and-critical-checks"
+    "baldurs-gate-3-shoves-and-critical-checks",
+    "gaming-pc-memory-configuration"
   ],
   "videos": [
     {
@@ -3242,6 +3243,81 @@
           "source": "",
           "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. An elven adventurer fails to pick a lock beside a die showing one, close-up detail",
           "generated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "niche": "gaming-tech",
+      "topic": "gaming-pc-memory-configuration",
+      "title": "Fast RAM Can Lose Speed Before Your Game Even Starts",
+      "titles": [
+        "Two DDR4 Sticks Can Still Share One Memory Channel",
+        "Your RAM\u2019s Advertised Speed May Need a BIOS Setting"
+      ],
+      "long": null,
+      "shorts": [
+        "jc7ZiJY-pmQ",
+        "ZcfXR1Etotw"
+      ],
+      "images": [
+        {
+          "id": "commons:119669643",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/STEM%E6%95%99%E6%9D%90%E3%81%AB%E6%9C%80%E9%81%A9%E3%81%AA%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%83%AD%E3%83%9C%E3%83%83%E3%83%88%E3%80%82MB-MBOT1.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "\u30b5\u30f3\u30ef\u30b5\u30d7\u30e9\u30a4\u682a\u5f0f\u4f1a\u793e (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:STEM\u6559\u6750\u306b\u6700\u9069\u306a\u30d7\u30ed\u30b0\u30e9\u30df\u30f3\u30b0\u30ed\u30dc\u30c3\u30c8\u3002MB-MBOT1.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "computer motherboard",
+          "footage": true
+        },
+        {
+          "id": "commons:75045388",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Gigaset_Smartphone_Production_II_Connecting_the_Mainboard_and_the_Microphone.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Sound: Kathinka Engels, Photo/Video: Inke Pickhardt (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Gigaset Smartphone Production II Connecting the Mainboard and the Microphone.webm",
+          "width": 1280,
+          "height": 720,
+          "query": "computer motherboard",
+          "footage": true
+        },
+        {
+          "id": "generated:computer motherboard, close-up detail",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "clean technical illustration, cool blue and cyan palette, glowing circuitry, dark background, no text, no words, no watermark, no logos. computer motherboard, close-up detail",
+          "generated": true
+        },
+        {
+          "id": "commons:151844087",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/K%26T_EP35_-_Water_Cooled_HYTE_Y70_Touch-_All_White%2C_Dash_of_Red_and_Gray._Lunar_New_Year_themed..webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Kopi &amp; Tech (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:K&T EP35 - Water Cooled HYTE Y70 Touch- All White, Dash of Red and Gray. Lunar New Year themed..webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "computer memory",
+          "footage": true
+        },
+        {
+          "id": "commons:70696407",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/MiniEpisode_-_porte_clef_qu%27on_oublie_pas_-_recyclage_vieille_barrette_de_RAM.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Olivier Chambon (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:MiniEpisode - porte clef qu'on oublie pas - recyclage vieille barrette de RAM.webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "computer memory",
+          "footage": true
+        },
+        {
+          "id": "commons:117318514",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Solal_Girardin_-_Memories_%282019%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "credit": "Solal Girardin (CC BY 3.0, via Wikimedia Commons)",
+          "source": "File:Solal Girardin - Memories (2019).webm",
+          "width": 1920,
+          "height": 1080,
+          "query": "computer memory",
+          "footage": true
         }
       ]
     }
