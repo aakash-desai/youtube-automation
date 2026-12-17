@@ -46,7 +46,7 @@ from pathlib import Path
 
 
 def _rss_gib():
-    """Host RAM this process holds. Kaggle kills the kernel near ~29."""
+    """Peak host RAM this process has held. Kaggle restarts near ~29."""
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20
 
 # Must be set before CUDA initialises. Video models allocate a few very
@@ -90,73 +90,69 @@ def main():
     dtype = torch.bfloat16 if major >= 8 else torch.float16
     print(f"[gpu] sm_{major}{minor}, dtype {dtype}", flush=True)
 
-    # from_pretrained resolves the pipeline class out of the model's own
-    # model_index.json, so swapping model_id to a different video model
-    # needs no change here.
+    model_id = PARAMS["model_id"]
+
+    # Loaded in two stages so the text encoder and the video model are
+    # never in host RAM at the same time.
+    #
+    # Kaggle gives about 29 GB of RAM and restarts the kernel, with no
+    # error, when a process goes over. Both Wan repos are ~30 GB, and
+    # the biggest single piece is the UMT5-XXL text encoder (~11 GB),
+    # which is only needed for the few seconds it takes to turn the
+    # prompts into embeddings. Loading the whole pipeline and freeing
+    # the encoder afterwards does not help -- the peak has already
+    # happened by then. That is what the previous version did, and it
+    # still restarted.
+    #
+    # The pipeline class still comes from the model's own
+    # model_index.json, so swapping model_id needs no change here.
+    #
+    # Stage 1: tokenizer and text encoder only. Embed, then free.
+    print("[load] stage 1: text encoder only", flush=True)
+    encoder = DiffusionPipeline.from_pretrained(
+        model_id, transformer=None, vae=None, dtype=dtype)
+    encoder.text_encoder.to("cuda")
+    embedded = []
+    # no_grad: without it every encoder activation is kept for a
+    # backward pass that never happens.
+    with torch.no_grad():
+        for prompt in PARAMS["prompts"]:
+            pos, neg = encoder.encode_prompt(
+                prompt=prompt, negative_prompt=PARAMS["negative"],
+                device="cuda")
+            # UMT5 in fp16 can overflow to inf, which turns every later
+            # step into NaN and the clip black. Checking here names the
+            # component that broke, instead of leaving it to the luma
+            # check minutes later.
+            if not (torch.isfinite(pos).all() and torch.isfinite(neg).all()):
+                print("[diag] prompt embeddings are non-finite -- the text "
+                      "encoder overflowed in fp16", flush=True)
+            embedded.append((pos, neg))
+    del encoder
+    gc.collect()
+    torch.cuda.empty_cache()
+    print(f"[load] {len(embedded)} prompts embedded, encoder freed  "
+          f"(RAM peak so far {_rss_gib():.1f} GiB)", flush=True)
+
+    # Stage 2: the video model and the VAE, nothing else.
+    #
     # The VAE has to be fp32 when the rest runs in fp16, or decode
     # returns an all-black video -- and it has to be LOADED that way,
-    # not cast afterwards. Casting a loaded one earns "casting directly
-    # with to() can lead to inconsistent results", which persisted
-    # whichever side of enable_model_cpu_offload() the cast sat on; the
-    # warning means what it says, and diffusers' own Wan example loads
-    # the VAE separately for exactly this reason.
-    parts = {}
+    # not cast afterwards ("casting directly with to() can lead to
+    # inconsistent results"). diffusers' own Wan example loads the VAE
+    # separately for exactly this reason.
+    print("[load] stage 2: transformer + VAE", flush=True)
+    parts = {"text_encoder": None, "tokenizer": None}
     if dtype is torch.float16:
-        try:
-            parts["vae"] = AutoModel.from_pretrained(
-                PARAMS["model_id"], subfolder="vae", dtype=torch.float32)
-            print("[gpu] VAE loaded in fp32", flush=True)
-        except Exception as exc:
-            print(f"[gpu] no separate fp32 VAE ({type(exc).__name__}: "
-                  f"{str(exc)[:100]})", flush=True)
-
+        parts["vae"] = AutoModel.from_pretrained(
+            model_id, subfolder="vae", dtype=torch.float32)
     # `dtype`, not `torch_dtype`: diffusers deprecated the old name and
     # removes it at 1.0, and nothing here pins a diffusers version.
-    pipe = DiffusionPipeline.from_pretrained(
-        PARAMS["model_id"], dtype=dtype, **parts)
-
-    # Last resort only: if the separate fp32 load above failed, a cast
-    # is still better than an fp16 decode, warning and all.
-    vae = getattr(pipe, "vae", None)
-    if vae is not None and dtype is torch.float16 and "vae" not in parts:
-        pipe.vae.to(torch.float32)
-        print("[gpu] VAE cast to fp32 (fallback)", flush=True)
+    pipe = DiffusionPipeline.from_pretrained(model_id, dtype=dtype, **parts)
     for trick in ("enable_tiling", "enable_slicing"):
-        if hasattr(vae, trick):
-            getattr(vae, trick)()
-
-    # Embed every prompt now, then throw the text encoder away.
-    #
-    # VRAM is not the only budget on Kaggle and this is the one that
-    # killed a run: cpu_offload keeps every component resident in HOST
-    # RAM, and both Wan repos are ~30 GB mostly because UMT5-XXL is
-    # ~11 GB of them. Against Kaggle's ~29 GB that leaves nothing for
-    # decode buffers, and the kernel is killed rather than erroring.
-    # The encoder is dead weight once the embeddings exist.
-    #
-    # Done before enable_model_cpu_offload() on purpose: hooks own the
-    # module once installed, and dropping a hooked module is messier
-    # than briefly putting an 11 GB encoder on a 14.6 GiB card alone.
-    embedded = []
-    try:
-        pipe.text_encoder.to("cuda")
-        for prompt in PARAMS["prompts"]:
-            embedded.append(pipe.encode_prompt(
-                prompt=prompt, negative_prompt=PARAMS["negative"],
-                device="cuda"))
-        pipe.text_encoder = None
-        gc.collect()
-        torch.cuda.empty_cache()
-        print(f"[gpu] {len(embedded)} prompts embedded, text encoder freed",
-              flush=True)
-    except Exception as exc:
-        # Not every pipeline exposes encode_prompt the same way. Falling
-        # back costs RAM, not correctness.
-        print(f"[gpu] keeping text encoder ({type(exc).__name__}: "
-              f"{str(exc)[:120]})", flush=True)
-        embedded = []
-
-    print(f"[ram] {_rss_gib():.1f} GiB resident", flush=True)
+        if hasattr(pipe.vae, trick):
+            getattr(pipe.vae, trick)()
+    print(f"[load] done  (RAM peak so far {_rss_gib():.1f} GiB)", flush=True)
 
     # Keeps one module on the GPU at a time -- the VAE is evicted while
     # the transformer runs. This is the thing that makes a 5B video
@@ -196,12 +192,10 @@ def main():
         entry = {"index": i, "prompt": prompt}
         broke_at.clear()
         try:
-            worded = ({"prompt_embeds": embedded[i][0],
-                       "negative_prompt_embeds": embedded[i][1]}
-                      if embedded else
-                      {"prompt": prompt, "negative_prompt": PARAMS["negative"]})
+            # Embeddings, not words: the text encoder no longer exists.
             result = pipe(
-                **worded,
+                prompt_embeds=embedded[i][0],
+                negative_prompt_embeds=embedded[i][1],
                 width=int(PARAMS["width"]),
                 height=int(PARAMS["height"]),
                 num_frames=frames,
