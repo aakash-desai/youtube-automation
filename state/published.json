@@ -14,7 +14,8 @@
     "hall-effect-controller-stick-sensing",
     "death-note-television-decoy-trap",
     "baldurs-gate-3-shoves-and-critical-checks",
-    "gaming-pc-memory-configuration"
+    "gaming-pc-memory-configuration",
+    "cat-pre-pounce-butt-wiggle"
   ],
   "videos": [
     {
@@ -3318,6 +3319,54 @@
           "height": 1080,
           "query": "computer memory",
           "footage": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "niche": "cute-animals",
+      "topic": "cat-pre-pounce-butt-wiggle",
+      "title": "Why Cats Do That Tiny Butt Wiggle Before Pouncing",
+      "titles": [],
+      "long": "jMVVEIeh5nU",
+      "animated": true,
+      "shorts": [],
+      "images": [
+        {
+          "id": "kaggle:edge-case-animate:0",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "A fluffy orange kitten jumping upward from a plain wooden floor in a sunny room.",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:1",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "A fluffy gray kitten wiggling its hindquarters on a beige rug in a quiet living room.",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:2",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "A small tabby kitten crouching with bent hind legs on a smooth floor indoors.",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:3",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "A fluffy white kitten wiggling its bottom on a blue rug in a bright room.",
+          "generated": true,
+          "animated": true
         }
       ]
     }
