@@ -18,6 +18,15 @@ on:
       seconds:
         description: "Clip length in seconds (1 = smoke, 5 = real)"
         default: "1"
+      width:
+        description: "Width (256 = smoke, 480 = real)"
+        default: "256"
+      height:
+        description: "Height (448 = smoke, 832 = real)"
+        default: "448"
+      prompt:
+        description: "What to generate"
+        default: "a paper boat drifting down a rain-filled gutter at night"
 
 permissions:
   contents: read
@@ -59,6 +68,9 @@ jobs:
         env:
           STEPS: ${{ inputs.steps }}
           SECONDS_: ${{ inputs.seconds }}
+          WIDTH: ${{ inputs.width }}
+          HEIGHT: ${{ inputs.height }}
+          PROMPT: ${{ inputs.prompt }}
         run: |
           python - <<'PY'
           import json, os, sys
@@ -69,11 +81,12 @@ jobs:
 
           kag = yaml.safe_load(open("config.yaml"))["animate"]["kaggle"]
           out = Path("smoke_out")
-          # 256x448 rather than the real 480x832: whether output is black,
-          # or whether loading fits in RAM, does not depend on resolution.
+          # Defaults are 256x448 at 6 steps: whether output is black, or
+          # whether loading fits in RAM, does not depend on resolution.
+          # Judging how a clip LOOKS needs the real settings (480x832, 30).
           params = {"model_id": kag["model_id"],
-                    "prompts": ["a paper boat drifting down a rain-filled gutter at night"],
-                    "width": 256, "height": 448,
+                    "prompts": [os.environ["PROMPT"]],
+                    "width": int(os.environ["WIDTH"]), "height": int(os.environ["HEIGHT"]),
                     "seconds": int(os.environ["SECONDS_"]), "fps": int(kag["fps"]),
                     "steps": int(os.environ["STEPS"])}
           failed = None
