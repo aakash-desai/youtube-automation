@@ -58,8 +58,9 @@ jobs:
 
       # kaggle is not in requirements.txt: the three-times-a-week run has
       # no use for it, and the KGAT_ token format needs a recent release.
+      # six: kaggle imports it without declaring it as a dependency.
       - name: Install Python dependencies
-        run: pip install -r requirements.txt kaggle
+        run: pip install -r requirements.txt kaggle six
 
       - name: Cache Piper voice
         uses: actions/cache@v4

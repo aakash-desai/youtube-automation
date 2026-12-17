@@ -34,7 +34,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install -q kaggle pyyaml
+      # six: kaggle imports it without declaring it as a dependency, so a
+      # clean install fails with ModuleNotFoundError before doing anything.
+      - run: pip install -q kaggle six pyyaml
 
       - name: Run the kernel on Kaggle
         env:
