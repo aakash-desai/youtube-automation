@@ -66,7 +66,10 @@ def _todays_niche(cfg, state):
         return {"name": "default", "category_id": cfg["research"]["category_id"],
                 "channels": cfg["research"].get("channels") or [],
                 "searches": []}
-    return niches[len(state["videos"]) % len(niches)]
+    # The monthly animated Short has its own niche and must not take a
+    # turn: counting it would silently skip one strand every month.
+    regular = [v for v in state["videos"] if not v.get("animated")]
+    return niches[len(regular) % len(niches)]
 
 
 def _narrate(scenes, cfg, azure):
@@ -468,6 +471,12 @@ def main():
     # that is the long-form path -- scenes concatenated into one video --
     # just at Shorts dimensions with no title cards.
     animated = mode == "animated"
+    # The animated Short has its own subject -- cute, moving things -- and
+    # does not take a turn from the regular rotation. Footage is never
+    # used on it, whatever the rotation's niche says.
+    if animated and (cfg.get("animate") or {}).get("niche"):
+        niche = cfg["animate"]["niche"]
+        use_footage = False
     print(f"[niche] {niche['name']}  "
           f"({'footage' if use_footage else 'illustrated'}, "
           f"{mode})")
@@ -616,7 +625,8 @@ def main():
                 # to a still, which is free.
                 src, picture = anim_clips[i]
                 render.video_clip(src, clip, span,
-                                  vid["width"], vid["height"], vid["fps"])
+                                  vid["width"], vid["height"], vid["fps"],
+                                  stretch_from=float(anim_cfg.get("seconds", 5)))
                 print(f"[scene {i:02d}] animated clip")
 
             # Real footage next: it moves. A generated still is on-topic
@@ -844,6 +854,7 @@ def main():
         # viewers see; script["title"] is only the run's working label.
         "titles": [s.get("title") for s in scenes if s.get("title")],
         "long": long_id,          # None in shorts mode
+        "animated": animated,     # kept out of the niche rotation
         "shorts": short_ids,
         # Kept so a copyright dispute months from now has evidence.
         "images": used,

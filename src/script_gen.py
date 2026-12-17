@@ -252,16 +252,22 @@ Set "short_worthy": true on every one."""
 ANIMATED_RULES = """Write exactly {scenes} scenes making ONE short vertical video, about
 {seconds} seconds each.
 
-Each scene's narration must be 18-26 words of plain spoken English. The
-first sentence has to land a concrete, surprising fact immediately --
-this is watched from a feed with no title read first.
+Each scene's narration must be {words_lo}-{words_hi} words of plain spoken English --
+no more, because each scene's picture is a clip exactly {seconds} seconds
+long and the voice has to fit inside it. The first sentence has to land
+a concrete, surprising fact immediately -- this is watched from a feed
+with no title read first.
 
 Each scene's "visual_query" is a prompt for a short animated clip, and
 each clip is generated independently. Nothing carries from one to the
 next, so never describe a continuing character, a named character, or
-an action that depends on the clip before it. Describe one self-
-contained moment: a subject, what it is doing, and where. Ten to
-twenty words. No text or logos in the picture.
+an action that depends on the clip before it.
+
+Describe exactly ONE subject doing ONE simple thing, and where -- "a
+fluffy orange kitten pouncing on a ball of yarn on a wooden floor".
+The video model reliably draws the main subject and drops everything
+else: asked for a kitten chasing a butterfly, it drew the kitten and
+no butterfly. Ten to twenty words. No text or logos in the picture.
 
 Set "short_worthy": false on all of them -- the whole video is the
 Short."""
@@ -300,7 +306,12 @@ def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
     if animated:
         # The animated rules describe their own visual_query, because a
         # clip prompt is neither an archive search nor a still.
-        rules = ANIMATED_RULES.format(scenes=scenes, seconds=clip_seconds)
+        # ~2.4 spoken words a second at the narration rate in use, so
+        # the low end leaves the voice a little room inside the clip.
+        rules = ANIMATED_RULES.format(
+            scenes=scenes, seconds=clip_seconds,
+            words_lo=round(clip_seconds * 2.0),
+            words_hi=round(clip_seconds * 2.6))
         visuals = ""
     else:
         rules = (SHORTS_RULES if shorts_only else LONG_RULES).format(

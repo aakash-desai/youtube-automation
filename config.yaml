@@ -342,8 +342,26 @@ animate:
   # five seconds gives a ~15s Short while keeping each clip a single
   # self-contained moment, which is what hides the discontinuity.
   # This is also the scene count for an animated run.
-  clips: 3
+  # Four clips of five seconds is a ~20s Short, and about 35 minutes of
+  # generation on a T4 (8-9 minutes a clip, measured).
+  clips: 4
   seconds: 5
+
+  # The animated Short's own subject, used instead of the rotation's.
+  # Cute animals because that is what this run is for, and because one
+  # animal doing one simple thing is exactly what a 5B video model on a
+  # free GPU draws well -- the test kitten came out recognisable and
+  # consistent for the whole clip. Same keys as an entry in `niches`.
+  niche:
+    name: cute-animals
+    category_id: "15"           # Pets & Animals
+    region: US
+    channels: []
+    searches: ["cute kitten", "funny animals", "baby animals"]
+    angle: >-
+      cute and funny animals -- a surprising fact about how an animal
+      behaves, why kittens or puppies do something, or a remarkable
+      baby animal. Warm and light, never sad, never an animal in danger.
 
   kaggle:
     # Your Kaggle account name, from kaggle.com/settings. Public, not a

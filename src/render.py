@@ -246,7 +246,7 @@ def still_clip(src, out, seconds, width, height, fps, motion=0):
     ])
 
 
-def video_clip(src, out, seconds, width, height, fps):
+def video_clip(src, out, seconds, width, height, fps, stretch_from=None):
     """Cut real footage to exactly `seconds` at the project's format.
 
     The whole source frame is kept. Scaling to cover the target and
@@ -267,12 +267,21 @@ def video_clip(src, out, seconds, width, height, fps):
     -stream_loop repeats a clip shorter than the segment rather than
     leaving a freeze at the end; -an drops the stock soundtrack, which
     would otherwise fight the narration.
+
+    stretch_from is for a generated clip of known length: instead of
+    looping, it is slowed down to fill the segment. A loop is invisible
+    on stock footage of traffic, but a generated kitten that walks for
+    five seconds and then snaps back to where it started is the most
+    noticeable thing in the video. Slowed to 0.8x it just looks calm.
     """
+    loop, slow = ["-stream_loop", "-1"], ""
+    if stretch_from and seconds > stretch_from:
+        loop, slow = [], f"setpts=PTS*{seconds / stretch_from:.4f},"
     run([
-        "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(src),
+        "ffmpeg", "-y", *loop, "-i", str(src),
         "-t", f"{seconds:.3f}", "-an",
         "-filter_complex", (
-            f"[0:v]split=2[bg][fg];"
+            f"[0:v]{slow}split=2[bg][fg];"
             # Background: cover, then blur hard enough that no detail
             # reads as a second picture competing with the real one.
             f"[bg]scale={width}:{height}:force_original_aspect_ratio=increase,"
