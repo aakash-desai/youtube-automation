@@ -1,0 +1,200 @@
+"""End-to-end check of the mix, animated and reel formats.
+
+Runs the real main.py -- real ffmpeg rendering, real beat detection,
+real state bookkeeping -- with only the outside services faked: YouTube,
+the script model, the voice, the image model, Kaggle and the music
+download. Fixtures are generated with ffmpeg, so nothing is fetched.
+
+    python tests/test_formats.py
+
+Needs ffmpeg and ffprobe on PATH. Takes about a minute.
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import wave
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+for name in ("YOUTUBE_API_KEY", "GEMINI_API_KEY", "YT_CLIENT_ID",
+             "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN", "KAGGLE_API_TOKEN"):
+    os.environ[name] = "test"
+for name in ("AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_KEY", "AZURE_SPEECH_KEY"):
+    os.environ.pop(name, None)
+
+import main  # noqa: E402
+
+WORK = Path(tempfile.mkdtemp(prefix="ytfmt_"))
+FIX = WORK / "fixtures"
+FIX.mkdir()
+
+
+def ff(*args):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *args], check=True)
+
+
+def probe(path, entries):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", entries,
+                          "-of", "json", str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+# --- fixtures -----------------------------------------------------------
+# A generated clip as Kaggle returns it: 480x832, 16fps, 81 frames.
+for i in range(6):
+    ff("-f", "lavfi", "-i", f"testsrc2=size=480x832:rate=16:duration=5.0625",
+       "-vf", f"hue=h={i * 60}", "-pix_fmt", "yuv420p", str(FIX / f"clip{i}.mp4"))
+ff("-f", "lavfi", "-i", "testsrc2=size=1024x1536:duration=1",
+   "-frames:v", "1", str(FIX / "still.png"))
+
+# 120 bpm click track with a 1.5s quiet intro, standing in for the music.
+sr, bpm = 44100, 120
+y = 0.01 * np.random.default_rng(0).standard_normal(sr * 40)
+for k in range(int((40 - 1.8) * bpm / 60)):
+    i = int((1.8 + k * 60 / bpm) * sr)
+    n = int(0.05 * sr)
+    y[i:i + n] += 0.8 * np.sin(2 * np.pi * 90 * np.arange(n) / sr) * np.exp(-np.arange(n) / 600)
+with wave.open(str(FIX / "music.wav"), "wb") as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+    w.writeframes((np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes())
+
+
+# --- fakes --------------------------------------------------------------
+calls = {}
+
+
+def script_for(prompt):
+    reel = "music reel" in prompt
+    n = 6 if reel else (4 if "animated clip" in prompt else 3)
+    return {"title": "Three Things", "description": "A test.", "topic": "t",
+            "tags": ["anime", "test"], "thumbnail_text": "x", "thumbnail_visual": "x",
+            "episode_keys": [],
+            "scenes": [{"narration": "" if reel else "One short sentence about an item here.",
+                        "visual_query": f"scene {k}", "chapter": "", "short_worthy": False}
+                       for k in range(n)]}
+
+
+def fake_narrate(scenes, cfg, azure):
+    for i, scene in enumerate(scenes):
+        wav = main.BUILD / f"scene{i:02d}.wav"
+        ff("-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", "4.2", str(wav))
+        scene["wav"], scene["duration"] = wav, 4.2
+
+
+def fake_image(i, scene, src, vid, azure, image_api, used, shot=None):
+    shutil.copy(FIX / "still.png", src)
+    return {"id": f"img{i}-{shot}", "credit": "", "generated": True}
+
+
+def fake_kaggle(params, owner, slug, out_dir, workdir, machine, timeout):
+    calls["prompts"] = params["prompts"]
+    return {i: FIX / f"clip{i}.mp4" for i in range(len(params["prompts"]))}
+
+
+class FakeResponse:
+    content = (FIX / "music.wav").read_bytes()
+
+    def raise_for_status(self):
+        pass
+
+
+def fake_upload(yt, path, title, description, tags, privacy, category,
+                publish_at=None, synthetic=False):
+    calls.setdefault("uploads", []).append(
+        {"path": Path(path), "title": title, "description": description,
+         "synthetic": synthetic})
+    return f"vid{len(calls['uploads'])}"
+
+
+main.research.find_topics = lambda key, cfg: [
+    {"title": "Trending thing", "channel": "C", "views": 100000, "multiple": 4.0}]
+main.demand.searched_for = lambda seeds, region: []
+main.top_eps.top_episodes = lambda **k: []
+main.script_gen.generate = lambda key, model, prompt, fallbacks=(): script_for(prompt)
+main._narrate = fake_narrate
+main._scene_image = fake_image
+main.kaggle_clips.generate = fake_kaggle
+main.kaggle_clips.available = lambda: True
+main.requests.get = lambda *a, **k: FakeResponse()
+main.yt.client = lambda *a: object()
+main.yt.upload = fake_upload
+main.yt.statuses = lambda yt, ids: {}
+
+
+def run(mode, state):
+    """One pipeline run in a fresh build dir, against a given state."""
+    calls.clear()
+    main.BUILD = WORK / f"build_{mode}_{len(state['videos'])}"
+    main.STATE = WORK / "state.json"
+    main.STATE.write_text(json.dumps(state))
+    if mode == "mix":
+        os.environ.pop("YT_MODE", None)
+    else:
+        os.environ["YT_MODE"] = "animated"
+    main.main()
+    return json.loads(main.STATE.read_text())
+
+
+def fresh_state(animated_done=0):
+    return {"topics": [], "videos": [
+        {"animated": True, "niche": "x", "format": "animated"}
+        for _ in range(animated_done)]}
+
+
+cfg = main.yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
+names = [n["name"] for n in cfg["animate"]["niches"]]
+
+# --- 1. regular mix ------------------------------------------------------
+state = run("mix", fresh_state())
+assert len(calls["uploads"]) == 1, calls["uploads"]
+up = calls["uploads"][0]
+v = probe(up["path"], "stream=codec_type,width,height:format=duration")
+kinds = {s["codec_type"] for s in v["streams"]}
+w, h = next((s["width"], s["height"]) for s in v["streams"] if s["codec_type"] == "video")
+assert (w, h) == (1080, 1920) and kinds == {"video", "audio"}, v
+assert up["title"].endswith("#Shorts") and not up["synthetic"], up
+assert state["videos"][-1]["format"] == "mix"
+print(f"MIX OK         1 vertical Short, 3 items, {float(v['format']['duration']):.1f}s, narrated, not flagged synthetic")
+
+# --- 2. animated mix (next animated niche after one done: anime) --------
+state = run("animated", fresh_state(animated_done=1))
+up = calls["uploads"][0]
+assert up["synthetic"], "animated upload not flagged as synthetic media"
+entry = state["videos"][-1]
+assert entry["niche"] == names[1] and entry["format"] == "animated", entry
+style = cfg["animate"]["niches"][1]["clip_style"].strip()
+quality = cfg["animate"]["kaggle"]["quality"].strip()
+assert calls["prompts"][0] == f"{style}, scene 0, {quality}", calls["prompts"][0]
+print(f"ANIMATED OK    {entry['niche']}, 4 clips, style + quality on every prompt, synthetic flag set")
+
+# --- 3. reel --------------------------------------------------------------
+reel_at = names.index("anime-reel")
+state = run("animated", fresh_state(animated_done=reel_at))
+up = calls["uploads"][0]
+entry = state["videos"][-1]
+assert entry["format"] == "reel" and entry["niche"] == "anime-reel", entry
+v = probe(up["path"], "stream=codec_type:format=duration")
+dur = float(v["format"]["duration"])
+cut = 8 * 0.5                         # 8 beats at 120 bpm fits a 5s clip
+assert {s["codec_type"] for s in v["streams"]} == {"video", "audio"}, v
+assert abs(dur - 6 * cut) < 0.15, dur
+assert "Music: Blood Eagle (public domain, CC0)" in up["description"], up["description"]
+assert not (main.BUILD / "long.srt").exists(), "a reel should have no captions"
+print(f"REEL OK        6 cuts x {cut:.1f}s = {dur:.2f}s on the beat, music credited, no captions")
+
+# --- 4. rotation ----------------------------------------------------------
+regular = main._todays_niche(cfg, fresh_state(animated_done=3))["name"]
+assert regular == cfg["niches"][0]["name"], regular
+print(f"ROTATION OK    animated posts do not move the regular rotation ({regular})")
+
+shutil.rmtree(WORK, ignore_errors=True)
+print("\nall formats OK")

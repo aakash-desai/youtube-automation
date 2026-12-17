@@ -263,6 +263,11 @@ script:
   # dropping above about 10; 6 sits just above the sweet spot and well
   # under anything that looks like spam. See README "The schedule".
   shorts: 2
+  # Mix mode: how many different items one Short covers, and how many
+  # pictures each item gets. 3 items x ~8s is a ~25s Short; 2 pictures
+  # per item puts a cut every ~4 seconds.
+  mix_items: 3
+  mix_images: 2
 
 voice:
   # Piper voice. Downloaded at run time from the rhasspy/piper-voices repo.
@@ -275,7 +280,12 @@ video:
   # long-form is built: no title cards, no concat, no custom thumbnail
   # (the Shorts feed renders its own frame and ignores one).
   # "long" = one long-form video plus a few Shorts cut out of it.
-  mode: shorts
+  # "mix"    one vertical Short covering 3 different items in one niche,
+  #          over generated stills. The regular Mon/Wed/Fri format.
+  # "shorts" every scene is its own standalone vertical video.
+  # "long"   one long-form video plus Shorts cut out of it.
+  # The animated runs set their own mode (animate.yml, YT_MODE).
+  mode: mix
   width: 1920
   height: 1080
   fps: 30
@@ -403,6 +413,61 @@ animate:
       clip_style: >-
         stylised 3D video game render, vivid colour, dramatic lighting
 
+    # A music reel: six original anime-style scenes, each in a different
+    # look, cut on the beat of a public-domain track. No narration.
+    - name: anime-reel
+      format: reel
+      category_id: "1"
+      region: US
+      channels: []
+      searches: ["anime edit", "anime amv", "anime moments"]
+      angle: >-
+        a fast visual reel of original anime-style scenes -- action,
+        atmosphere and spectacle across many different kinds of anime.
+      clip_style: >-
+        anime style animation, cel-shaded, clean linework, vibrant colour
+
+    - name: movies
+      category_id: "1"
+      region: US
+      channels: []
+      searches: ["new trailer", "upcoming marvel movies", "batman movie"]
+      timely: true
+      angle: >-
+        Hollywood films -- upcoming releases, new trailers and recent
+        releases, above all Marvel, DC and Batman. Each clip is an original
+        cinematic scene that evokes the film's genre; never a real actor,
+        a costume, a logo or a recognisable character.
+      clip_style: >-
+        cinematic film still, anamorphic lens, dramatic lighting
+
+    - name: bollywood
+      category_id: "24"
+      region: IN
+      channels: []
+      searches: ["bollywood trailer", "upcoming bollywood movies", "new hindi movie"]
+      timely: true
+      angle: >-
+        Bollywood and Hindi cinema -- upcoming releases, new trailers and
+        recent releases. Each clip is an original cinematic scene evoking
+        the film's mood; never a real actor or a recognisable character.
+      clip_style: >-
+        vibrant Indian cinema scene, rich warm colour, golden light
+
+  # Music for anime-reel runs, cycled one track per reel. Every track is
+  # public domain (CC0): FreePD's catalogue, which closed in 2026, as
+  # mirrored on the Internet Archive with an explicit CC0 licence. No
+  # credit is required; the description gives one anyway.
+  reel:
+    clips: 6
+    source: https://archive.org/download/abook-music-freepd-cc0
+    tracks:
+      - {file: fpd-1e031fda9f2285ff.mp3, title: Blood Eagle}
+      - {file: fpd-c37643abec093971.mp3, title: Energizing}
+      - {file: fpd-93b34102c76375c5.mp3, title: Black Knight}
+      - {file: fpd-82f6dbce0d3617c6.mp3, title: Emotional Blockbuster 2}
+      - {file: fpd-5973adb56d2534d9.mp3, title: Beginning of Conflict}
+
   kaggle:
     # Your Kaggle account name, from kaggle.com/settings. Public, not a
     # secret -- the credential is the KAGGLE_API_TOKEN repo secret.
@@ -435,7 +500,9 @@ animate:
     fps: 16
     # Denoising steps per clip. Below ~25 the motion falls apart; above
     # ~40 costs minutes per clip for very little.
-    steps: 30
+    # 40, not 30: the run is quality-first, and 40 steps is ~3 more
+    # minutes a clip for visibly steadier detail and motion.
+    steps: 40
     # Classifier-free guidance: how hard the model is pushed toward the
     # prompt. The model's default of 5.0 gave a recognisable, well-moving
     # kitten but with blown-out, "deep-fried" colour at this resolution.
@@ -443,7 +510,14 @@ animate:
     # NvidiaTeslaT4 is what the free tier gives. A run that queues
     # longer than this is abandoned rather than left to hang.
     machine: NvidiaTeslaT4
-    timeout_minutes: 120
+    # A reel is 6 clips at 40 steps: ~10 minutes a clip plus ~10 minutes
+    # of model download and loading, before any queueing.
+    timeout_minutes: 150
+    # Appended to every clip prompt. Video models respond to plain
+    # quality language the way image models do.
+    quality: >-
+      masterpiece, best quality, highly detailed, sharp focus, smooth
+      natural motion, cinematic lighting
 
   replicate:
     # https://replicate.com/alibaba/wan-3 -- text to video, 480p to 1080p.
@@ -501,7 +575,7 @@ upload:
 
     {chapters}
 
-    New Shorts every Monday, Wednesday and Friday.
+    A new Short every day.
 
     {hashtags}
 

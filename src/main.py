@@ -7,8 +7,10 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import requests
 import yaml
 
+import beats
 import demand
 import episodes as top_eps
 import animate
@@ -308,7 +310,8 @@ def _animate_all(scenes, anim_cfg, build_dir, style=""):
     # A video model draws what it is told, in whatever look it defaults
     # to -- photo-real, for this one. An anime strand's clips need the
     # look asked for explicitly, the way an image strand has image_style.
-    prompts = [f"{style}, {s['visual_query']}" if style else s["visual_query"]
+    quality = ((anim_cfg.get("kaggle") or {}).get("quality") or "").strip()
+    prompts = [", ".join(p for p in (style, s["visual_query"], quality) if p)
                for s in scenes]
 
     if provider == "kaggle":
@@ -352,6 +355,26 @@ def _animate_all(scenes, anim_cfg, build_dir, style=""):
         except Exception as exc:
             print(f"[animate] clip {i} failed: {str(exc)[:160]}")
     return out
+
+
+def _reel_track(reel_cfg, state, contact=""):
+    """This reel's music: the next track in rotation, downloaded.
+
+    Fetched before the Kaggle job starts, so a bad URL fails in seconds
+    rather than after an hour of GPU time.
+    """
+    tracks = reel_cfg.get("tracks") or []
+    if not tracks:
+        sys.exit("animate.reel.tracks is empty -- a reel has no music")
+    done = sum(1 for v in state["videos"] if v.get("format") == "reel")
+    track = tracks[done % len(tracks)]
+    url = f"{reel_cfg['source'].rstrip('/')}/{track['file']}"
+    agent = "yt-autopilot/1.0" + (f" (+{contact})" if contact else "")
+    response = requests.get(url, headers={"User-Agent": agent}, timeout=120)
+    response.raise_for_status()
+    path = BUILD / "music.mp3"
+    path.write_bytes(response.content)
+    return track, path
 
 
 def _publish_at(position, hours, privacy):
@@ -476,6 +499,9 @@ def main():
     # that is the long-form path -- scenes concatenated into one video --
     # just at Shorts dimensions with no title cards.
     animated = mode == "animated"
+    # "mix": one vertical Short covering several different items, over
+    # generated stills. The regular Mon/Wed/Fri format.
+    mix = mode == "mix"
     # The animated Short has its own subject -- cute, moving things -- and
     # does not take a turn from the regular rotation. Footage is never
     # used on it, whatever the rotation's niche says.
@@ -486,6 +512,12 @@ def main():
         done = sum(1 for v in state["videos"] if v.get("animated"))
         niche = anim_niches[done % len(anim_niches)]
         use_footage = False
+    # A reel is an animated run with music in place of narration; which
+    # animated runs are reels is set per entry in animate.niches.
+    reel = animated and niche.get("format") == "reel"
+    # Every format except the legacy two builds ONE vertical Short by
+    # concatenating its scenes.
+    single = animated or mix
     print(f"[niche] {niche['name']}  "
           f"({'footage' if use_footage else 'illustrated'}, "
           f"{mode})")
@@ -494,7 +526,7 @@ def main():
     # Making Shorts means wanting to know what works AS a Short. Those
     # outliers behave differently from long-form hits, and the research
     # step already buckets the two separately to get its baselines right.
-    if shorts_only and not search.get("prefer_format"):
+    if (shorts_only or single) and not search.get("prefer_format"):
         search["prefer_format"] = "short"
     candidates = research.find_topics(need("YOUTUBE_API_KEY"), search)
     if not candidates:
@@ -515,8 +547,9 @@ def main():
     # every run -- that list barely moves week to week.
     best = []
     if niche.get("episodes"):
-        best = top_eps.top_episodes(covered=[
-            v["episode"] for v in state["videos"] if v.get("episode")])
+        covered = [k for v in state["videos"]
+                   for k in (v.get("episodes") or [v.get("episode")]) if k]
+        best = top_eps.top_episodes(covered=covered)
         for e in best[:3]:
             print(f"[episodes] {e['score']:.2f}  {e['anime']} ep {e['episode']}")
 
@@ -525,7 +558,10 @@ def main():
     # being paid for -- so the shot count comes from the animate block,
     # not from script.scenes. Without this the model wrote twelve scenes
     # against a three-clip budget and nine of them came out as stills.
-    scene_count = (int(anim_cfg.get("clips", 3)) if animated
+    reel_cfg = anim_cfg.get("reel") or {}
+    scene_count = (int(reel_cfg.get("clips", 6)) if reel
+                   else int(anim_cfg.get("clips", 3)) if animated
+                   else int(cfg["script"].get("mix_items", 3)) if mix
                    else cfg["script"]["scenes"])
     prompt = script_gen.build_prompt(
         candidates, state["topics"][-40:],
@@ -534,6 +570,7 @@ def main():
         recent_titles=_recent_titles(state), animated=animated,
         clip_seconds=int(anim_cfg.get("seconds", 5)),
         timely=bool(niche.get("timely")), episodes=best,
+        mix=mix, reel=reel,
     )
 
     azure = cfg.get("azure") or {}
@@ -568,6 +605,21 @@ def main():
     # 2. Narration for the whole run, then imagery scene by scene.
     vid = cfg["video"]
     anim_clips = {}
+    clip_seconds = float(anim_cfg.get("seconds", 5))
+    if mix:
+        # A regular mix is a single vertical Short of stills, one item
+        # per scene, with a cut partway through each item.
+        vid = {**vid, "width": cfg["shorts"]["width"],
+               "height": cfg["shorts"]["height"],
+               "orientation": "portrait",
+               "images_per_scene": int(cfg["script"].get("mix_images", 2))}
+    if reel:
+        track, music = _reel_track(reel_cfg, state,
+                                   (cfg.get("footage") or {}).get("contact", ""))
+        beat_start, period = beats.analyse(music)
+        cut = beats.cut_length(period, clip_seconds)
+        print(f"[reel] {track['title']}: {60 / period:.0f} bpm, "
+              f"{cut:.2f}s cuts from {beat_start:.2f}s")
     if animated:
         # A Short, so vertical -- and built from clips, so there are no
         # Ken Burns dimensions to match and one shot per scene.
@@ -592,7 +644,17 @@ def main():
                          f"{animate.MAX_CLIPS_PER_RUN}-clip safety cap")
         anim_clips = _animate_all(scenes, anim_cfg, BUILD,
                                   style=(niche.get("clip_style") or "").strip())
-    _narrate(scenes, cfg, azure)
+    if reel:
+        # No voice: every scene is one beat-aligned cut. Boundaries are
+        # snapped to the frame grid, so per-clip rounding cannot add up
+        # to drift across the reel.
+        fps = vid["fps"]
+        edges = [round(k * cut * fps) / fps for k in range(len(scenes) + 1)]
+        for k, scene in enumerate(scenes):
+            scene["duration"] = edges[k + 1] - edges[k]
+            scene["wav"] = None
+    else:
+        _narrate(scenes, cfg, azure)
 
     image_api = None
     if az_endpoint and az_key and (azure.get("openai") or {}).get("image_deployment"):
@@ -646,7 +708,7 @@ def main():
                 src, picture = anim_clips[i]
                 render.video_clip(src, clip, span,
                                   vid["width"], vid["height"], vid["fps"],
-                                  stretch_from=float(anim_cfg.get("seconds", 5)))
+                                  stretch_from=clip_seconds)
                 print(f"[scene {i:02d}] animated clip")
 
             # Real footage next: it moves. A generated still is on-topic
@@ -693,7 +755,7 @@ def main():
     #    one is the whole video.
     # No title card on an animated Short: it is 25 seconds long and the
     # first of them decides whether anyone watches the rest.
-    brand = {} if animated else (cfg.get("branding") or {})
+    brand = {} if single else (cfg.get("branding") or {})
     long_id, long_mp4, segments = None, None, []
     clips = [clip for s in scenes for clip in s["clips"]]
     waves = [s["wav"] for s in scenes]
@@ -734,22 +796,30 @@ def main():
                 # decoration; losing them must not lose a finished video.
                 print(f"[render] branding cards skipped: {exc}")
 
-        # Captions start after the intro, or they run against the title card.
-        segments, at = [], intro_len
-        for scene in scenes:
-            segments.append((scene["narration"], at, scene["duration"]))
-            at += scene["duration"]
+        if reel:
+            total = sum(scene["duration"] for scene in scenes)
+            render.concat(clips, BUILD / "long_mute.mp4", BUILD, "v")
+            long_mp4 = BUILD / "long.mp4"
+            render.mux_music(BUILD / "long_mute.mp4", music, long_mp4,
+                             beat_start, total)
+            print(f"[render] reel {total:.1f}s on {track['title']}")
+        else:
+            # Captions start after the intro, or they run against the title card.
+            segments, at = [], intro_len
+            for scene in scenes:
+                segments.append((scene["narration"], at, scene["duration"]))
+                at += scene["duration"]
 
-        srt = BUILD / "long.srt"
-        render.srt_for(segments, srt)
-        render.concat(clips, BUILD / "long_mute.mp4", BUILD, "v")
-        render.concat(waves, BUILD / "long.wav", BUILD, "a")
+            srt = BUILD / "long.srt"
+            render.srt_for(segments, srt)
+            render.concat(clips, BUILD / "long_mute.mp4", BUILD, "v")
+            render.concat(waves, BUILD / "long.wav", BUILD, "a")
 
-        long_mp4 = BUILD / "long.mp4"
-        render.mux(
-            BUILD / "long_mute.mp4", BUILD / "long.wav", srt, long_mp4, render.LONG_STYLE
-        )
-        print(f"[render] long-form {(at + outro_len) / 60:.1f} min")
+            long_mp4 = BUILD / "long.mp4"
+            render.mux(
+                BUILD / "long_mute.mp4", BUILD / "long.wav", srt, long_mp4, render.LONG_STYLE
+            )
+            print(f"[render] long-form {(at + outro_len) / 60:.1f} min")
 
     # 4. Publish the long-form, then the Shorts that point back at it.
     youtube = yt.client(
@@ -767,23 +837,27 @@ def main():
     # CC-BY imagery has to be credited; cc0/pdm does not, but crediting
     # everything is simpler than tracking which is which.
     description = _describe(script, scenes, segments, used, cfg)
+    if reel:
+        # CC0 asks for no credit; giving it anyway costs one line and
+        # answers the first comment every music reel gets.
+        description += f"\n\nMusic: {track['title']} (public domain, CC0)"
 
     if not shorts_only:
         title = script["title"]
-        if animated:
+        if single:
             title = f"{title} #Shorts"[:100]
         long_id = yt.upload(
             youtube, long_mp4, title, description,
             script["tags"], privacy, upload_category,
             synthetic=animated,
         )
-        print(f"[upload] {'animated short' if animated else 'long-form'} "
+        print(f"[upload] {'reel' if reel else 'animated short' if animated else 'mix short' if mix else 'long-form'} "
               f"https://youtu.be/{long_id}")
 
         # Long-form only: the Shorts feed renders its own frame and
         # ignores a custom thumbnail, so generating one would spend
         # image quota on something nobody is ever shown.
-        if not animated:
+        if not single:
             _set_thumbnail(
                 youtube, long_id, script,
                 _thumbnail_source(script, scenes, azure, image_api, vid), brand,
@@ -791,7 +865,7 @@ def main():
 
     short_ids = []
     for i, scene in enumerate(scenes):
-        if animated:
+        if single:
             break          # the video just uploaded is the Short
         if not shorts_only and not scene.get("short_worthy"):
             continue
@@ -878,9 +952,11 @@ def main():
         "animated": animated,     # kept out of the niche rotation
         # The top episode this run covered, so the next one skips it.
         # Only kept if it really was one of the offered keys.
-        "episode": (script.get("episode_key")
-                    if script.get("episode_key") in {e["key"] for e in best}
-                    else None),
+        # Only keys that really were offered: one the model invented
+        # would exclude nothing and could block a real episode later.
+        "episodes": [k for k in (script.get("episode_keys") or [])
+                     if k in {e["key"] for e in best}],
+        "format": "reel" if reel else mode,
         "shorts": short_ids,
         # Kept so a copyright dispute months from now has evidence.
         "images": used,

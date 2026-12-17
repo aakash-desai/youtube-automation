@@ -28,8 +28,17 @@ MARKER = "PARAMS = {"
 
 # Lives here rather than in config.yaml: it is not a knob anyone wants
 # to turn, it is a list of the ways these models fail.
-NEGATIVE = ("blurry, low quality, watermark, text, caption, logo, "
-            "distorted face, extra limbs, static image")
+# Wan's published negative prompt, minus "style, works, paintings",
+# which would push against the anime and game looks some strands ask
+# for. "Bright tones, overexposed" is aimed at exactly the washed-out
+# sky the first test clips had.
+NEGATIVE = ("bright tones, overexposed, static, blurred details, subtitles, "
+            "overall gray, worst quality, low quality, JPEG compression "
+            "residue, ugly, incomplete, extra fingers, poorly drawn hands, "
+            "poorly drawn faces, deformed, disfigured, misshapen limbs, "
+            "fused fingers, still picture, messy background, three legs, "
+            "many people in the background, walking backwards, watermark, "
+            "text, logo")
 
 POLL_SECONDS = 30
 # Kaggle reports these while the kernel is still alive. Anything else --

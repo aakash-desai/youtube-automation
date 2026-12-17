@@ -1,6 +1,6 @@
 name: animate
 
-# The monthly animated Short. Separate from publish.yml because it runs
+# The animated Shorts, four a week. Separate from publish.yml because it runs
 # on a different machine entirely -- a Kaggle GPU, or a paid Replicate
 # card -- takes an hour or more, and a mistake here should never be able
 # to affect the three-times-a-week run.
@@ -9,7 +9,12 @@ on:
     # 06:00 UTC = 11:30 IST on the 1st of each month, half an hour after
     # the daily run would have fired, so the two never contend for the
     # channel's upload quota.
-    - cron: "0 6 1 * *"
+    # Tue, Thu, Sat, Sun -- the days the regular Mon/Wed/Fri mix does not
+    # use, so the channel gets exactly one Short a day. 19:45 UTC, ~35
+    # minutes earlier than the regular run, because an animated run takes
+    # ~75 minutes (Kaggle queue + download + generation) and should land
+    # in the same ~21:00 UTC window.
+    - cron: "45 19 * * 0,2,4,6"
   workflow_dispatch:
 
 permissions:
@@ -27,7 +32,7 @@ jobs:
     # Most of this is spent waiting on Kaggle: the kernel queues for the
     # free GPU, then downloads ~10GB of model weights before it generates
     # anything. animate.kaggle.timeout_minutes (120) gives up first.
-    timeout-minutes: 180
+    timeout-minutes: 210
 
     steps:
       - uses: actions/checkout@v4

@@ -28,9 +28,7 @@ they happen to be watching:
 These are topics this channel has ALREADY covered -- do not repeat them:
 {covered}
 
-Pick the single strongest theme from the over-performing list and write an
-original explainer about it. Among topics that fit the channel, favour a
-high multiple over a high raw view count.
+{focus}
 
 Use the search phrases only to judge what viewers already want to
 understand about that theme, and answer that curiosity inside the script.
@@ -38,10 +36,6 @@ Do NOT reuse a search phrase as your topic or title -- those phrases are
 broad, already saturated, and the resulting video competes with every
 large channel in the niche.
 
-Avoid rankings and "best of" lists. They date within months, they are the
-most contested format on the platform, and a list of titles cannot be
-narrated over stock imagery without sounding empty. Choose one specific
-question, mechanism, story or decision and go deep on it instead.
 {evergreen}
 
 {format_rules}
@@ -85,7 +79,7 @@ Return ONLY this JSON, no markdown fence:
   "description": "2-3 sentence YouTube description",
   "tags": ["15 to 20 lowercase tags, specific before generic"],
   "topic": "short slug naming the theme, for the dedupe list",
-  "episode_key": "only if a top-episode list was given, else empty",
+  "episode_keys": ["only if a top-episode list was given"],
   "scenes": [
     {{"narration": "...", "visual_query": "...", "chapter": "...",
      "title": "only in Shorts mode", "short_worthy": false}}
@@ -198,7 +192,7 @@ character -- describe the figure instead. No style words, no camera
 jargon, no text or logos in the picture."""
 
 
-def episodes_block(episodes):
+def episodes_block(episodes, count=1):
     """The best-rated episodes, as THE topic list for this run.
 
     The scores themselves are not shown to the model. Jikan's episode
@@ -208,6 +202,13 @@ def episodes_block(episodes):
     """
     if not episodes:
         return ""
+    pick = ("Make this video about ONE of these episodes, preferring the "
+            "higher ones:\nwhy fans rate it above every other episode of "
+            "its show -- what it does,\nwhat it pays off, why it landed."
+            if count <= 1 else
+            f"Make this video a mix of {count} of these episodes, one per "
+            "scene, preferring\nthe higher ones and never two from the same "
+            "show: why fans rate each one\nabove the rest of its show.")
     lines = "\n".join(
         f'- [{e["key"]}] {e["anime"]} -- episode {e["episode"]}'
         + (f' "{e["title"]}"' if e["title"] else "")
@@ -218,9 +219,7 @@ to MyAnimeList users, best first:
 
 {lines}
 
-Make this video about ONE of these episodes, preferring the higher ones:
-why fans rate it above every other episode of its show -- what it does,
-what it pays off, why it landed. Treat the trending list above as
+{pick} Treat the trending list above as
 context on what anime viewers are watching, not as the topic.
 
 Only describe what is widely known and discussed about the episode. If
@@ -228,9 +227,9 @@ you are unsure of a plot detail, talk about its reception and why it
 matters instead. Do not give away its biggest twist or ending outright
 -- build toward why it is worth watching. Do not quote a rating number.
 
-Put the chosen episode's key, exactly as shown in brackets, in
-"episode_key".
-"""
+Put the chosen episodes' keys, exactly as shown in brackets, in
+"episode_keys".
+""".replace("{pick}", pick)
 
 
 def recent_block(titles):
@@ -288,6 +287,9 @@ Set "short_worthy": true on every one."""
 ANIMATED_RULES = """Write exactly {scenes} scenes making ONE short vertical video, about
 {seconds} seconds each.
 
+Each scene is a DIFFERENT item -- a different animal, a different anime
+scene, a different game -- named in its first few words.
+
 Each scene's narration must be {words_lo}-{words_hi} words of plain spoken English --
 no more, because each scene's picture is a clip exactly {seconds} seconds
 long and the voice has to fit inside it. The first sentence has to land
@@ -307,6 +309,64 @@ no butterfly. Ten to twenty words. No text or logos in the picture.
 
 Set "short_worthy": false on all of them -- the whole video is the
 Short."""
+
+
+# One topic, gone into deeply -- the original format.
+DEEP_FOCUS = """Pick the single strongest theme from the over-performing list and write an
+original explainer about it. Among topics that fit the channel, favour a
+high multiple over a high raw view count.
+
+Avoid rankings and "best of" lists. They date within months, they are the
+most contested format on the platform, and a list of titles cannot be
+narrated over stock imagery without sounding empty. Choose one specific
+question, mechanism, story or decision and go deep on it instead."""
+
+# Several different items in one video. Asked for by name: one deep topic
+# per video was too narrow for the channel. The risk with the format is a
+# list of names with nothing to say about any of them, so each item has to
+# carry one specific, surprising fact of its own.
+MIX_FOCUS = """Pick a clear theme from the over-performing list and build a MIX around it:
+several DIFFERENT items that share that one thread -- three different
+anime episodes, three different games, three upcoming films, four
+different animals. Among topics that fit the channel, favour a high
+multiple over a high raw view count.
+
+Each item earns its place with ONE specific, surprising fact about it. A
+list of names with nothing to say about each is exactly what to avoid.
+The title promises the set, for example "3 Anime Episodes Fans Rank Above
+Everything Else" -- in your own words. Never say "number one" or "at
+number three"; just move on to the next item."""
+
+REEL_FOCUS = """Pick the anime theme or mood from the over-performing list that best suits a
+fast, music-driven visual reel."""
+
+# A regular mix: one vertical Short of still images, one item per scene.
+MIX_RULES = """Write exactly {scenes} scenes making ONE vertical Short. Each scene is ONE of
+the different items: name it in the first few words, then give the single
+most surprising thing about it.
+
+Each scene's narration must be 18-24 words of plain spoken English. No
+stage directions, no "welcome back", no asking for likes, no sign-off. The
+first scene's first sentence must land a concrete, surprising fact
+immediately -- a Short is watched from a feed with no title read first.
+
+Set "short_worthy": false on all of them -- the whole video is the Short."""
+
+# Music, not narration: original anime-style clips in deliberately
+# different looks, so it feels like many shows without using any.
+REEL_RULES = """This is a music reel, not a narrated video. Write exactly {scenes} scenes and
+leave every "narration" as an empty string "".
+
+Each scene's "visual_query" is a prompt for a short animated clip, in a
+DIFFERENT kind of anime from every other scene: a shonen rooftop battle, a
+quiet pastoral countryside, a neon cyberpunk city at night, a dark fantasy
+duel, a magical transformation, a sports anime moment, and so on. Every
+scene is an ORIGINAL figure or place -- never a named or recognisable
+character, series, studio or logo. One subject doing one dramatic thing,
+and where. Ten to twenty words. No text in the picture.
+
+The title is the reel's theme or mood, under 60 characters. "chapter" can
+be empty. Set "short_worthy": false on all of them."""
 
 
 # The default: a video that is still worth watching in a year, which
@@ -337,9 +397,22 @@ trailer suggests or what fans expect, or leave it out."""
 
 def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
                  illustrated=False, recent_titles=(), shorts_only=False,
-                 animated=False, clip_seconds=5, timely=False, episodes=()):
-    """The prompt, independent of which provider will answer it."""
-    if animated:
+                 animated=False, clip_seconds=5, timely=False, episodes=(),
+                 mix=False, reel=False):
+    """The prompt, independent of which provider will answer it.
+
+    mix: one vertical Short of several different items over stills.
+    animated: the same, over generated video clips.
+    reel: generated anime clips cut to music, no narration.
+    """
+    focus = (REEL_FOCUS if reel else
+             MIX_FOCUS if (mix or animated) else DEEP_FOCUS)
+    if reel:
+        rules, visuals = REEL_RULES.format(scenes=scenes), ""
+    elif mix:
+        rules = MIX_RULES.format(scenes=scenes)
+        visuals = ILLUSTRATED_VISUALS if illustrated else SEARCHED_VISUALS
+    elif animated:
         # The animated rules describe their own visual_query, because a
         # clip prompt is neither an archive search nor a still.
         # ~2.4 spoken words a second at the narration rate in use, so
@@ -357,7 +430,9 @@ def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
     return PROMPT.format(
         format_rules=rules,
         evergreen=TIMELY if timely else EVERGREEN,
-        niche=niche_block(niche) + episodes_block(episodes),
+        focus=focus,
+        niche=niche_block(niche) + episodes_block(
+            episodes, count=scenes if (mix or animated) else 1),
         recent=recent_block(recent_titles),
         visuals=visuals,
         candidates="\n".join(_candidate_line(c) for c in candidates),

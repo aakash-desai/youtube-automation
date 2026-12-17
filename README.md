@@ -226,11 +226,16 @@ for a run and look at the result before letting it publish again.
 
 ## The schedule
 
-**Monday, Wednesday and Friday at 20:20 UTC, two Shorts per run, the second
-scheduled three hours after the first. Six Shorts a week, on three days.**
+**One Short every day, around 21:00 UTC.** Monday, Wednesday and Friday are
+the regular *mix* Shorts (`publish.yml`, 20:20 UTC); Tuesday, Thursday,
+Saturday and Sunday are the animated ones (`animate.yml`, 19:45 UTC -- it
+fires earlier because the Kaggle render takes 60-100 minutes).
 
-Set in `.github/workflows/publish.yml` (`cron`), `script.shorts` and
-`upload.stagger_hours`.
+Every video is a **mix**: several different items in one Short, one item per
+scene, rather than a whole video on one subject. A regular mix is
+`script.mix_items` (3) items over `script.mix_images` (2) stills each; an
+animated mix is `animate.clips` (4) items, one generated clip each. Set
+`video.mode: shorts` to go back to single-topic videos.
 
 ### How many
 
@@ -244,10 +249,11 @@ The published numbers converge more than the timing ones:
 | Hootsuite 2025 | 3–4 good Shorts/week beat daily mediocre ones |
 
 So the floor that matters is **3 a week** — that is the "dead account" line,
-not zero. Six is above the sweet spot and nowhere near the ceiling, which is
-the right side to err on while the channel is new: the cost of one extra
-Short is a few minutes of runner time, and the cost of going quiet is the
-algorithm forgetting the channel exists.
+not zero. Seven is above the sweet spot and well under the 10-a-week point
+where quality is said to drop, which is the right side to err on while the
+channel is new: the cost of going quiet is the algorithm forgetting the
+channel exists. One a day also means no two Shorts ever compete for the
+same test audience.
 
 ### Which day, and when
 
@@ -273,7 +279,7 @@ is 4pm US Eastern and 10pm Central Europe — the Friday 4–7pm window, and the
 widest US/EU overlap. It is 2:30am IST, which does not matter: nobody
 watches a faceless English Shorts channel from the owner's timezone.
 
-### Why the second Short is scheduled, not published
+### If you raise `script.shorts` in `shorts` mode
 
 A Short is shown first to a small test audience and expands only if that
 audience watches it; that test runs over roughly the next few hours. Two
@@ -291,12 +297,25 @@ posting. Do not read the cron as tuned. The lever that is genuinely
 supported by all of this is **showing up on the same days every week**, and
 the schedule's real job is to be one the pipeline can hold indefinitely.
 
-## The monthly animated Short
+## The animated Shorts
 
-Everything else here is a still with a pan over it. Once a month
-`.github/workflows/animate.yml` makes one Short where things actually move:
-`YT_MODE=animated`, three generated clips concatenated into one ~15 second
-vertical video. It never touches the regular schedule.
+The regular Shorts are stills with a pan over them. Four days a week
+`.github/workflows/animate.yml` makes one where things actually move:
+`YT_MODE=animated`, four generated clips -- four different items -- in one
+~20 second vertical video, flagged to YouTube as synthetic media. Its topic
+rotates through `animate.niches` and never moves the regular rotation.
+
+One of those niches is `format: reel` -- an **anime reel**: six original
+anime-style clips, each a different look, cut on the beat of a CC0 track
+from `animate.reel.tracks`, with no narration and no captions.
+`src/beats.py` finds the tempo and the first downbeat, and each clip is held
+for a whole number of beats (16, 8, 4 or 2 -- whichever fits the clip), so
+every cut lands on a beat. No real anime footage and no commercial music:
+either gets a Content ID claim on the first upload.
+
+Every clip prompt ends with `animate.kaggle.quality`, uses Wan's own negative
+prompt, and runs 40 steps -- the free GPU is the budget, so quality is
+bought with time rather than money.
 
 **Azure cannot do this at any price.** Its only video model is deprecated and
 cannot be deployed, GPU quota is zero in every modern family, and every other
@@ -349,11 +368,13 @@ while the editor shows the traceback.
 ### Two things that will bite
 
 **fp16, not bf16.** A T4 is sm_75 and has no bfloat16 tensor cores, so the
-kernel picks precision from `torch.cuda.is_bf16_supported()` rather than from
-the model card. Video models in fp16 sometimes produce an all-black clip, so
-the kernel measures mean luma and *deliberately writes no file* below a
+kernel picks precision from the compute capability (`major >= 8` for bf16)
+-- `torch.cuda.is_bf16_supported()` returns True on a T4 and is wrong. The
+kernel also measures mean luma and *deliberately writes no file* below a
 threshold — a missing clip becomes a still, while a black one would have gone
-out as a black Short.
+out as a black Short. Diffusers returns frames as floats in 0-1, so the luma
+check scales them to 0-255 first; forgetting that made every clip look
+"black" for four runs.
 
 **Precision on a T4 is the whole problem.** bf16 looks like the obvious choice
 — every Wan model is trained in it — and it does not work here: the

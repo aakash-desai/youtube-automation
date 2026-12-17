@@ -2,7 +2,9 @@ name: publish
 
 on:
   schedule:
-    # Monday, Wednesday, Friday at 20:20 UTC. See README "The schedule".
+    # Monday, Wednesday, Friday at 20:20 UTC: one mix Short per run. The
+    # animated Shorts fill the other four days (animate.yml). See README
+    # "The schedule".
     #
     # Days: Friday is the only day the two largest studies agree on, and
     # Monday is the other peak in the Shorts-specific one. They contradict

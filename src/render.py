@@ -287,7 +287,10 @@ def video_clip(src, out, seconds, width, height, fps, stretch_from=None):
             f"[bg]scale={width}:{height}:force_original_aspect_ratio=increase,"
             f"crop={width}:{height},boxblur=24:2,eq=brightness=-0.12[blur];"
             # Foreground: the entire frame, untouched apart from scale.
-            f"[fg]scale={width}:{height}:force_original_aspect_ratio=decrease[clip];"
+            # Lanczos: the generated clips arrive at 480x832 and are
+            # upscaled over 2x, where the default bicubic visibly softens.
+            f"[fg]scale={width}:{height}:force_original_aspect_ratio=decrease"
+            f":flags=lanczos[clip];"
             f"[blur][clip]overlay=(W-w)/2:(H-h)/2,"
             f"fps={fps},setsar=1[v]"
         ),
@@ -328,6 +331,24 @@ def mux(video, audio, srt, out, style):
         "-c:v", "libx264", "-preset", "medium", "-crf", "21",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
         "-shortest", str(out),
+    ])
+
+
+def mux_music(video, music, out, start, seconds, fade=1.5):
+    """Lay a music track under a silent video: no narration, no captions.
+
+    `start` is where in the track to begin -- the first strong beat, so
+    the first cut lands on one. The track is cut to the video's length
+    with a short fade-out rather than stopping dead mid-bar. Video is
+    stream-copied: it was already encoded once by concat.
+    """
+    run([
+        "ffmpeg", "-y", "-i", str(video),
+        "-ss", f"{start:.3f}", "-i", str(music),
+        "-map", "0:v", "-map", "1:a", "-t", f"{seconds:.3f}",
+        "-af", (f"afade=t=in:st=0:d=0.05,"
+                f"afade=t=out:st={max(seconds - fade, 0):.3f}:d={fade}"),
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", str(out),
     ])
 
 
