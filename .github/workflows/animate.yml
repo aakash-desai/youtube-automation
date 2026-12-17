@@ -105,8 +105,10 @@ jobs:
           echo "::error::could not record state/published.json"
           exit 1
 
-      - name: Upload render on failure
-        if: failure()
+      # Kept on success too: nothing reviews an animated Short before it
+      # is published, so this is the only way to see exactly what went up.
+      - name: Keep the render
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: animate-${{ github.run_id }}
