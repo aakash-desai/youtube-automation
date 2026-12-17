@@ -52,7 +52,10 @@ def _kaggle(*args, timeout=900):
 def _status(ref):
     """The kernel's current status word, lowercased."""
     out = _kaggle("kernels", "status", ref, timeout=120)
-    found = re.search(r'status\s+"?([A-Za-z]+)"?', out)
+    # Older CLIs print `has status "running"`; current ones print
+    # `KernelWorkerStatus.RUNNING`. Reading the enum's class name as the
+    # status made the first real run stop waiting after zero minutes.
+    found = re.search(r'status\s+"?(?:[A-Za-z]+\.)?([A-Za-z_]+)"?', out)
     if not found:
         raise RuntimeError(f"could not read a status from: {out[:200]}")
     return found.group(1).lower()
