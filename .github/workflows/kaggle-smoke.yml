@@ -24,6 +24,9 @@ on:
       height:
         description: "Height (448 = smoke, 832 = real)"
         default: "448"
+      guidance:
+        description: "Guidance scale (model default 5.0)"
+        default: "3.5"
       prompt:
         description: "What to generate"
         default: "a paper boat drifting down a rain-filled gutter at night"
@@ -71,6 +74,7 @@ jobs:
           WIDTH: ${{ inputs.width }}
           HEIGHT: ${{ inputs.height }}
           PROMPT: ${{ inputs.prompt }}
+          GUIDANCE: ${{ inputs.guidance }}
         run: |
           python - <<'PY'
           import json, os, sys
@@ -88,7 +92,8 @@ jobs:
                     "prompts": [os.environ["PROMPT"]],
                     "width": int(os.environ["WIDTH"]), "height": int(os.environ["HEIGHT"]),
                     "seconds": int(os.environ["SECONDS_"]), "fps": int(kag["fps"]),
-                    "steps": int(os.environ["STEPS"])}
+                    "steps": int(os.environ["STEPS"]),
+                    "guidance": float(os.environ["GUIDANCE"])}
           failed = None
           try:
               kaggle_clips.generate(params, kag["owner"], "edge-case-smoke", out,

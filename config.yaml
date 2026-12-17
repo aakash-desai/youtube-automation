@@ -378,6 +378,10 @@ animate:
     # Denoising steps per clip. Below ~25 the motion falls apart; above
     # ~40 costs minutes per clip for very little.
     steps: 30
+    # Classifier-free guidance: how hard the model is pushed toward the
+    # prompt. The model's default of 5.0 gave a recognisable, well-moving
+    # kitten but with blown-out, "deep-fried" colour at this resolution.
+    guidance: 3.5
     # NvidiaTeslaT4 is what the free tier gives. A run that queues
     # longer than this is abandoned rather than left to hang.
     machine: NvidiaTeslaT4

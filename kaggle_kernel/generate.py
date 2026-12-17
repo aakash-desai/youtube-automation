@@ -31,6 +31,9 @@ PARAMS = {
     "seconds": 1,
     "fps": 16,
     "steps": 6,
+    # Classifier-free guidance. The model default (5.0) gave a kitten
+    # with blown-out, oversaturated colour at 480x832 on a T4.
+    "guidance": 3.5,
     "negative": "blurry, low quality, watermark, text, caption, logo, "
                 "distorted face, extra limbs, static image",
 }
@@ -200,6 +203,7 @@ def main():
                 height=int(PARAMS["height"]),
                 num_frames=frames,
                 num_inference_steps=int(PARAMS["steps"]),
+                guidance_scale=float(PARAMS.get("guidance", 5.0)),
                 callback_on_step_end=on_step,
             )
             clip = result.frames[0]
