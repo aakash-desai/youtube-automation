@@ -203,8 +203,14 @@ def main():
                 callback_on_step_end=on_step,
             )
             clip = result.frames[0]
-            luma = float(np.mean([np.asarray(f, dtype=np.float32).mean()
-                                  for f in clip]))
+            # 0-255, whatever the pipeline returned. diffusers' default
+            # output is float frames in 0-1, and measuring those against a
+            # 0-255 threshold discarded every clip as "black" -- three
+            # runs' worth, including a normal 76/255 frame.
+            pixels = np.asarray(clip, dtype=np.float32)
+            if pixels.max() <= 1.0:
+                pixels = pixels * 255.0
+            luma = float(pixels.mean())
             entry["luma"] = round(luma, 2)
 
             if luma < MIN_LUMA:

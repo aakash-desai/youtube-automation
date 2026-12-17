@@ -43,7 +43,9 @@ def _kaggle(*args, timeout=900):
                           text=True, timeout=timeout)
     out = f"{proc.stdout}\n{proc.stderr}".strip()
     if proc.returncode != 0:
-        raise RuntimeError(f"kaggle {' '.join(args)} failed: {out[:400]}")
+        # The tail, not the head: a Python traceback names its cause on
+        # the last line, and the first 400 characters are just the stack.
+        raise RuntimeError(f"kaggle {' '.join(args)} failed: ...{out[-700:]}")
     return out
 
 
