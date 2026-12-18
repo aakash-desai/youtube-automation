@@ -15,7 +15,8 @@
     "death-note-television-decoy-trap",
     "baldurs-gate-3-shoves-and-critical-checks",
     "gaming-pc-memory-configuration",
-    "cat-pre-pounce-butt-wiggle"
+    "cat-pre-pounce-butt-wiggle",
+    "anime-deadly-touch-powers"
   ],
   "videos": [
     {
@@ -3365,6 +3366,56 @@
           "licence": "generated",
           "source": "",
           "query": "A fluffy white kitten wiggling its bottom on a blue rug in a bright room.",
+          "generated": true,
+          "animated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "niche": "anime",
+      "topic": "anime-deadly-touch-powers",
+      "title": "4 Anime Powers That Make a Simple Touch Deadly",
+      "titles": [],
+      "long": "5EIsCwIU73A",
+      "animated": true,
+      "episodes": [],
+      "format": "animated",
+      "shorts": [],
+      "images": [
+        {
+          "id": "kaggle:edge-case-animate:0",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, An original anime-style figure wearing a lavender cloak presses one palm against a bare courtyard wall., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:1",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, An original anime-style sorcerer wearing a square bronze mask slowly extends one hand in an empty chamber., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:2",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, An original anime-style armored figure spreads five bare fingers while standing in a deserted concrete corridor., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:3",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, An original anime-style warrior wearing a teal tunic presses one palm onto a stone floor., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
           "generated": true,
           "animated": true
         }
