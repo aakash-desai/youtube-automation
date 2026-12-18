@@ -16,7 +16,8 @@
     "baldurs-gate-3-shoves-and-critical-checks",
     "gaming-pc-memory-configuration",
     "cat-pre-pounce-butt-wiggle",
-    "anime-deadly-touch-powers"
+    "anime-deadly-touch-powers",
+    "anime-villains-deceptive-kindness"
   ],
   "videos": [
     {
@@ -3418,6 +3419,68 @@
           "query": "anime style animation, cel-shaded, clean linework, vibrant colour, An original anime-style warrior wearing a teal tunic presses one palm onto a stone floor., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
           "generated": true,
           "animated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "niche": "anime",
+      "topic": "anime-villains-deceptive-kindness",
+      "title": "3 Anime Villains Hiding Behind Acts of Kindness",
+      "titles": [],
+      "long": "zGIUL4FAQfk",
+      "animated": false,
+      "episodes": [],
+      "format": "mix",
+      "shorts": [],
+      "images": [
+        {
+          "id": "generated:A bespectacled captain embraces a stunned lieutenant while concealing a sword behind her., wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A bespectacled captain embraces a stunned lieutenant while concealing a sword behind her., wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A bespectacled captain embraces a stunned lieutenant while concealing a sword behind her., medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A bespectacled captain embraces a stunned lieutenant while concealing a sword behind her., medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A masked medic kneels beside a dark-haired girl, healing her with glowing hands., wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A masked medic kneels beside a dark-haired girl, healing her with glowing hands., wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A masked medic kneels beside a dark-haired girl, healing her with glowing hands., medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A masked medic kneels beside a dark-haired girl, healing her with glowing hands., medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A pink-haired magical girl holds a glowing gem beside a white long-eared creature., wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A pink-haired magical girl holds a glowing gem beside a white long-eared creature., wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A pink-haired magical girl holds a glowing gem beside a white long-eared creature., medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cel-shaded anime illustration, clean linework, saturated colour, dramatic sky, no text, no words, no watermark, no logos. A pink-haired magical girl holds a glowing gem beside a white long-eared creature., medium shot",
+          "generated": true
         }
       ]
     }
