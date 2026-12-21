@@ -18,7 +18,8 @@
     "cat-pre-pounce-butt-wiggle",
     "anime-deadly-touch-powers",
     "anime-villains-deceptive-kindness",
-    "puzzle-games-that-break-assumptions"
+    "puzzle-games-that-break-assumptions",
+    "anime-hesitation-to-action"
   ],
   "videos": [
     {
@@ -3530,6 +3531,74 @@
           "licence": "generated",
           "source": "",
           "query": "stylised 3D video game render, vivid colour, dramatic lighting, An original game style wooden cube grows larger on the floor of an empty room., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "niche": "anime-reel",
+      "topic": "anime-hesitation-to-action",
+      "title": "The Split Second Anime Heroes Stop Hesitating",
+      "titles": [],
+      "long": "mraxj-wbt3A",
+      "animated": true,
+      "episodes": [],
+      "format": "reel",
+      "shorts": [],
+      "images": [
+        {
+          "id": "kaggle:edge-case-animate:0",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, Original shonen anime fighter drives a blazing fist into a rain-soaked rooftop, scattering shattered tiles, no text., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:1",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, Original pastoral anime girl plants her staff against fierce wind in a rolling wildflower meadow, no text., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:2",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, Original cyberpunk anime courier leaps between neon towers above a nighttime city swallowed by fog, no text., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:3",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, Original dark fantasy anime knight parries a spectral blade inside a ruined cathedral beneath moonlight, no text., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:4",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, Original magical transformation anime apprentice unfurls luminous wings above a flooded observatory under swirling stars, no text., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:5",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, Original sports anime sprinter explodes from starting blocks on a stadium track beneath blazing floodlights, no text., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
           "generated": true,
           "animated": true
         }
