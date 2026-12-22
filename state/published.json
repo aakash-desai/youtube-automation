@@ -19,7 +19,8 @@
     "anime-deadly-touch-powers",
     "anime-villains-deceptive-kindness",
     "puzzle-games-that-break-assumptions",
-    "anime-hesitation-to-action"
+    "anime-hesitation-to-action",
+    "giant-predators-enforcing-game-boundaries"
   ],
   "videos": [
     {
@@ -3601,6 +3602,68 @@
           "query": "anime style animation, cel-shaded, clean linework, vibrant colour, Original sports anime sprinter explodes from starting blocks on a stadium track beneath blazing floodlights, no text., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
           "generated": true,
           "animated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "niche": "gaming",
+      "topic": "giant-predators-enforcing-game-boundaries",
+      "title": "Giant Predators Control Where You Go in These 3 Games",
+      "titles": [],
+      "long": "eMklxlfEwAc",
+      "animated": false,
+      "episodes": [],
+      "format": "mix",
+      "shorts": [],
+      "images": [
+        {
+          "id": "generated:Three translucent blue leviathans circle a yellow submarine in dark water, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. Three translucent blue leviathans circle a yellow submarine in dark water, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:Three translucent blue leviathans circle a yellow submarine in dark water, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. Three translucent blue leviathans circle a yellow submarine in dark water, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A giant anglerfish lunges toward a small spacecraft firing thrusters amid tangled roots, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. A giant anglerfish lunges toward a small spacecraft firing thrusters amid tangled roots, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A giant anglerfish lunges toward a small spacecraft firing thrusters amid tangled roots, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. A giant anglerfish lunges toward a small spacecraft firing thrusters amid tangled roots, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:An enormous sea serpent rises beside a tiny fishing boat in open water, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. An enormous sea serpent rises beside a tiny fishing boat in open water, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:An enormous sea serpent rises beside a tiny fishing boat in open water, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. An enormous sea serpent rises beside a tiny fishing boat in open water, medium shot",
+          "generated": true
         }
       ]
     }
