@@ -20,7 +20,8 @@
     "anime-villains-deceptive-kindness",
     "puzzle-games-that-break-assumptions",
     "anime-hesitation-to-action",
-    "giant-predators-enforcing-game-boundaries"
+    "giant-predators-enforcing-game-boundaries",
+    "superhero-film-power-rules"
   ],
   "videos": [
     {
@@ -3664,6 +3665,56 @@
           "source": "",
           "query": "vivid game-art illustration, neon rim lighting, deep shadows, high contrast, no text, no words, no watermark, no logos. An enormous sea serpent rises beside a tiny fishing boat in open water, medium shot",
           "generated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "niche": "movies",
+      "topic": "superhero-film-power-rules",
+      "title": "Thor, Gambit and Two More Heroes Whose Powers Have a Catch",
+      "titles": [],
+      "long": "dEs1Sg0Wq6w",
+      "animated": true,
+      "episodes": [],
+      "format": "animated",
+      "shorts": [],
+      "images": [
+        {
+          "id": "kaggle:edge-case-animate:0",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film still, anamorphic lens, dramatic lighting, A rough iron block levitating above a stone pedestal inside a stormlit mountain cavern., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:1",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film still, anamorphic lens, dramatic lighting, A small glowing pebble pulsing on a concrete floor inside an abandoned railway station., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:2",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film still, anamorphic lens, dramatic lighting, A delicate spiderweb trembling across a dark doorway in an empty rainsoaked alley., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:3",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film still, anamorphic lens, dramatic lighting, A crimson sun rising above a barren desert horizon on an empty alien world., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
         }
       ]
     }
