@@ -462,6 +462,21 @@ animate:
       clip_style: >-
         vibrant Indian cinema scene, rich warm colour, golden light
 
+    # "What if these two fought?" -- two characters from different
+    # series, narrated by name over original anime-style fighters.
+    - name: anime-versus
+      format: versus
+      category_id: "1"
+      region: US
+      channels: []
+      searches: ["who would win anime", "anime vs battle", "anime power scaling"]
+      angle: >-
+        a "who would win" fight between two anime characters from
+        different series, settled on their real feats and abilities.
+      clip_style: >-
+        anime style animation, cel-shaded, clean linework, dynamic fight
+        action, speed lines, glowing energy effects
+
   # Music for anime-reel runs, cycled one track per reel. Every track is
   # public domain (CC0): FreePD's catalogue, which closed in 2026, as
   # mirrored on the Internet Archive with an explicit CC0 licence. No

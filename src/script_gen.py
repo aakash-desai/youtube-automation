@@ -340,6 +340,45 @@ number three"; just move on to the next item."""
 REEL_FOCUS = """Pick the anime theme or mood from the over-performing list that best suits a
 fast, music-driven visual reel."""
 
+# "What if these two fought?" Asked for by name. The narration names the
+# real characters -- discussing them is commentary -- but the clips are
+# original fighters, because drawing the real ones invites a claim.
+VERSUS_FOCUS = """Pick two popular anime characters from DIFFERENT series for a "who would
+win" fight, the kind fans argue about. Use the over-performing list for
+which series are hot right now, and never repeat a matchup already
+covered. Choose a close, interesting fight rather than a stomp.
+
+Ground it in real feats and abilities from each series, then commit to a
+winner and say why -- fence-sitting is what makes these videos boring.
+The title names both, for example "What If Gojo Fought Goku?" -- in your
+own words. Put both series in the tags."""
+
+VERSUS_RULES = """Write exactly {scenes} scenes making ONE short vertical fight video, about
+{seconds} seconds each, in this order:
+1. The matchup: both fighters and their series, and the one question
+   that decides the fight.
+2. The first fighter's strongest feat or ability.
+3. The second fighter's answer to it.
+4. How the fight ends and who wins, with the deciding reason.
+
+Each scene's narration must be {words_lo}-{words_hi} words of plain spoken English
+-- no more, the voice has to fit inside a {seconds}-second clip. Open hard:
+the first sentence asks the question, no "welcome back".
+
+Each scene's "visual_query" is a prompt for a short animated clip, made
+independently of the others. Never name a character, series or studio in
+it, and never describe a recognisable costume or design: each fighter is
+an ORIGINAL anime-style figure that only echoes the character's archetype
+and power -- "a silver-haired swordsman in a long dark coat", "a
+muscular brawler wreathed in orange flame". Use the SAME description for
+a fighter every time they appear. Show ONE fighter per clip doing ONE
+dramatic thing -- the video model drops a second figure -- except scene
+4, which shows the winner's finishing move. Ten to twenty words, dynamic
+anime fight action, no text or logos.
+
+Set "short_worthy": false on all of them -- the whole video is the
+Short."""
+
 # A regular mix: one vertical Short of still images, one item per scene.
 MIX_RULES = """Write exactly {scenes} scenes making ONE vertical Short. Each scene is ONE of
 the different items: name it in the first few words, then give the single
@@ -398,14 +437,15 @@ trailer suggests or what fans expect, or leave it out."""
 def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
                  illustrated=False, recent_titles=(), shorts_only=False,
                  animated=False, clip_seconds=5, timely=False, episodes=(),
-                 mix=False, reel=False):
+                 mix=False, reel=False, versus=False):
     """The prompt, independent of which provider will answer it.
 
     mix: one vertical Short of several different items over stills.
     animated: the same, over generated video clips.
     reel: generated anime clips cut to music, no narration.
+    versus: an animated "who would win" fight between two characters.
     """
-    focus = (REEL_FOCUS if reel else
+    focus = (REEL_FOCUS if reel else VERSUS_FOCUS if versus else
              MIX_FOCUS if (mix or animated) else DEEP_FOCUS)
     if reel:
         rules, visuals = REEL_RULES.format(scenes=scenes), ""
@@ -417,7 +457,7 @@ def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
         # clip prompt is neither an archive search nor a still.
         # ~2.4 spoken words a second at the narration rate in use, so
         # the low end leaves the voice a little room inside the clip.
-        rules = ANIMATED_RULES.format(
+        rules = (VERSUS_RULES if versus else ANIMATED_RULES).format(
             scenes=scenes, seconds=clip_seconds,
             words_lo=round(clip_seconds * 2.0),
             words_hi=round(clip_seconds * 2.6))

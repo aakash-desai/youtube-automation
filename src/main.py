@@ -519,6 +519,8 @@ def main():
     # A reel is an animated run with music in place of narration; which
     # animated runs are reels is set per entry in animate.niches.
     reel = animated and niche.get("format") == "reel"
+    # A "who would win" fight between two characters from different series.
+    versus = animated and niche.get("format") == "versus"
     # Every format except the legacy two builds ONE vertical Short by
     # concatenating its scenes.
     single = animated or mix
@@ -574,7 +576,7 @@ def main():
         recent_titles=_recent_titles(state), animated=animated,
         clip_seconds=int(anim_cfg.get("seconds", 5)),
         timely=bool(niche.get("timely")), episodes=best,
-        mix=mix, reel=reel,
+        mix=mix, reel=reel, versus=versus,
     )
 
     azure = cfg.get("azure") or {}
@@ -960,7 +962,7 @@ def main():
         # would exclude nothing and could block a real episode later.
         "episodes": [k for k in (script.get("episode_keys") or [])
                      if k in {e["key"] for e in best}],
-        "format": "reel" if reel else mode,
+        "format": "reel" if reel else "versus" if versus else mode,
         "shorts": short_ids,
         # Kept so a copyright dispute months from now has evidence.
         "images": used,
