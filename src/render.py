@@ -303,15 +303,21 @@ def video_clip(src, out, seconds, width, height, fps, stretch_from=None):
             f"[bg]scale={width}:{height}:force_original_aspect_ratio=increase,"
             f"crop={width}:{height},boxblur=24:2,eq=brightness=-0.12[blur];"
             # Foreground: the entire frame, untouched apart from scale.
-            # Lanczos: the generated clips arrive at 480x832 and are
-            # upscaled over 2x, where the default bicubic visibly softens.
+            # Lanczos: the generated clips arrive well under 1080 wide and
+            # are upscaled, where the default bicubic visibly softens. A
+            # mild luma-only unsharp then restores line edges -- checked
+            # on an anime clip for halos at this strength; none.
             f"[fg]scale={width}:{height}:force_original_aspect_ratio=decrease"
-            f":flags=lanczos[clip];"
+            f":flags=lanczos,unsharp=5:5:0.6:5:5:0[clip];"
             f"[blur][clip]overlay=(W-w)/2:(H-h)/2,"
             f"fps={fps},setsar=1[v]"
         ),
         "-map", "[v]",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        # CRF 18: a reel stream-copies these clips straight into the
+        # upload, and YouTube re-encodes whatever it gets, so softness
+        # baked in here is never recovered. Flat anime colour bands
+        # visibly at the old veryfast/23.
+        "-c:v", "libx264", "-preset", "medium", "-crf", "18",
         "-pix_fmt", "yuv420p", str(out),
     ])
 
@@ -344,7 +350,7 @@ def mux(video, audio, srt, out, style):
     run([
         "ffmpeg", "-y", "-i", str(video), "-i", str(audio),
         "-vf", f"subtitles='{srt_arg}':force_style='{style}'",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "21",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "18",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
         "-shortest", str(out),
     ])
