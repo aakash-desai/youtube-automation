@@ -606,6 +606,10 @@ def main():
             cfg["script"].get("fallback_models") or (),
         )
     scenes = script["scenes"]
+    if shorts_only:
+        # Each scene is an upload here; a model that writes one extra
+        # must not post one extra.
+        scenes = scenes[:cfg["script"]["shorts"]]
     print(f"[script] {script['title']!r} -- {len(scenes)} scenes")
 
     # 2. Narration for the whole run, then imagery scene by scene.

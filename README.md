@@ -226,18 +226,20 @@ for a run and look at the result before letting it publish again.
 
 ## The schedule
 
-**One Short every day, around 21:00 UTC.** Monday and Friday are the
-regular *mix* Shorts (`publish.yml`, 20:20 UTC); the other five days are
-animated (`animate.yml`, 19:45 UTC -- it fires earlier because the Kaggle
-render takes 60-100 minutes). The split follows views: in the first week
-the animated Shorts had a median of ~400 views against ~30 for the regular
-mixes. `python src/stats.py` (or the `stats` workflow) reruns the numbers.
+**Sixteen Shorts a week: two animated every day, plus two regular.**
+`animate.yml` fires at 11:45 and 19:45 UTC, landing near 13:00 and 21:00
+UTC once the ~75 minute Kaggle render is done; `publish.yml` adds one
+single-topic regular Short on Monday and Friday at 20:20 UTC. The split
+follows views: in the first weeks the animated Shorts had a median of ~400
+views against ~30-150 for the regular ones, so they get every slot the
+free GPU allows (~16 of Kaggle's 30 weekly hours).
+`python src/stats.py` (or the `stats` workflow) reruns the numbers.
 
-Every video is a **mix**: several different items in one Short, one item per
-scene, rather than a whole video on one subject. A regular mix is
-`script.mix_items` (3) items over `script.mix_images` (2) stills each; an
-animated mix is `animate.clips` (4) items, one generated clip each. Set
-`video.mode: shorts` to go back to single-topic videos.
+The animated Shorts are **mixes**: `animate.clips` (4) different items, one
+generated clip each. The regular ones are single-topic (`video.mode:
+shorts`, `script.shorts: 1`): a regular mix over stills (`video.mode: mix`)
+was tried in December 2026 and drew ~30 median views against ~150 for a
+single topic.
 
 ### How many
 
@@ -251,11 +253,13 @@ The published numbers converge more than the timing ones:
 | Hootsuite 2025 | 3–4 good Shorts/week beat daily mediocre ones |
 
 So the floor that matters is **3 a week** — that is the "dead account" line,
-not zero. Seven is above the sweet spot and well under the 10-a-week point
-where quality is said to drop, which is the right side to err on while the
-channel is new: the cost of going quiet is the algorithm forgetting the
-channel exists. One a day also means no two Shorts ever compete for the
-same test audience.
+not zero. Sixteen is deliberately above the "over 10/week quality drops"
+line: that warning is about a person's time, and here the animated Shorts
+have their own render budget and have out-viewed everything else. Watch
+the `stats` workflow -- if per-video views fall as volume rises, drop the
+11:45 cron in `animate.yml` to go back to one animated Short a day. The
+two daily animated Shorts are eight hours apart, so they never share a
+test audience.
 
 ### Which day, and when
 
@@ -301,7 +305,7 @@ the schedule's real job is to be one the pipeline can hold indefinitely.
 
 ## The animated Shorts
 
-The regular Shorts are stills with a pan over them. Five days a week
+The regular Shorts are stills with a pan over them. Twice a day
 `.github/workflows/animate.yml` makes one where things actually move:
 `YT_MODE=animated`, four generated clips -- four different items -- in one
 ~20 second vertical video, flagged to YouTube as synthetic media. Its topic

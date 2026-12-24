@@ -258,11 +258,10 @@ script:
   # In long mode, how many scenes to also cut as Shorts.
   # In shorts mode (video.mode), how many standalone Shorts to write.
   #
-  # 2 per run x 3 run days = 6 Shorts a week. The evidence band is 3-5 a
-  # week for a solo channel, with growth stalling below 3 and quality
-  # dropping above about 10; 6 sits just above the sweet spot and well
-  # under anything that looks like spam. See README "The schedule".
-  shorts: 2
+  # 1 per run x 2 run days (Mon, Fri) = 2 a week, by request. The
+  # animated Shorts run twice a day because they out-view these by far.
+  # See README "The schedule".
+  shorts: 1
   # Mix mode: how many different items one Short covers, and how many
   # pictures each item gets. 3 items x ~8s is a ~25s Short; 2 pictures
   # per item puts a cut every ~4 seconds.
@@ -281,11 +280,12 @@ video:
   # (the Shorts feed renders its own frame and ignores one).
   # "long" = one long-form video plus a few Shorts cut out of it.
   # "mix"    one vertical Short covering 3 different items in one niche,
-  #          over generated stills. The regular Mon/Wed/Fri format.
+  #          over generated stills. Tried Dec 2026: ~30 median views
+  #          against ~150 for single-topic Shorts, so not the default.
   # "shorts" every scene is its own standalone vertical video.
   # "long"   one long-form video plus Shorts cut out of it.
   # The animated runs set their own mode (animate.yml, YT_MODE).
-  mode: mix
+  mode: shorts
   width: 1920
   height: 1080
   fps: 30

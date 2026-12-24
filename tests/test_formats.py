@@ -156,7 +156,7 @@ rotation = [x for r in range(max(x.get("weight", 1) for x in niches))
             for x in niches if x.get("weight", 1) > r]
 names = [x["name"] for x in rotation]
 
-# --- 1. regular mix ------------------------------------------------------
+# --- 1. regular (video.mode from config) --------------------------------
 state = run("mix", fresh_state())
 assert len(calls["uploads"]) == 1, calls["uploads"]
 up = calls["uploads"][0]
@@ -165,8 +165,8 @@ kinds = {s["codec_type"] for s in v["streams"]}
 w, h = next((s["width"], s["height"]) for s in v["streams"] if s["codec_type"] == "video")
 assert (w, h) == (1080, 1920) and kinds == {"video", "audio"}, v
 assert up["title"].endswith("#Shorts") and not up["synthetic"], up
-assert state["videos"][-1]["format"] == "mix"
-print(f"MIX OK         1 vertical Short, 3 items, {float(v['format']['duration']):.1f}s, narrated, not flagged synthetic")
+assert state["videos"][-1]["format"] == cfg["video"]["mode"]
+print(f"REGULAR OK     {cfg['video']['mode']}: 1 vertical Short, {float(v['format']['duration']):.1f}s, narrated, not flagged synthetic")
 
 # --- 2. animated mix (second slot of the weighted rotation) ------------
 state = run("animated", fresh_state(animated_done=1))

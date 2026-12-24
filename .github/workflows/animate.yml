@@ -1,21 +1,21 @@
 name: animate
 
-# The animated Shorts, five a week (Sun, Tue, Wed, Thu, Sat) -- they out-
-# view the regular ones. Separate from publish.yml because it runs on a
-# different machine entirely -- a Kaggle GPU, or a paid Replicate
-# card -- takes an hour or more, and a mistake here should never be able
-# to affect the three-times-a-week run.
+# The animated Shorts, twice a day -- they out-view the regular ones by
+# far, so they get as many slots as the free Kaggle GPU allows: 14 a week
+# at ~1.1 GPU-hours each is ~16 of Kaggle's 30, leaving room for retries
+# and smoke tests. Separate from publish.yml because it runs on a
+# different machine entirely -- a Kaggle GPU, or a paid Replicate card --
+# takes an hour or more, and a mistake here should never be able to affect
+# the regular run.
 on:
   schedule:
-    # 06:00 UTC = 11:30 IST on the 1st of each month, half an hour after
-    # the daily run would have fired, so the two never contend for the
-    # channel's upload quota.
-    # Tue, Thu, Sat, Sun -- the days the regular Mon/Wed/Fri mix does not
-    # use, so the channel gets exactly one Short a day. 19:45 UTC, ~35
-    # minutes earlier than the regular run, because an animated run takes
-    # ~75 minutes (Kaggle queue + download + generation) and should land
-    # in the same ~21:00 UTC window.
-    - cron: "45 19 * * 0,2,3,4,6"
+    # A run takes ~75 minutes (Kaggle queue + download + generation), so
+    # these land near 13:00 UTC (8am US Eastern, 6:30pm IST) and 21:00
+    # UTC (4pm US Eastern), eight hours apart so the two Shorts never
+    # share a test audience. On Mon/Fri the regular run queues behind the
+    # evening one in the shared concurrency group.
+    - cron: "45 11 * * *"
+    - cron: "45 19 * * *"
   workflow_dispatch:
 
 permissions:
