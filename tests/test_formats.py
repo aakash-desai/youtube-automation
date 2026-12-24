@@ -128,6 +128,8 @@ main.requests.get = lambda *a, **k: FakeResponse()
 main.yt.client = lambda *a: object()
 main.yt.upload = fake_upload
 main.yt.statuses = lambda yt, ids: {}
+main.yt.wait_processed = lambda yt, vid, minutes=15: True
+main.yt.set_thumbnail = lambda yt, vid, path: calls.setdefault("covers", []).append(Path(path))
 
 
 def run(mode, state):
@@ -166,12 +168,15 @@ w, h = next((s["width"], s["height"]) for s in v["streams"] if s["codec_type"] =
 assert (w, h) == (1080, 1920) and kinds == {"video", "audio"}, v
 assert up["title"].endswith("#Shorts") and not up["synthetic"], up
 assert state["videos"][-1]["format"] == cfg["video"]["mode"]
+cover = probe(calls["covers"][0], "stream=width,height")["streams"][0]
+assert (cover["width"], cover["height"]) == (1080, 1920), cover
 print(f"REGULAR OK     {cfg['video']['mode']}: 1 vertical Short, {float(v['format']['duration']):.1f}s, narrated, not flagged synthetic")
 
 # --- 2. animated mix (second slot of the weighted rotation) ------------
 state = run("animated", fresh_state(animated_done=1))
 up = calls["uploads"][0]
 assert up["synthetic"], "animated upload not flagged as synthetic media"
+assert len(calls.get("covers", [])) == 1, "animated Short got no cover"
 entry = state["videos"][-1]
 assert entry["niche"] == names[1] and entry["format"] == "animated", entry
 style = rotation[1]["clip_style"].strip()

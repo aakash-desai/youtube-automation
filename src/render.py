@@ -78,14 +78,14 @@ def card(out, seconds, width, height, fps, title, subtitle="", workdir="."):
     # Centred as a block: with a subtitle the title sits slightly high.
     offset = small if subtitle else 0
     layers = [
-        f"drawtext=font='{CARD_FONT}':textfile='{title_file.as_posix()}'"
+        f"drawtext=font='{CARD_FONT}':textfile='{_filter_path(title_file)}'"
         f":fontcolor=white:fontsize={big}:x=(w-text_w)/2:y=(h-text_h)/2-{offset}"
     ]
     if subtitle:
         sub_file = work / "card_sub.txt"
         sub_file.write_text(subtitle, encoding="utf-8", newline="")
         layers.append(
-            f"drawtext=font='{CARD_FONT}':textfile='{sub_file.as_posix()}'"
+            f"drawtext=font='{CARD_FONT}':textfile='{_filter_path(sub_file)}'"
             f":fontcolor=0xBFC7D5:fontsize={small}"
             f":x=(w-text_w)/2:y=(h-text_h)/2+{big}"
         )
@@ -105,6 +105,11 @@ def card(out, seconds, width, height, fps, title, subtitle="", workdir="."):
 THUMB_W, THUMB_H = 1280, 720
 THUMB_CHARS = 13          # characters per line before wrapping
 THUMB_LINES = 3
+# A Short's cover is vertical. YouTube shows it 9:16 on the Shorts shelf
+# but crops a centred 4:5 on home and subscriptions, so the text has to
+# end above that crop's bottom edge (~85% of the height), not at the foot.
+SHORT_THUMB = (1080, 1920)
+SHORT_THUMB_CHARS = 10
 
 # Bands used to fake a vertical gradient under the text. Eight is enough
 # that the steps are invisible once the tile is scaled down in a feed.
@@ -131,7 +136,13 @@ def _wrap(text, width, max_lines):
     return lines
 
 
-def thumbnail(src, out, text, channel="", workdir="."):
+def _filter_path(path):
+    """A path inside an ffmpeg filter argument. A Windows drive colon
+    would otherwise end the option; on Linux this changes nothing."""
+    return Path(path).as_posix().replace(":", "\\:")
+
+
+def thumbnail(src, out, text, channel="", workdir=".", vertical=False):
     """A scene still, darkened, with large text across the bottom.
 
     The still is already downloaded and already credited in the
@@ -139,14 +150,19 @@ def thumbnail(src, out, text, channel="", workdir="."):
     question.
     """
     work = Path(workdir)
-    lines = _wrap(text, THUMB_CHARS, THUMB_LINES)
+    w, h = SHORT_THUMB if vertical else (THUMB_W, THUMB_H)
+    lines = _wrap(text, SHORT_THUMB_CHARS if vertical else THUMB_CHARS,
+                  THUMB_LINES)
     if not lines:
         raise ValueError("thumbnail text is empty")
 
     # DejaVu Sans averages roughly 0.6em per character, so size the text to
     # the longest line rather than guessing and overflowing the frame.
     longest = max(len(line) for line in lines)
-    size = max(44, min(112, int((THUMB_W - 140) / (0.6 * longest))))
+    size = max(44, min(150 if vertical else 112,
+                       int((w - 140) / (0.6 * longest))))
+    bottom = int(h * 0.2) if vertical else 56
+    top_y = int(h * 0.12) if vertical else 46
 
     # newline="" stops Windows translating \n to \r\n. drawtext renders the
     # stray CR as its own line, which doubles the gap between lines.
@@ -154,8 +170,8 @@ def thumbnail(src, out, text, channel="", workdir="."):
     text_file.write_text("\n".join(lines), encoding="utf-8", newline="")
 
     layers = [
-        f"scale={THUMB_W}:{THUMB_H}:force_original_aspect_ratio=increase",
-        f"crop={THUMB_W}:{THUMB_H}",
+        f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos",
+        f"crop={w}:{h}",
     ]
     # Pictures are unpredictably bright, so the text sits on a scrim
     # rather than relying on its outline. One box leaves a hard seam
@@ -167,27 +183,27 @@ def thumbnail(src, out, text, channel="", workdir="."):
     # on the luma plane only: dimming luma alone keeps the hue and
     # leaves colour untouched, where darkening all three planes would
     # wash the picture grey.
-    scrim_top = int(THUMB_H * 0.40)
-    span = THUMB_H - scrim_top
+    scrim_top = int(h * 0.40)
+    span = h - scrim_top
     layers.append(
         "geq=lum='lum(X,Y)*(1-{max}*clip((Y-{top})/{span},0,1))'"
         ":cb='cb(X,Y)':cr='cr(X,Y)'".format(
             max=SCRIM_MAX, top=scrim_top, span=span)
     )
     layers += [
-        f"drawtext=font='{CARD_FONT}':textfile='{text_file.as_posix()}'"
+        f"drawtext=font='{CARD_FONT}\\:style=Bold':textfile='{_filter_path(text_file)}'"
         f":fontcolor=white:fontsize={size}:line_spacing={int(size * 0.18)}"
         f":borderw={max(3, size // 16)}:bordercolor=black"
-        f":x=56:y=h-56-text_h",
+        f":x=56:y=h-{bottom}-text_h",
     ]
 
     if channel:
         channel_file = work / "thumb_channel.txt"
         channel_file.write_text(channel, encoding="utf-8", newline="")
         layers.append(
-            f"drawtext=font='{CARD_FONT}':textfile='{channel_file.as_posix()}'"
+            f"drawtext=font='{CARD_FONT}':textfile='{_filter_path(channel_file)}'"
             f":fontcolor=0xFFD166:fontsize=38:borderw=3:bordercolor=black"
-            f":x=56:y=46"
+            f":x=56:y={top_y}"
         )
 
     run([

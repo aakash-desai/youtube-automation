@@ -1,5 +1,7 @@
 """Upload to YouTube with a stored OAuth refresh token."""
 
+import time
+
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
@@ -44,6 +46,19 @@ def statuses(youtube, video_ids):
                 "failure": status.get("failureReason"),
             }
     return found
+
+
+def wait_processed(youtube, video_id, minutes=15):
+    """Block until YouTube has finished processing an upload.
+
+    A Short's custom thumbnail is silently dropped if it is set before
+    processing finishes -- thumbnails.set still returns 200.
+    """
+    for _ in range(minutes * 4):
+        if statuses(youtube, [video_id]).get(video_id, {}).get("upload") == "processed":
+            return True
+        time.sleep(15)
+    return False
 
 
 def set_thumbnail(youtube, video_id, path):

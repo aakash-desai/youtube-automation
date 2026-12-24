@@ -174,6 +174,28 @@ def _thumbnail_source(script, scenes, azure, image_api, vid):
     return opener
 
 
+def _set_short_thumbnail(youtube, video_id, text, clip, channel):
+    """A vertical cover for a Short, from a frame of its own video.
+
+    Shorts take custom thumbnails since November 2026; they show on the
+    home page, the channel's Shorts tab and search, not in the swipe feed.
+    A frame of the video itself, so the cover never promises a picture the
+    Short does not have. Never fatal, like _set_thumbnail.
+    """
+    try:
+        still = BUILD / f"cover_{video_id}.png"
+        render.frame(clip, still, at=2.5)
+        cover = BUILD / f"cover_{video_id}.jpg"
+        render.thumbnail(still, cover, text, channel, BUILD, vertical=True)
+        if not yt.wait_processed(youtube, video_id):
+            print("[thumb] still processing after 15 min, skipped")
+            return
+        yt.set_thumbnail(youtube, video_id, cover)
+        print(f"[thumb] short cover set {text!r}")
+    except Exception as exc:
+        print(f"[thumb] short cover skipped: {exc}")
+
+
 def _set_thumbnail(youtube, video_id, script, still, brand):
     """Build a thumbnail from the opening still and attach it.
 
@@ -864,10 +886,12 @@ def main():
         print(f"[upload] {'reel' if reel else 'animated short' if animated else 'mix short' if mix else 'long-form'} "
               f"https://youtu.be/{long_id}")
 
-        # Long-form only: the Shorts feed renders its own frame and
-        # ignores a custom thumbnail, so generating one would spend
-        # image quota on something nobody is ever shown.
-        if not single:
+        if single:
+            _set_short_thumbnail(
+                youtube, long_id,
+                script.get("thumbnail_text") or " ".join(script["title"].split()[:4]),
+                scenes[0]["clips"][0], brand.get("channel_name", ""))
+        else:
             _set_thumbnail(
                 youtube, long_id, script,
                 _thumbnail_source(script, scenes, azure, image_api, vid), brand,
@@ -940,6 +964,12 @@ def main():
             ))
             print(f"[upload] short https://youtu.be/{short_ids[-1]}"
                   + (f"  (scheduled {when})" if when else ""))
+            if shorts_only:
+                _set_short_thumbnail(
+                    youtube, short_ids[-1],
+                    scene.get("thumbnail_text") or script.get("thumbnail_text")
+                    or " ".join(title.split()[:4]),
+                    short_mute, brand.get("channel_name", ""))
         except Exception as exc:
             print(f"[upload] short {i:02d} failed: {str(exc)[:160]}")
             if "uploadLimitExceeded" in str(exc):

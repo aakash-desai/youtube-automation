@@ -49,8 +49,10 @@ won't believe this". No numbering.
 
 "thumbnail_text" is 2 to 4 words, 24 characters or fewer in total, set in
 huge type over a photo. It must sharpen the title's promise rather than
-repeat its wording, and read at a glance on a phone. No punctuation except
-a question mark.
+repeat its wording, and read at a glance on a phone. Open a curiosity gap
+the video closes -- the question it answers or the stakes ("WHO WALKS
+AWAY?", "IT WAS A TRAP") -- never a summary. No punctuation except a
+question mark.
 
 "thumbnail_visual" describes the picture behind that text: ONE clear
 subject, close, dramatic, against a simple uncluttered background, with
@@ -379,6 +381,20 @@ anime fight action, no text or logos.
 Set "short_worthy": false on all of them -- the whole video is the
 Short."""
 
+# Added to every narrated Short. Shorts are ranked on how much of the
+# video people watch and how often they rewatch it, so the script is
+# built to hold attention to the last word and loop cleanly.
+RETENTION = """Hold the viewer to the very end:
+- Within the first sentence, give a reason to stay: a surprising claim,
+  real stakes, or a question the ending will answer.
+- Early on, promise something the LAST scene pays off ("the last one
+  breaks every rule", "it comes down to one move") -- an open loop.
+- Every scene must add something new or raise the stakes. Cut anything
+  that only restates.
+- End on the payoff, not a summary or a sign-off, and phrase the final
+  line so it flows naturally back into the first one -- a Short that
+  loops cleanly gets rewatched."""
+
 # A regular mix: one vertical Short of still images, one item per scene.
 MIX_RULES = """Write exactly {scenes} scenes making ONE vertical Short. Each scene is ONE of
 the different items: name it in the first few words, then give the single
@@ -467,6 +483,8 @@ def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
             scenes=scenes, shorts=shorts)
         visuals = ILLUSTRATED_VISUALS if illustrated else SEARCHED_VISUALS
 
+    if not reel and (shorts_only or animated or mix):
+        rules += "\n\n" + RETENTION
     return PROMPT.format(
         format_rules=rules,
         evergreen=TIMELY if timely else EVERGREEN,
