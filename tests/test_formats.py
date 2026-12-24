@@ -83,7 +83,7 @@ def script_for(prompt):
                        for k in range(n)]}
 
 
-def fake_narrate(scenes, cfg, azure):
+def fake_narrate(scenes, cfg, azure, voice_name=None):
     for i, scene in enumerate(scenes):
         wav = main.BUILD / f"scene{i:02d}.wav"
         ff("-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", "4.2", str(wav))

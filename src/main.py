@@ -75,7 +75,7 @@ def _todays_niche(cfg, state):
     return niches[len(regular) % len(niches)]
 
 
-def _narrate(scenes, cfg, azure):
+def _narrate(scenes, cfg, azure, voice_name=None):
     """Narrate every scene, with one engine for the whole run.
 
     Engines must not be mixed. Azure returns 24kHz and Piper 22.05kHz, and
@@ -83,8 +83,13 @@ def _narrate(scenes, cfg, azure):
     produce a video whose audio turns to noise at that point. Azure is
     tried for all scenes; any failure restarts the pass on Piper.
     """
-    speech_cfg = (azure.get("speech") or {})
+    speech_cfg = dict(azure.get("speech") or {})
     key = os.environ.get("AZURE_SPEECH_KEY")
+    # A niche in another language brings its own voice. Piper's voice is
+    # English, so there is no fallback for it: a lost day beats a Short
+    # of Hindi read in an English accent.
+    if voice_name:
+        speech_cfg["voice"] = voice_name
 
     if key and speech_cfg.get("voice"):
         try:
@@ -98,7 +103,11 @@ def _narrate(scenes, cfg, azure):
             print(f"[voice] azure {speech_cfg['voice']}")
             return
         except Exception as exc:
+            if voice_name:
+                sys.exit(f"[voice] azure {voice_name} failed ({exc}); no fallback voice")
             print(f"[voice] azure failed ({exc}); re-narrating with piper")
+    if voice_name:
+        sys.exit(f"[voice] {voice_name} needs AZURE_SPEECH_KEY; no fallback voice")
 
     model = voice.ensure_voice(cfg["voice"]["name"], ROOT / "voices")
     for i, scene in enumerate(scenes):
@@ -691,7 +700,7 @@ def main():
             scene["duration"] = edges[k + 1] - edges[k]
             scene["wav"] = None
     else:
-        _narrate(scenes, cfg, azure)
+        _narrate(scenes, cfg, azure, niche.get("voice"))
 
     image_api = None
     if az_endpoint and az_key and (azure.get("openai") or {}).get("image_deployment"):
@@ -854,7 +863,8 @@ def main():
 
             long_mp4 = BUILD / "long.mp4"
             render.mux(
-                BUILD / "long_mute.mp4", BUILD / "long.wav", srt, long_mp4, render.LONG_STYLE
+                BUILD / "long_mute.mp4", BUILD / "long.wav", srt, long_mp4,
+                render.style_for(render.LONG_STYLE, niche.get("language"))
             )
             print(f"[render] long-form {(at + outro_len) / 60:.1f} min")
 
@@ -940,7 +950,8 @@ def main():
 
         short_mp4 = BUILD / f"short{i:02d}.mp4"
         render.mux(
-            short_mute, scene["wav"], short_srt, short_mp4, render.SHORT_STYLE
+            short_mute, scene["wav"], short_srt, short_mp4,
+            render.style_for(render.SHORT_STYLE, niche.get("language"))
         )
 
         # A failed Short must not take the run down with it. The long-form

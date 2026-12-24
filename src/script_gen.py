@@ -143,6 +143,24 @@ def _ask(client, model, prompt):
     raise RuntimeError(f"{model} failed every attempt")
 
 
+# Hindi for strands whose audience is Hindi-speaking. Narration goes to a
+# Hindi neural voice, which reads Devanagari; titles and on-screen text
+# are Hinglish because that is how Indian viewers type their searches.
+HINDI = """
+LANGUAGE: this video is in HINDI, for an Indian audience.
+- Every "narration" is natural spoken Hindi in Devanagari script, the way
+  a popular Hindi YouTuber talks -- conversational, not formal or
+  textbook Hindi. Common English words (film, trailer, box office) and
+  every name stay as people say them, written in Devanagari.
+- "title", "thumbnail_text" and "description" are in Hinglish: Hindi
+  written in Roman letters, mixed with English the way Indian viewers
+  search, e.g. "Is Film Ka Ending Sabko Confuse Kar Gaya".
+- "tags" mix Hinglish and English.
+- "visual_query" and "chapter" stay in English.
+- Word counts below apply to the Hindi narration.
+"""
+
+
 def niche_block(niche):
     """The channel framing, or nothing when no niche is configured.
 
@@ -157,10 +175,11 @@ def niche_block(niche):
         return ""
 
     label = niche["name"].replace("-", " ").upper()
+    language = HINDI if niche.get("language") == "hi" else ""
     angle = (niche.get("angle") or "").strip().rstrip(".")
     subject = f" It must be about {angle}." if angle else ""
 
-    return f"""
+    return language + f"""
 This video is for the channel's {label} strand.{subject}
 
 Some candidates below will not be about that: a trending chart mixes

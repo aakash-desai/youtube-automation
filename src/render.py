@@ -15,6 +15,15 @@ SHORT_STYLE = (
 )
 
 
+def style_for(style, language=None):
+    """A caption style for the narration's language. DejaVu has no
+    Devanagari; Noto Sans Devanagari has both scripts, so Hindi captions
+    with English names in them render in one font."""
+    if language == "hi":
+        return style.replace("FontName=DejaVu Sans", "FontName=Noto Sans Devanagari")
+    return style
+
+
 def run(args):
     """Run ffmpeg, surfacing its own error text when it fails.
 

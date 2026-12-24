@@ -33,9 +33,11 @@ def synth(key, region, voice, text, out_path, rate="0%", timeout=120):
     # The narration is model output and will contain apostrophes and the
     # occasional ampersand. Unescaped, those make the SSML invalid and the
     # service answers 400.
+    # The voice name starts with its locale (hi-IN-MadhurNeural).
+    lang = voice[:5] if voice[2:3] == "-" else "en-US"
     ssml = (
         '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" '
-        'xml:lang="en-US">'
+        f'xml:lang="{escape(lang)}">'
         f'<voice name="{escape(voice)}">'
         f'<prosody rate="{escape(rate)}">{escape(text)}</prosody>'
         "</voice></speak>"

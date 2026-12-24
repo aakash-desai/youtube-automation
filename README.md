@@ -531,6 +531,19 @@ pictures should look:
 
 The rotation is currently anime, gaming, movies, bollywood, gaming-tech.
 
+### Hindi strands: `language` and `voice`
+
+`language: hi` makes a strand Hindi: narration in spoken Hindi
+(Devanagari) read by the niche's `voice` (an Azure `hi-IN` neural voice),
+captions in Noto Sans Devanagari, and title, thumbnail text and
+description in Hinglish -- Roman-script Hindi, which is how Indian viewers
+search. Only `bollywood` uses it: a channel that mixes languages
+everywhere confuses both subscribers and recommendations, so Hindi goes
+where the audience is Hindi-speaking. There is no Piper fallback for a
+Hindi strand; if the Azure voice fails the run stops rather than posting
+Hindi read in an English voice. Compare it with `python src/stats.py`
+before widening it.
+
 ### Film strands: `region` and `timely`
 
 `movies` (Hollywood, especially Marvel, DC and Batman) and `bollywood` are two

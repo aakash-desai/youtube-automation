@@ -137,6 +137,8 @@ niches:
       watermark, no logos
 
   - name: bollywood
+    language: hi                # Hindi narration, Hinglish titles
+    voice: hi-IN-MadhurNeural
     category_id: "24"           # Entertainment: India files trailers here
     region: IN
     channels: []
@@ -451,6 +453,8 @@ animate:
         cinematic film still, anamorphic lens, dramatic lighting
 
     - name: bollywood
+      language: hi                # Hindi narration, Hinglish titles
+      voice: hi-IN-MadhurNeural
       category_id: "24"
       region: IN
       channels: []
