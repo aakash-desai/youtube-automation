@@ -21,7 +21,8 @@
     "puzzle-games-that-break-assumptions",
     "anime-hesitation-to-action",
     "giant-predators-enforcing-game-boundaries",
-    "superhero-film-power-rules"
+    "superhero-film-power-rules",
+    "marvel-crossover-outsiders-gambit-doom-spider-man"
   ],
   "videos": [
     {
@@ -3715,6 +3716,68 @@
           "query": "cinematic film still, anamorphic lens, dramatic lighting, A crimson sun rising above a barren desert horizon on an empty alien world., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
           "generated": true,
           "animated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "niche": "movies",
+      "topic": "marvel-crossover-outsiders-gambit-doom-spider-man",
+      "title": "Why Gambit, Doom and Spider-Man Make Marvel Crossovers Matter",
+      "titles": [],
+      "long": "eUozvOpFBtk",
+      "animated": false,
+      "episodes": [],
+      "format": "mix",
+      "shorts": [],
+      "images": [
+        {
+          "id": "generated:A trench-coated card thrower raises a glowing playing card beside his staff, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film-still illustration, anamorphic widescreen lighting, moody colour grade, dramatic atmosphere, no text, no words, no watermark, no logos. A trench-coated card thrower raises a glowing playing card beside his staff, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A trench-coated card thrower raises a glowing playing card beside his staff, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film-still illustration, anamorphic widescreen lighting, moody colour grade, dramatic atmosphere, no text, no words, no watermark, no logos. A trench-coated card thrower raises a glowing playing card beside his staff, medium shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A green-hooded armored ruler grips a throne beneath four looming heroic silhouettes, wide establishing shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film-still illustration, anamorphic widescreen lighting, moody colour grade, dramatic atmosphere, no text, no words, no watermark, no logos. A green-hooded armored ruler grips a throne beneath four looming heroic silhouettes, wide establishing shot",
+          "generated": true
+        },
+        {
+          "id": "generated:A green-hooded armored ruler grips a throne beneath four looming heroic silhouettes, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film-still illustration, anamorphic widescreen lighting, moody colour grade, dramatic atmosphere, no text, no words, no watermark, no logos. A green-hooded armored ruler grips a throne beneath four looming heroic silhouettes, medium shot",
+          "generated": true
+        },
+        {
+          "id": "95f49209-47e0-4d03-b819-272752cba7f4",
+          "credit": "\"Webtreats Free Tileable Tropical Abstract Patterns Part 1-1\" by webtreats is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+          "licence": "by 2.0",
+          "openverse": "https://api.openverse.org/v1/images/95f49209-47e0-4d03-b819-272752cba7f4/",
+          "source": "https://www.flickr.com/photos/44071822@N08/4532872770",
+          "query": "abstract technology background"
+        },
+        {
+          "id": "generated:A red and blue masked acrobat offers a handshake to four uniformed explorers, medium shot",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film-still illustration, anamorphic widescreen lighting, moody colour grade, dramatic atmosphere, no text, no words, no watermark, no logos. A red and blue masked acrobat offers a handshake to four uniformed explorers, medium shot",
+          "generated": true
         }
       ]
     }
