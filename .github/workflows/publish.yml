@@ -3,7 +3,7 @@ name: publish
 on:
   schedule:
     # Monday and Friday at 20:20 UTC: one single-topic Short per run, two
-    # a week. The animated Shorts run twice daily (animate.yml). See
+    # a week. The animated Shorts run once daily (animate.yml). See
     # README "The schedule".
     #
     # Days: Friday is the only day the two largest studies agree on, and

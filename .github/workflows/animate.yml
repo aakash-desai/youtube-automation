@@ -1,20 +1,16 @@
 name: animate
 
-# The animated Shorts, twice a day -- they out-view the regular ones by
-# far, so they get as many slots as the free Kaggle GPU allows: 14 a week
-# at ~1.1 GPU-hours each is ~16 of Kaggle's 30, leaving room for retries
-# and smoke tests. Separate from publish.yml because it runs on a
-# different machine entirely -- a Kaggle GPU, or a paid Replicate card --
-# takes an hour or more, and a mistake here should never be able to affect
-# the regular run.
+# The animated Shorts, one a day -- they out-view the regular ones, and
+# one a day leaves the free Kaggle GPU (30 hours a week) room to spend on
+# quality per video rather than on volume. Separate from publish.yml
+# because it runs on a different machine entirely -- a Kaggle GPU, or a
+# paid Replicate card -- takes an hour or more, and a mistake here should
+# never be able to affect the regular run.
 on:
   schedule:
-    # A run takes ~75 minutes (Kaggle queue + download + generation), so
-    # these land near 13:00 UTC (8am US Eastern, 6:30pm IST) and 21:00
-    # UTC (4pm US Eastern), eight hours apart so the two Shorts never
-    # share a test audience. On Mon/Fri the regular run queues behind the
-    # evening one in the shared concurrency group.
-    - cron: "45 11 * * *"
+    # Fired well ahead of the ~21:00 UTC (4pm US Eastern) landing slot,
+    # because the Kaggle queue, download and render take over an hour.
+    # On Mon/Fri the regular run queues behind it in the shared group.
     - cron: "45 19 * * *"
   workflow_dispatch:
 

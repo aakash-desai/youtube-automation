@@ -226,13 +226,12 @@ for a run and look at the result before letting it publish again.
 
 ## The schedule
 
-**Sixteen Shorts a week: two animated every day, plus two regular.**
-`animate.yml` fires at 11:45 and 19:45 UTC, landing near 13:00 and 21:00
-UTC once the ~75 minute Kaggle render is done; `publish.yml` adds one
-single-topic regular Short on Monday and Friday at 20:20 UTC. The split
-follows views: in the first weeks the animated Shorts had a median of ~400
-views against ~30-150 for the regular ones, so they get every slot the
-free GPU allows (~16 of Kaggle's 30 weekly hours).
+**Nine Shorts a week: one animated every day, plus two regular.**
+`animate.yml` fires at 19:45 UTC and lands near 21:00 UTC once the Kaggle
+render is done; `publish.yml` adds one single-topic regular Short on
+Monday and Friday at 20:20 UTC. The animated Shorts had a median of ~400
+views against ~30-150 for the regular ones in the first weeks. One a day,
+not more, so the free GPU budget goes into quality per video.
 `python src/stats.py` (or the `stats` workflow) reruns the numbers.
 
 The animated Shorts are **mixes**: `animate.clips` (4) different items, one
@@ -253,13 +252,8 @@ The published numbers converge more than the timing ones:
 | Hootsuite 2025 | 3–4 good Shorts/week beat daily mediocre ones |
 
 So the floor that matters is **3 a week** — that is the "dead account" line,
-not zero. Sixteen is deliberately above the "over 10/week quality drops"
-line: that warning is about a person's time, and here the animated Shorts
-have their own render budget and have out-viewed everything else. Watch
-the `stats` workflow -- if per-video views fall as volume rises, drop the
-11:45 cron in `animate.yml` to go back to one animated Short a day. The
-two daily animated Shorts are eight hours apart, so they never share a
-test audience.
+not zero. Nine sits just under the "over 10/week quality drops" line,
+and one animated Short a day is chosen for quality over volume.
 
 ### Which day, and when
 
@@ -305,7 +299,7 @@ the schedule's real job is to be one the pipeline can hold indefinitely.
 
 ## The animated Shorts
 
-The regular Shorts are stills with a pan over them. Twice a day
+The regular Shorts are stills with a pan over them. Every day
 `.github/workflows/animate.yml` makes one where things actually move:
 `YT_MODE=animated`, four generated clips -- four different items -- in one
 ~20 second vertical video, flagged to YouTube as synthetic media. Its topic
