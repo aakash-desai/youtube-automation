@@ -424,6 +424,7 @@ animate:
     # look, cut on the beat of a public-domain track. No narration.
     - name: anime-reel
       format: reel
+      kaggle: {width: 576, height: 1024}   # 6 clips; see kaggle.width
       category_id: "1"
       region: US
       channels: []
@@ -521,11 +522,12 @@ animate:
     #   480x832    13.7 s/step  ~16 min a clip   (old setting)
     #   576x1024   22.3 s/step  ~24 min a clip   11.7 GiB peak
     #   704x1280   47.5 s/step  ~47 min a clip   12.9 GiB, native size
-    # 704x1280 is the sharpest but puts a week of daily videos at ~24 of
-    # Kaggle's 30 GPU hours and a reel near GitHub's 6-hour job limit.
-    # 576x1024 is ~13 hours a week.
-    width: 576
-    height: 1024
+    # 704x1280 for the 4-clip videos (~3.3 h a run). The 6-clip reel
+    # overrides this to 576x1024 in its niche: at full size it would take
+    # ~5 h and risk GitHub's 6-hour job limit. ~22 GPU hours a week,
+    # leaving ~8 for a failed run and its retry.
+    width: 704
+    height: 1280
     fps: 16
     # Denoising steps per clip. Below ~25 the motion falls apart; above
     # ~40 costs minutes per clip for very little.
@@ -539,8 +541,8 @@ animate:
     # NvidiaTeslaT4 is what the free tier gives. A run that queues
     # longer than this is abandoned rather than left to hang.
     machine: NvidiaTeslaT4
-    # A reel is 6 clips at ~24 minutes each plus ~7 minutes of model
-    # download and loading: ~2.5 hours before any queueing.
+    # 4 clips at ~47 minutes plus ~7 minutes of loading is ~3.3 hours;
+    # a reel at 576x1024 is ~2.5. Both before any queueing.
     timeout_minutes: 240
     # Appended to every clip prompt. Video models respond to plain
     # quality language the way image models do.

@@ -674,6 +674,11 @@ def main():
             if len(scenes) > animate.MAX_CLIPS_PER_RUN:
                 sys.exit(f"{len(scenes)} clips exceeds the "
                          f"{animate.MAX_CLIPS_PER_RUN}-clip safety cap")
+        # A niche can override Kaggle settings -- the reel renders smaller
+        # because six clips at full size would not fit the run's time.
+        if niche.get("kaggle"):
+            anim_cfg = {**anim_cfg, "kaggle": {**(anim_cfg.get("kaggle") or {}),
+                                               **niche["kaggle"]}}
         anim_clips = _animate_all(scenes, anim_cfg, BUILD,
                                   style=(niche.get("clip_style") or "").strip())
     if reel:

@@ -97,6 +97,7 @@ def fake_image(i, scene, src, vid, azure, image_api, used, shot=None):
 
 def fake_kaggle(params, owner, slug, out_dir, workdir, machine, timeout):
     calls["prompts"] = params["prompts"]
+    calls["size"] = (params["width"], params["height"])
     return {i: FIX / f"clip{i}.mp4" for i in range(len(params["prompts"]))}
 
 
@@ -177,12 +178,13 @@ state = run("animated", fresh_state(animated_done=1))
 up = calls["uploads"][0]
 assert up["synthetic"], "animated upload not flagged as synthetic media"
 assert len(calls.get("covers", [])) == 1, "animated Short got no cover"
+assert calls["size"] == (cfg["animate"]["kaggle"]["width"], cfg["animate"]["kaggle"]["height"]), calls["size"]
 entry = state["videos"][-1]
 assert entry["niche"] == names[1] and entry["format"] == "animated", entry
 style = rotation[1]["clip_style"].strip()
 quality = cfg["animate"]["kaggle"]["quality"].strip()
 assert calls["prompts"][0] == f"{style}, scene 0, {quality}", calls["prompts"][0]
-print(f"ANIMATED OK    {entry['niche']}, 4 clips, style + quality on every prompt, synthetic flag set")
+print(f"ANIMATED OK    {entry['niche']}, 4 clips at {calls['size'][0]}x{calls['size'][1]}, style + quality on every prompt, synthetic flag set")
 
 # --- 3. reel --------------------------------------------------------------
 reel_at = names.index("anime-reel")
@@ -190,6 +192,8 @@ state = run("animated", fresh_state(animated_done=reel_at))
 up = calls["uploads"][0]
 entry = state["videos"][-1]
 assert entry["format"] == "reel" and entry["niche"] == "anime-reel", entry
+reel_size = next(n for n in niches if n["name"] == "anime-reel").get("kaggle", {})
+assert calls["size"] == (reel_size.get("width"), reel_size.get("height")), calls["size"]
 v = probe(up["path"], "stream=codec_type:format=duration")
 dur = float(v["format"]["duration"])
 cut = 8 * 0.5                         # 8 beats at 120 bpm fits a 5s clip
@@ -197,7 +201,7 @@ assert {s["codec_type"] for s in v["streams"]} == {"video", "audio"}, v
 assert abs(dur - 6 * cut) < 0.15, dur
 assert "Music: Blood Eagle (public domain, CC0)" in up["description"], up["description"]
 assert not (main.BUILD / "long.srt").exists(), "a reel should have no captions"
-print(f"REEL OK        6 cuts x {cut:.1f}s = {dur:.2f}s on the beat, music credited, no captions")
+print(f"REEL OK        6 cuts x {cut:.1f}s = {dur:.2f}s on the beat at {calls['size'][0]}x{calls['size'][1]}, music credited, no captions")
 
 # --- 4. rotation ----------------------------------------------------------
 regular = main._todays_niche(cfg, fresh_state(animated_done=3))["name"]

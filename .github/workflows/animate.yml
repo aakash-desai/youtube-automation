@@ -9,9 +9,9 @@ name: animate
 on:
   schedule:
     # Fired well ahead of the ~21:00 UTC (4pm US Eastern) landing slot,
-    # because a run at 576x1024 takes ~1h45m (2h30m for a reel). On
+    # because a run at 704x1280 takes ~3h20m (a reel ~2h30m). On
     # Mon/Fri the regular run queues behind it in the shared group.
-    - cron: "45 18 * * *"
+    - cron: "30 17 * * *"
   workflow_dispatch:
 
 permissions:
