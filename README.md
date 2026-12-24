@@ -227,7 +227,7 @@ for a run and look at the result before letting it publish again.
 ## The schedule
 
 **Nine Shorts a week: one animated every day, plus two regular.**
-`animate.yml` fires at 19:45 UTC and lands near 21:00 UTC once the Kaggle
+`animate.yml` fires at 18:45 UTC and lands near 21:00 UTC once the Kaggle
 render is done; `publish.yml` adds one single-topic regular Short on
 Monday and Friday at 20:20 UTC. The animated Shorts had a median of ~400
 views against ~30-150 for the regular ones in the first weeks. One a day,
@@ -389,6 +389,20 @@ module's device and dtype once installed, so casting afterwards is exactly
 what diffusers means by *"casting directly with `to()` can lead to
 inconsistent results"*. Getting that order wrong cost two full runs of
 black output.
+
+**Resolution is a GPU-hours decision.** Measured at 40 steps:
+
+| Size | Per step | Per clip | Peak VRAM |
+| --- | --- | --- | --- |
+| 480×832 | 13.7 s | ~16 min | 10.9 GiB |
+| **576×1024** (in use) | 22.3 s | ~24 min | 11.7 GiB |
+| 704×1280 (native) | 47.5 s | ~47 min | 12.9 GiB |
+
+Native is the sharpest, but a daily video at ~3 hours would use ~24 of
+Kaggle's 30 weekly hours and push a reel toward GitHub's 6-hour job limit.
+576×1024 is exactly 9:16 (no side bars) at ~13 hours a week. Frame
+interpolation to smooth the 16fps motion was tried and rejected: ffmpeg's
+`minterpolate` tears fast action into blocks.
 
 **Bigger is faster here.** Measured on a free T4 at 480×832, 81 frames,
 30 steps:

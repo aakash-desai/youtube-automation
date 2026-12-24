@@ -9,9 +9,9 @@ name: animate
 on:
   schedule:
     # Fired well ahead of the ~21:00 UTC (4pm US Eastern) landing slot,
-    # because the Kaggle queue, download and render take over an hour.
-    # On Mon/Fri the regular run queues behind it in the shared group.
-    - cron: "45 19 * * *"
+    # because a run at 576x1024 takes ~1h45m (2h30m for a reel). On
+    # Mon/Fri the regular run queues behind it in the shared group.
+    - cron: "45 18 * * *"
   workflow_dispatch:
 
 permissions:
@@ -28,8 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     # Most of this is spent waiting on Kaggle: the kernel queues for the
     # free GPU, then downloads ~10GB of model weights before it generates
-    # anything. animate.kaggle.timeout_minutes (120) gives up first.
-    timeout-minutes: 210
+    # anything. animate.kaggle.timeout_minutes (240) gives up first;
+    # GitHub's ceiling is 360.
+    timeout-minutes: 300
 
     steps:
       - uses: actions/checkout@v4

@@ -516,10 +516,16 @@ animate:
     # Fallback if it stays black is THUDM/CogVideoX-2b, which is
     # fp16-native but only does landscape 720x480.
     model_id: Wan-AI/Wan2.2-TI2V-5B-Diffusers
-    # 9:16 for Shorts. Both must divide by 16. 480x832 rather than the
-    # model's native 704x1280 because the native size does not fit.
-    width: 480
-    height: 832
+    # Exactly 9:16, so a clip fills the Short with no side bars; both
+    # divide by 32. Measured on a free T4 at 40 steps (Dec 2026):
+    #   480x832    13.7 s/step  ~16 min a clip   (old setting)
+    #   576x1024   22.3 s/step  ~24 min a clip   11.7 GiB peak
+    #   704x1280   47.5 s/step  ~47 min a clip   12.9 GiB, native size
+    # 704x1280 is the sharpest but puts a week of daily videos at ~24 of
+    # Kaggle's 30 GPU hours and a reel near GitHub's 6-hour job limit.
+    # 576x1024 is ~13 hours a week.
+    width: 576
+    height: 1024
     fps: 16
     # Denoising steps per clip. Below ~25 the motion falls apart; above
     # ~40 costs minutes per clip for very little.
@@ -533,9 +539,9 @@ animate:
     # NvidiaTeslaT4 is what the free tier gives. A run that queues
     # longer than this is abandoned rather than left to hang.
     machine: NvidiaTeslaT4
-    # A reel is 6 clips at 40 steps: ~10 minutes a clip plus ~10 minutes
-    # of model download and loading, before any queueing.
-    timeout_minutes: 150
+    # A reel is 6 clips at ~24 minutes each plus ~7 minutes of model
+    # download and loading: ~2.5 hours before any queueing.
+    timeout_minutes: 240
     # Appended to every clip prompt. Video models respond to plain
     # quality language the way image models do.
     quality: >-
