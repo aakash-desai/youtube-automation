@@ -151,7 +151,10 @@ def fresh_state(animated_done=0):
 
 
 cfg = main.yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
-names = [n["name"] for n in cfg["animate"]["niches"]]
+niches = cfg["animate"]["niches"]
+rotation = [x for r in range(max(x.get("weight", 1) for x in niches))
+            for x in niches if x.get("weight", 1) > r]
+names = [x["name"] for x in rotation]
 
 # --- 1. regular mix ------------------------------------------------------
 state = run("mix", fresh_state())
@@ -165,13 +168,13 @@ assert up["title"].endswith("#Shorts") and not up["synthetic"], up
 assert state["videos"][-1]["format"] == "mix"
 print(f"MIX OK         1 vertical Short, 3 items, {float(v['format']['duration']):.1f}s, narrated, not flagged synthetic")
 
-# --- 2. animated mix (next animated niche after one done: anime) --------
+# --- 2. animated mix (second slot of the weighted rotation) ------------
 state = run("animated", fresh_state(animated_done=1))
 up = calls["uploads"][0]
 assert up["synthetic"], "animated upload not flagged as synthetic media"
 entry = state["videos"][-1]
 assert entry["niche"] == names[1] and entry["format"] == "animated", entry
-style = cfg["animate"]["niches"][1]["clip_style"].strip()
+style = rotation[1]["clip_style"].strip()
 quality = cfg["animate"]["kaggle"]["quality"].strip()
 assert calls["prompts"][0] == f"{style}, scene 0, {quality}", calls["prompts"][0]
 print(f"ANIMATED OK    {entry['niche']}, 4 clips, style + quality on every prompt, synthetic flag set")

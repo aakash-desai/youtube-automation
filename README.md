@@ -226,10 +226,12 @@ for a run and look at the result before letting it publish again.
 
 ## The schedule
 
-**One Short every day, around 21:00 UTC.** Monday, Wednesday and Friday are
-the regular *mix* Shorts (`publish.yml`, 20:20 UTC); Tuesday, Thursday,
-Saturday and Sunday are the animated ones (`animate.yml`, 19:45 UTC -- it
-fires earlier because the Kaggle render takes 60-100 minutes).
+**One Short every day, around 21:00 UTC.** Monday and Friday are the
+regular *mix* Shorts (`publish.yml`, 20:20 UTC); the other five days are
+animated (`animate.yml`, 19:45 UTC -- it fires earlier because the Kaggle
+render takes 60-100 minutes). The split follows views: in the first week
+the animated Shorts had a median of ~400 views against ~30 for the regular
+mixes. `python src/stats.py` (or the `stats` workflow) reruns the numbers.
 
 Every video is a **mix**: several different items in one Short, one item per
 scene, rather than a whole video on one subject. A regular mix is
@@ -299,7 +301,7 @@ the schedule's real job is to be one the pipeline can hold indefinitely.
 
 ## The animated Shorts
 
-The regular Shorts are stills with a pan over them. Four days a week
+The regular Shorts are stills with a pan over them. Five days a week
 `.github/workflows/animate.yml` makes one where things actually move:
 `YT_MODE=animated`, four generated clips -- four different items -- in one
 ~20 second vertical video, flagged to YouTube as synthetic media. Its topic

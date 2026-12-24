@@ -362,8 +362,13 @@ animate:
   seconds: 5
 
   # The animated Short's own subjects, used instead of the regular
-  # rotation and cycled one per animated post: cute-animals, then anime,
-  # then gaming. Same keys as an entry in `niches`, plus:
+  # rotation and cycled one per animated post. Same keys as an entry in
+  # `niches`, plus:
+  #
+  #   weight      turns per cycle (default 1; 0 drops the niche). Set
+  #               from views, 24 Dec 2026 (python src/stats.py): movies
+  #               1036 views in a day and anime 717 lead; gaming 85,
+  #               cute-animals 20 in a week and the first reel 11 trail.
   #
   #   clip_style  prefixed to every clip prompt. The video model draws
   #               photo-real by default, so an anime strand has to ask for
@@ -377,6 +382,7 @@ animate:
   # one, and Content ID and the studios both care.
   niches:
     - name: cute-animals
+      weight: 0                 # 20 views in a week
       category_id: "15"         # Pets & Animals
       region: US
       channels: []
@@ -387,6 +393,7 @@ animate:
         baby animal. Warm and light, never sad, never an animal in danger.
 
     - name: anime
+      weight: 2
       category_id: "1"          # Film & Animation
       region: US
       channels: []
@@ -428,6 +435,7 @@ animate:
         anime style animation, cel-shaded, clean linework, vibrant colour
 
     - name: movies
+      weight: 2
       category_id: "1"
       region: US
       channels: []

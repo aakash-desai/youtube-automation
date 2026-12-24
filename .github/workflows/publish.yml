@@ -2,8 +2,8 @@ name: publish
 
 on:
   schedule:
-    # Monday, Wednesday, Friday at 20:20 UTC: one mix Short per run. The
-    # animated Shorts fill the other four days (animate.yml). See README
+    # Monday and Friday at 20:20 UTC: one mix Short per run. The
+    # animated Shorts fill the other five days (animate.yml). See README
     # "The schedule".
     #
     # Days: Friday is the only day the two largest studies agree on, and
@@ -23,7 +23,7 @@ on:
     # Cron here is always UTC and never follows a local clock, so this
     # drifts by an hour against US/EU time twice a year. That is well
     # inside the noise and not worth chasing.
-    - cron: "20 20 * * 1,3,5"
+    - cron: "20 20 * * 1,5"
   workflow_dispatch:
 
 # Needed to commit state/published.json back after a successful run.

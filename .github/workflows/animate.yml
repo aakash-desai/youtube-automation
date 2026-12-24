@@ -1,7 +1,8 @@
 name: animate
 
-# The animated Shorts, four a week. Separate from publish.yml because it runs
-# on a different machine entirely -- a Kaggle GPU, or a paid Replicate
+# The animated Shorts, five a week (Sun, Tue, Wed, Thu, Sat) -- they out-
+# view the regular ones. Separate from publish.yml because it runs on a
+# different machine entirely -- a Kaggle GPU, or a paid Replicate
 # card -- takes an hour or more, and a mistake here should never be able
 # to affect the three-times-a-week run.
 on:
@@ -14,7 +15,7 @@ on:
     # minutes earlier than the regular run, because an animated run takes
     # ~75 minutes (Kaggle queue + download + generation) and should land
     # in the same ~21:00 UTC window.
-    - cron: "45 19 * * 0,2,4,6"
+    - cron: "45 19 * * 0,2,3,4,6"
   workflow_dispatch:
 
 permissions:

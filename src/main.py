@@ -507,10 +507,14 @@ def main():
     # used on it, whatever the rotation's niche says.
     anim_niches = (cfg.get("animate") or {}).get("niches") or []
     if animated and anim_niches:
-        # Its own rotation, counted on animated posts only, so it cycles
-        # through its subjects one month at a time.
+        # Its own rotation, counted on animated posts only. `weight: 2`
+        # gives a niche two turns a cycle, interleaved so it never runs
+        # twice in a row; `weight: 0` drops it.
+        rounds = max(n.get("weight", 1) for n in anim_niches)
+        rotation = [n for r in range(rounds) for n in anim_niches
+                    if n.get("weight", 1) > r]
         done = sum(1 for v in state["videos"] if v.get("animated"))
-        niche = anim_niches[done % len(anim_niches)]
+        niche = rotation[done % len(rotation)]
         use_footage = False
     # A reel is an animated run with music in place of narration; which
     # animated runs are reels is set per entry in animate.niches.
