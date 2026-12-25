@@ -22,7 +22,8 @@
     "anime-hesitation-to-action",
     "giant-predators-enforcing-game-boundaries",
     "superhero-film-power-rules",
-    "marvel-crossover-outsiders-gambit-doom-spider-man"
+    "marvel-crossover-outsiders-gambit-doom-spider-man",
+    "tanjiro-vs-edward-elric-sword-against-alchemy"
   ],
   "videos": [
     {
@@ -3778,6 +3779,56 @@
           "source": "",
           "query": "cinematic film-still illustration, anamorphic widescreen lighting, moody colour grade, dramatic atmosphere, no text, no words, no watermark, no logos. A red and blue masked acrobat offers a handshake to four uniformed explorers, medium shot",
           "generated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "niche": "anime-versus",
+      "topic": "tanjiro-vs-edward-elric-sword-against-alchemy",
+      "title": "Tanjiro vs Edward Elric: Can a Sword Beat Alchemy?",
+      "titles": [],
+      "long": "G8aI-tV3c-8",
+      "animated": true,
+      "episodes": [],
+      "format": "versus",
+      "shorts": [],
+      "images": [
+        {
+          "id": "kaggle:edge-case-animate:0",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, dynamic fight action, speed lines, glowing energy effects, A short-haired alchemist in a navy jacket slides forward, sparks bursting between his approaching palms., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:1",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, dynamic fight action, speed lines, glowing energy effects, A dark-haired swordsman in a slate tunic cleaves a massive boulder, sending fragments exploding outward., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:2",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, dynamic fight action, speed lines, glowing energy effects, A short-haired alchemist in a navy jacket claps, pulling jagged stone restraints from the ground., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:3",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, dynamic fight action, speed lines, glowing energy effects, A short-haired alchemist in a navy jacket slams his palm down, erupting a towering stone cage., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
         }
       ]
     }
