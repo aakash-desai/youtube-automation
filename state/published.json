@@ -23,7 +23,8 @@
     "giant-predators-enforcing-game-boundaries",
     "superhero-film-power-rules",
     "marvel-crossover-outsiders-gambit-doom-spider-man",
-    "tanjiro-vs-edward-elric-sword-against-alchemy"
+    "tanjiro-vs-edward-elric-sword-against-alchemy",
+    "anime-training-sleep-clones-gravity-basic-exercise"
   ],
   "videos": [
     {
@@ -3827,6 +3828,56 @@
           "licence": "generated",
           "source": "",
           "query": "anime style animation, cel-shaded, clean linework, dynamic fight action, speed lines, glowing energy effects, A short-haired alchemist in a navy jacket slams his palm down, erupting a towering stone cage., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "niche": "anime",
+      "topic": "anime-training-sleep-clones-gravity-basic-exercise",
+      "title": "4 Anime Workouts From Sleep Drills to Hundredfold Gravity",
+      "titles": [],
+      "long": "asrNQgcGfGs",
+      "animated": true,
+      "episodes": [],
+      "format": "animated",
+      "shorts": [],
+      "images": [
+        {
+          "id": "kaggle:edge-case-animate:0",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, An original anime-style trainee in lavender pajamas sleeps upright on a cushion inside a quiet dojo., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:1",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, An original anime-style ninja in purple robes practices a punch alone in a sunlit forest clearing., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:2",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, An original anime-style alien fighter performs a slow squat inside a bare metallic gravity chamber., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:3",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, An original anime-style athlete with curly hair performs a pushup on a mat inside an empty gym., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
           "generated": true,
           "animated": true
         }
