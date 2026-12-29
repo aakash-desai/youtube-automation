@@ -40,7 +40,12 @@ jobs:
     timeout-minutes: 90
 
     steps:
+      # The branch tip, not the commit the run was queued at: a scheduled
+      # run that waited behind another one would otherwise start from a
+      # state file missing that run's entry.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:
@@ -83,33 +88,11 @@ jobs:
       # that is at stake is recording them.
       - name: Record what was published
         run: |
-          set -euo pipefail
           git config user.name  "yt-autopilot"
           git config user.email "yt-autopilot@users.noreply.github.com"
-          git add state/published.json
-
-          if git diff --staged --quiet; then
-            echo "nothing to record"
-            exit 0
-          fi
-          git commit -m "publish: $(date -u +%Y-%m-%d)"
-
-          # A render takes ~20 minutes, so main can easily have moved on
-          # since checkout. Rebase onto whatever is there and retry rather
-          # than failing: losing this commit loses the dedupe list, which
-          # makes the next run repeat today's topic.
-          for attempt in 1 2 3; do
-            if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" \
-               && git push origin "HEAD:${GITHUB_REF_NAME}"; then
-              echo "recorded on attempt ${attempt}"
-              exit 0
-            fi
-            echo "push attempt ${attempt} failed, retrying"
-            sleep 5
-          done
-
-          echo "::error::could not record state/published.json after 3 attempts"
-          exit 1
+          # Appends this run's entries to main's current state rather than
+          # rebasing: two runs appending to the same list is a git conflict.
+          python src/record_state.py "publish: $(date -u +%Y-%m-%d)"
 
       # The rendered video is only useful for debugging a bad run.
       - name: Upload render on failure

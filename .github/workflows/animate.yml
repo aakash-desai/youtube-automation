@@ -28,12 +28,17 @@ jobs:
     runs-on: ubuntu-latest
     # Most of this is spent waiting on Kaggle: the kernel queues for the
     # free GPU, then downloads ~10GB of model weights before it generates
-    # anything. animate.kaggle.timeout_minutes (240) gives up first;
-    # GitHub's ceiling is 360.
-    timeout-minutes: 300
+    # anything. animate.kaggle.timeout_minutes (300) gives up first,
+    # leaving time to render and upload; GitHub's ceiling is 360.
+    timeout-minutes: 345
 
     steps:
+      # The branch tip, not the commit the run was queued at: a scheduled
+      # run that waited behind another one would otherwise start from a
+      # state file missing that run's entry.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       # Nothing below should run without a video backend, and failing
       # here costs nothing -- failing after the script is written would
@@ -89,24 +94,11 @@ jobs:
 
       - name: Record what was published
         run: |
-          set -euo pipefail
           git config user.name  "yt-autopilot"
           git config user.email "yt-autopilot@users.noreply.github.com"
-          git add state/published.json
-          if git diff --staged --quiet; then
-            echo "nothing to record"
-            exit 0
-          fi
-          git commit -m "animate: $(date -u +%Y-%m-%d)"
-          for attempt in 1 2 3; do
-            if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" \
-               && git push origin "HEAD:${GITHUB_REF_NAME}"; then
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "::error::could not record state/published.json"
-          exit 1
+          # Appends this run's entries to main's current state rather than
+          # rebasing: two runs appending to the same list is a git conflict.
+          python src/record_state.py "animate: $(date -u +%Y-%m-%d)"
 
       # Kept on success too: nothing reviews an animated Short before it
       # is published, so this is the only way to see exactly what went up.
