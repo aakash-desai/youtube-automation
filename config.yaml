@@ -379,9 +379,13 @@ animate:
   #               what made the first kitten Short work.
   #
   # One subject doing one simple thing is what a 5B video model on a free
-  # GPU draws well. For anime and gaming that means a described figure,
-  # never a named character: the clip prompt rules already forbid naming
-  # one, and Content ID and the studios both care.
+  # GPU draws well. Gaming and film clips are original figures -- film
+  # would mean real actors' faces. Anime strands set
+  #
+  #   characters  true: clips show the real characters, named and with
+  #               their canonical design spelled out (script_gen.CANON).
+  #               By request, Dec 2026, knowing a studio can still file a
+  #               manual claim; Content ID only matches real footage.
   niches:
     - name: cute-animals
       weight: 0                 # 20 views in a week
@@ -401,11 +405,11 @@ animate:
       channels: []
       episodes: true
       searches: ["anime explained", "anime theory", "anime facts"]
+      characters: true
       angle: >-
         anime and manga -- a series, a character, an arc, a trope, or how
-        the medium is made. Each clip is one original anime-style figure
-        or creature doing one thing; never a named or recognisable
-        character from an existing series.
+        the medium is made. Each clip shows one of the real characters
+        doing one thing.
       clip_style: >-
         anime style animation, cel-shaded, clean linework, vibrant colour
 
@@ -431,9 +435,10 @@ animate:
       region: US
       channels: []
       searches: ["anime edit", "anime amv", "anime moments"]
+      characters: true
       angle: >-
-        a fast visual reel of original anime-style scenes -- action,
-        atmosphere and spectacle across many different kinds of anime.
+        a fast visual reel of famous anime characters from many different
+        series -- action, atmosphere and spectacle, one per clip.
       clip_style: >-
         anime style animation, cel-shaded, clean linework, vibrant colour
 
@@ -475,6 +480,7 @@ animate:
       region: US
       channels: []
       searches: ["who would win anime", "anime vs battle", "anime power scaling"]
+      characters: true
       angle: >-
         a "who would win" fight between two anime characters from
         different series, settled on their real feats and abilities.
@@ -545,9 +551,9 @@ animate:
     # NvidiaTeslaT4 is what the free tier gives. A run that queues
     # longer than this is abandoned rather than left to hang.
     machine: NvidiaTeslaT4
-    # 4 clips at ~47 minutes plus ~7 minutes of loading is ~3.3 hours;
-    # a reel at 576x1024 is ~2.5. Both before any queueing.
-    timeout_minutes: 240
+    # 4 clips at ~47 minutes plus loading measured 222 minutes end to end
+    # on 24 Dec 2026, queue included; a reel at 576x1024 is ~2.5 hours.
+    timeout_minutes: 300
     # Appended to every clip prompt. Video models respond to plain
     # quality language the way image models do.
     quality: >-

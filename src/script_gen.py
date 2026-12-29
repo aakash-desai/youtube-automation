@@ -414,6 +414,23 @@ RETENTION = """Hold the viewer to the very end:
   line so it flows naturally back into the first one -- a Short that
   loops cleanly gets rewatched."""
 
+# For anime strands, by request: the real characters, drawn as close to
+# their canonical design as the video model gets from a description. The
+# model draws what is spelled out, not what a name implies, so the design
+# is written in full -- and identically each time, which is also what
+# keeps a character the same person from one clip to the next.
+CANON = """CHARACTERS -- this replaces any rule above about original or unnamed
+figures in "visual_query": show the REAL characters. In each
+"visual_query", name the character and their series, then spell out their
+canonical design exactly as fans know it -- hair colour and style, eyes,
+scars or marks, outfit, signature weapon or power effect -- for example
+"Tanjiro Kamado from Demon Slayer, a boy with dark burgundy hair, a
+forehead scar, hanafuda earrings and a green-and-black checkered haori,
+swinging a black katana trailing swirling blue water". Write a
+character's description IDENTICALLY every time they appear. Still ONE
+character per clip doing ONE thing. 25 to 45 words. Anime characters
+only -- never a real person's likeness."""
+
 # A regular mix: one vertical Short of still images, one item per scene.
 MIX_RULES = """Write exactly {scenes} scenes making ONE vertical Short. Each scene is ONE of
 the different items: name it in the first few words, then give the single
@@ -504,6 +521,8 @@ def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
 
     if not reel and (shorts_only or animated or mix):
         rules += "\n\n" + RETENTION
+    if animated and (niche or {}).get("characters"):
+        rules += "\n\n" + CANON
     return PROMPT.format(
         format_rules=rules,
         evergreen=TIMELY if timely else EVERGREEN,
