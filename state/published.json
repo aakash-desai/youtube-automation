@@ -24,7 +24,8 @@
     "superhero-film-power-rules",
     "marvel-crossover-outsiders-gambit-doom-spider-man",
     "tanjiro-vs-edward-elric-sword-against-alchemy",
-    "anime-training-sleep-clones-gravity-basic-exercise"
+    "anime-training-sleep-clones-gravity-basic-exercise",
+    "new-superhero-films-hidden-comic-identities"
   ],
   "videos": [
     {
@@ -3878,6 +3879,56 @@
           "licence": "generated",
           "source": "",
           "query": "anime style animation, cel-shaded, clean linework, vibrant colour, An original anime-style athlete with curly hair performs a pushup on a mat inside an empty gym., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "niche": "movies",
+      "topic": "new-superhero-films-hidden-comic-identities",
+      "title": "Doomsday and 3 More Films With Surprisingly Strange Comic Roots",
+      "titles": [],
+      "long": "BLNf7TUawOA",
+      "animated": true,
+      "episodes": [],
+      "format": "animated",
+      "shorts": [],
+      "images": [
+        {
+          "id": "kaggle:edge-case-animate:0",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film still, anamorphic lens, dramatic lighting, An anonymous scientist turns toward a rain-streaked window inside a dim industrial laboratory., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:1",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film still, anamorphic lens, dramatic lighting, An ordinary young man examines his reflection in a cracked mirror inside an abandoned restroom., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:2",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film still, anamorphic lens, dramatic lighting, A young woman in ordinary clothes hovers above the sand in an empty desert., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:3",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film still, anamorphic lens, dramatic lighting, An anonymous stage performer slowly wipes makeup from his face in a dark dressing room., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
           "generated": true,
           "animated": true
         }
