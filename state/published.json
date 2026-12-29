@@ -25,7 +25,9 @@
     "marvel-crossover-outsiders-gambit-doom-spider-man",
     "tanjiro-vs-edward-elric-sword-against-alchemy",
     "anime-training-sleep-clones-gravity-basic-exercise",
-    "new-superhero-films-hidden-comic-identities"
+    "new-superhero-films-hidden-comic-identities",
+    "king-viral-dance-film-glimpse",
+    "srk-viral-dance-not-new-film-proof"
   ],
   "videos": [
     {
@@ -3885,6 +3887,23 @@
       ]
     },
     {
+      "date": "2026-12-26",
+      "niche": "bollywood",
+      "topic": "king-viral-dance-film-glimpse",
+      "title": "King Ka Viral Dance Film Ki Jhalak Hai?",
+      "titles": [
+        "King Ka Viral Dance Film Ki Jhalak Hai?"
+      ],
+      "long": null,
+      "animated": false,
+      "episodes": [],
+      "format": "shorts",
+      "shorts": [
+        "uGVOkFGXbgI"
+      ],
+      "restored": "record lost to a state-file conflict; rebuilt from the run log"
+    },
+    {
       "date": "2026-12-29",
       "niche": "movies",
       "topic": "new-superhero-films-hidden-comic-identities",
@@ -3933,6 +3952,23 @@
           "animated": true
         }
       ]
+    },
+    {
+      "date": "2026-12-29",
+      "niche": "bollywood",
+      "topic": "srk-viral-dance-not-new-film-proof",
+      "title": "SRK Ka Viral Dance Nayi Film Ka Proof Nahi",
+      "titles": [
+        "SRK Ka Viral Dance Nayi Film Ka Proof Nahi"
+      ],
+      "long": null,
+      "animated": false,
+      "episodes": [],
+      "format": "shorts",
+      "shorts": [
+        "xYuoFMjzSu8"
+      ],
+      "restored": "record lost to a state-file conflict; rebuilt from the run log"
     }
   ]
 }
