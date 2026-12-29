@@ -8,10 +8,16 @@ LONG_STYLE = (
     "OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=0,"
     "Alignment=2,MarginV=40"
 )
+# Sizes and margins here are in libass's script units, not pixels: an SRT
+# has no PlayResY, so libass assumes 288 and scales to the frame. The
+# Short style once said MarginV=420, meant as pixels, which is above the
+# top of a 288-unit frame -- every regular Short went out with no
+# captions at all. 63 units is ~22% up a 1920px frame, clear of the
+# Shorts UI along the bottom.
 SHORT_STYLE = (
     "FontName=DejaVu Sans,Fontsize=22,Bold=1,PrimaryColour=&H0000FFFF,"
     "OutlineColour=&H00000000,BorderStyle=1,Outline=3,Shadow=0,"
-    "Alignment=2,MarginV=420"
+    "Alignment=2,MarginV=63"
 )
 
 

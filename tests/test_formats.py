@@ -171,6 +171,20 @@ assert up["title"].endswith("#Shorts") and not up["synthetic"], up
 assert state["videos"][-1]["format"] == cfg["video"]["mode"]
 cover = probe(calls["covers"][0], "stream=width,height")["streams"][0]
 assert (cover["width"], cover["height"]) == (1080, 1920), cover
+# Captions burned in: the finished Short must differ from its caption-free
+# source in the caption band. Every regular Short once shipped without
+# them because the margin pushed them off the frame.
+def band(path):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1", "-i", str(path),
+                          "-frames:v", "1", "-vf", "crop=1080:900:0:1000",
+                          "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.uint8).astype(float)
+source = up["path"].with_name("short00_mute.mp4")
+if not source.exists():                      # one picture: no concat step
+    source = up["path"].with_name("short00_0.mp4")
+diff = abs(band(up["path"]) - band(source)).mean()
+assert diff > 2, f"no captions in the Short (band diff {diff:.2f})"
 print(f"REGULAR OK     {cfg['video']['mode']}: 1 vertical Short, {float(v['format']['duration']):.1f}s, narrated, not flagged synthetic")
 
 # --- 2. animated mix (second slot of the weighted rotation) ------------
