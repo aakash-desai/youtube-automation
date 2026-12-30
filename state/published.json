@@ -27,7 +27,8 @@
     "anime-training-sleep-clones-gravity-basic-exercise",
     "new-superhero-films-hidden-comic-identities",
     "king-viral-dance-film-glimpse",
-    "srk-viral-dance-not-new-film-proof"
+    "srk-viral-dance-not-new-film-proof",
+    "anime-battle-tricks-tunnels-carbon-erased-memories"
   ],
   "videos": [
     {
@@ -3969,6 +3970,56 @@
         "xYuoFMjzSu8"
       ],
       "restored": "record lost to a state-file conflict; rebuilt from the run log"
+    },
+    {
+      "date": "2026-12-30",
+      "niche": "anime",
+      "topic": "anime-battle-tricks-tunnels-carbon-erased-memories",
+      "title": "Shikamaru to Lelouch: Four Anime Tricks That Beat Raw Power",
+      "titles": [],
+      "long": "e8g2lhgAATg",
+      "animated": true,
+      "episodes": [],
+      "format": "animated",
+      "shorts": [],
+      "images": [
+        {
+          "id": "kaggle:edge-case-animate:0",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, Shikamaru Nara from Naruto, with black hair in a spiky ponytail, dark eyes, a dark gray short-sleeved shirt over mesh and brown trousers, extending a thin black shadow across the sandy Chunin Exams arena., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:1",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, Edward Elric from Fullmetal Alchemist: Brotherhood, with braided blond hair, golden eyes, a red long coat over black clothing and a metal right arm, pressing his automail palm against the stone floor inside a warehouse., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:2",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, Naruto Uzumaki from Naruto Shippuden, with short spiky blond hair, blue eyes, three whisker marks on each cheek and an orange-and-black outfit beneath a golden chakra cloak with black markings, thrusting a blue Rasengan across a sandy battlefield., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:3",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "anime style animation, cel-shaded, clean linework, vibrant colour, Lelouch Lamperouge from Code Geass, with short layered black hair, a violet right eye, a glowing red Geass sigil in his left eye and a black school uniform with gold trim, activating Geass inside an empty schoolroom., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        }
+      ]
     }
   ]
 }
