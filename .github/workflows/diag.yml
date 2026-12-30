@@ -1,0 +1,10 @@
+name: diag
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          for flag in -4 -6; do echo "== curl $flag"; curl $flag -sS -m 15 -o /dev/null -w "%{http_code} %{remote_ip}\n" "https://api.jikan.moe/v4/anime?q=One%20Piece&limit=1" || true; done
+          echo "== mal page"; curl -4 -sS -m 15 -o /dev/null -w "%{http_code}\n" https://myanimelist.net/ || true
