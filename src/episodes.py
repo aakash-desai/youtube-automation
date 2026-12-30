@@ -11,6 +11,11 @@ counts, so "most watched episode" is not something any API can answer.
 
 Like demand.py this is an extra signal, never a reason to lose a run:
 any failure returns an empty list and the run carries on as before.
+
+Jikan does not answer GitHub's runners at all -- IPv4 times out and IPv6
+is refused, checked from a runner on 30 Dec 2026 -- so in CI this always
+returns nothing, and the script prompt asks the model for a series' most
+famous, highest-rated episodes itself. It still works anywhere else.
 """
 
 import time

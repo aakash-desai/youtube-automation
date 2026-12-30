@@ -180,8 +180,10 @@ def niche_block(niche):
         if niche.get("show"):
             language += (f"\nSERIES: this video is about {niche['show']} and nothing "
                          f"else -- one character or story from {niche['show']} only. "
-                         f"Use the candidates below for what is trending, but stay "
-                         f"inside this series.\n")
+                         f"Base it on one of {niche['show']}'s most famous, "
+                         f"highest-rated and best-loved episodes or moments -- the "
+                         f"ones fans rank at the very top. Use the candidates below "
+                         f"for what is trending, but stay inside this series.\n")
         else:
             language += ("\nSERIES: pick a popular anime that is NOT one of these, "
                          "which have their own turns: " + ", ".join(niche["shows"]) + ".\n")
@@ -455,17 +457,22 @@ RETENTION = """Hold the viewer to the very end:
 CANON = """CHARACTERS -- this replaces any rule above about original or unnamed
 figures in "visual_query": show the REAL characters. In each
 "visual_query", name the character and their series, then spell out their
-canonical design exactly as fans know it -- hair colour and style, eyes,
-scars or marks, outfit, signature weapon or power effect -- for example
+canonical design exactly as fans know it -- age and build, face shape,
+eye shape and usual expression, hair colour and style, scars or marks,
+outfit, signature weapon or power effect. Age, build and face matter
+most: without them the model draws every character as the same young,
+round-faced shonen lead. For example
 "Tanjiro Kamado from Demon Slayer, a boy with dark burgundy hair, a
 forehead scar, hanafuda earrings and a green-and-black checkered haori,
 swinging a black katana trailing swirling blue water". Write a
 character's description IDENTICALLY every time they appear -- the story's
 main character appears in every clip, looking exactly as they do in the
-anime. Set each clip in the series' OWN place, named and described as it
-looks on screen -- "on the grassy deck of the Thousand Sunny under a
-blue sky", "on a Hidden Leaf Village rooftop with the Hokage faces
-behind" -- never a generic background. The goal is a frame that could
+anime. Set each clip in the series' OWN place, named AND described by how
+it looks on screen -- colours, architecture, sky, light: "on the grassy
+deck of the Thousand Sunny under a bright blue sky", "on a Hidden Leaf
+Village rooftop with the carved Hokage faces on the cliff behind". The
+model knows characters far better than places, so a bare place name
+comes out as a generic background. Never a generic background. The goal is a frame that could
 have come straight from the original episode. Still ONE character per
 clip doing ONE thing. 30 to 55 words. Anime characters only -- never a
 real person's likeness."""
