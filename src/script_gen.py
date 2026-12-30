@@ -308,8 +308,9 @@ Set "short_worthy": true on every one."""
 ANIMATED_RULES = """Write exactly {scenes} scenes making ONE short vertical video, about
 {seconds} seconds each.
 
-Each scene is a DIFFERENT item -- a different animal, a different anime
-scene, a different game -- named in its first few words.
+All scenes tell ONE story about ONE subject, in order: the hook, the
+build-up, the turn, the payoff. Each scene is the next beat of that same
+story -- never a different subject, series, film or game.
 
 Each scene's narration must be {words_lo}-{words_hi} words of plain spoken English --
 no more, because each scene's picture is a clip exactly {seconds} seconds
@@ -319,8 +320,9 @@ with no title read first.
 
 Each scene's "visual_query" is a prompt for a short animated clip, and
 each clip is generated independently. Nothing carries from one to the
-next, so never describe a continuing character, a named character, or
-an action that depends on the clip before it.
+next: the story's main figure has to be described in IDENTICAL words in
+every clip or the model draws a different person each time, and no
+action may depend on the clip before it.
 
 Describe exactly ONE subject doing ONE simple thing, and where -- "a
 fluffy orange kitten pouncing on a ball of yarn on a wooden floor".
@@ -331,6 +333,20 @@ no butterfly. Ten to twenty words. No text or logos in the picture.
 Set "short_worthy": false on all of them -- the whole video is the
 Short."""
 
+
+# One story per animated video. Asked for by name in Dec 2026: the
+# four-item mixes jumped between characters and series and did not hold
+# together as a video.
+STORY_FOCUS = """Pick ONE subject from the over-performing list and tell ONE story about it
+across the whole video. For anime that means ONE character from ONE
+series -- for example Zoro from One Piece: the whole video is Zoro's
+story and no other character's. For films, ONE film; for games, ONE game.
+Never compare, rank or list several subjects. Among topics that fit the
+channel, favour a high multiple over a high raw view count.
+
+Choose a story with a real arc -- a turning point, a sacrifice, a
+promise, a defeat that changed them -- not a list of facts. The title
+names the subject and promises the story's payoff."""
 
 # One topic, gone into deeply -- the original format.
 DEEP_FOCUS = """Pick the single strongest theme from the over-performing list and write an
@@ -427,9 +443,10 @@ scars or marks, outfit, signature weapon or power effect -- for example
 "Tanjiro Kamado from Demon Slayer, a boy with dark burgundy hair, a
 forehead scar, hanafuda earrings and a green-and-black checkered haori,
 swinging a black katana trailing swirling blue water". Write a
-character's description IDENTICALLY every time they appear. Still ONE
-character per clip doing ONE thing. 25 to 45 words. Anime characters
-only -- never a real person's likeness."""
+character's description IDENTICALLY every time they appear -- the story's
+main character appears in every clip, looking exactly as they do in the
+anime. Still ONE character per clip doing ONE thing. 25 to 45 words.
+Anime characters only -- never a real person's likeness."""
 
 # A regular mix: one vertical Short of still images, one item per scene.
 MIX_RULES = """Write exactly {scenes} scenes making ONE vertical Short. Each scene is ONE of
@@ -498,7 +515,7 @@ def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
     versus: an animated "who would win" fight between two characters.
     """
     focus = (REEL_FOCUS if reel else VERSUS_FOCUS if versus else
-             MIX_FOCUS if (mix or animated) else DEEP_FOCUS)
+             MIX_FOCUS if mix else STORY_FOCUS if animated else DEEP_FOCUS)
     if reel:
         rules, visuals = REEL_RULES.format(scenes=scenes), ""
     elif mix:
@@ -528,7 +545,7 @@ def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
         evergreen=TIMELY if timely else EVERGREEN,
         focus=focus,
         niche=niche_block(niche) + episodes_block(
-            episodes, count=scenes if (mix or animated) else 1),
+            episodes, count=scenes if mix else 1),
         recent=recent_block(recent_titles),
         visuals=visuals,
         candidates="\n".join(_candidate_line(c) for c in candidates),

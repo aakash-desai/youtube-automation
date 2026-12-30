@@ -234,11 +234,14 @@ views against ~30-150 for the regular ones in the first weeks. One a day,
 not more, so the free GPU budget goes into quality per video.
 `python src/stats.py` (or the `stats` workflow) reruns the numbers.
 
-The animated Shorts are **mixes**: `animate.clips` (4) different items, one
-generated clip each. The regular ones are single-topic (`video.mode:
-shorts`, `script.shorts: 1`): a regular mix over stills (`video.mode: mix`)
-was tried in December 2026 and drew ~30 median views against ~150 for a
-single topic.
+Every video tells **one story about one subject**: an animated Short is
+one anime character's story (that character in every clip, drawn in their
+canonical design), one film or one game, over `animate.clips` (4) clips;
+a regular Short is one topic (`video.mode: shorts`, `script.shorts: 1`).
+Mixes were tried in December 2026 -- several items per video, the anime
+reel, two-character "versus" fights -- and are switched off: regular
+mixes drew ~48 median views, the reel 11 and versus 80, and the
+multi-character anime videos did not hold together as stories.
 
 ### How many
 

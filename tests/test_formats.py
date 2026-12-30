@@ -201,8 +201,19 @@ assert calls["prompts"][0] == f"{style}, scene 0, {quality}", calls["prompts"][0
 print(f"ANIMATED OK    {entry['niche']}, 4 clips at {calls['size'][0]}x{calls['size'][1]}, style + quality on every prompt, synthetic flag set")
 
 # --- 3. reel --------------------------------------------------------------
-reel_at = names.index("anime-reel")
-state = run("animated", fresh_state(animated_done=reel_at))
+# The reel may be weighted out of the rotation; force it so the format
+# stays tested and can be switched back on.
+import yaml as _yaml
+class _OnlyReel:
+    @staticmethod
+    def safe_load(text):
+        c = _yaml.safe_load(text)
+        for niche in c["animate"]["niches"]:
+            niche["weight"] = 1 if niche["name"] == "anime-reel" else 0
+        return c
+main.yaml = _OnlyReel
+state = run("animated", fresh_state())
+main.yaml = _yaml
 up = calls["uploads"][0]
 entry = state["videos"][-1]
 assert entry["format"] == "reel" and entry["niche"] == "anime-reel", entry

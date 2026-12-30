@@ -407,9 +407,9 @@ animate:
       searches: ["anime explained", "anime theory", "anime facts"]
       characters: true
       angle: >-
-        anime and manga -- a series, a character, an arc, a trope, or how
-        the medium is made. Each clip shows one of the real characters
-        doing one thing.
+        one anime character's story -- a turning point, a promise, a
+        defeat or a sacrifice that defined them -- told start to finish
+        with that one character in every clip.
       clip_style: >-
         anime style animation, cel-shaded, clean linework, vibrant colour
 
@@ -429,6 +429,7 @@ animate:
     # A music reel: six original anime-style scenes, each in a different
     # look, cut on the beat of a public-domain track. No narration.
     - name: anime-reel
+      weight: 0                 # 11 views; dropped Dec 2026
       format: reel
       kaggle: {width: 576, height: 1024}   # 6 clips; see kaggle.width
       category_id: "1"
@@ -475,6 +476,7 @@ animate:
     # "What if these two fought?" -- two characters from different
     # series, narrated by name over original anime-style fighters.
     - name: anime-versus
+      weight: 0                 # 80 views, and two characters is not one story
       format: versus
       category_id: "1"
       region: US
