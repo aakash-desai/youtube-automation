@@ -563,6 +563,12 @@ def main():
         rotation = _weighted(anim_niches)
         done = sum(1 for v in state["videos"] if v.get("animated"))
         niche = rotation[done % len(rotation)]
+        # A manual run can name its niche (animate.yml's `niche` input).
+        forced = os.environ.get("YT_NICHE", "").strip()
+        if forced:
+            niche = next((n for n in anim_niches if n["name"] == forced), None)
+            if niche is None:
+                sys.exit(f"YT_NICHE={forced!r} is not in animate.niches")
         use_footage = False
     # A reel is an animated run with music in place of narration; which
     # animated runs are reels is set per entry in animate.niches.

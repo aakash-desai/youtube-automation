@@ -13,6 +13,11 @@ on:
     # Mon/Fri the regular run queues behind it in the shared group.
     - cron: "30 17 * * *"
   workflow_dispatch:
+    inputs:
+      niche:
+        description: "Animated niche to run now (blank = next in rotation)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -79,6 +84,7 @@ jobs:
       - name: Generate the animated Short
         env:
           YT_MODE: animated
+          YT_NICHE: ${{ inputs.niche }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
