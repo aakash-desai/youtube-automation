@@ -28,7 +28,8 @@
     "new-superhero-films-hidden-comic-identities",
     "king-viral-dance-film-glimpse",
     "srk-viral-dance-not-new-film-proof",
-    "anime-battle-tricks-tunnels-carbon-erased-memories"
+    "anime-battle-tricks-tunnels-carbon-erased-memories",
+    "one-piece-zoro-nothing-happened-sacrifice"
   ],
   "videos": [
     {
@@ -4016,6 +4017,57 @@
           "licence": "generated",
           "source": "",
           "query": "anime style animation, cel-shaded, clean linework, vibrant colour, Lelouch Lamperouge from Code Geass, with short layered black hair, a violet right eye, a glowing red Geass sigil in his left eye and a black school uniform with gold trim, activating Geass inside an empty schoolroom., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "niche": "anime",
+      "topic": "one-piece-zoro-nothing-happened-sacrifice",
+      "title": "Zoro Took Luffy's Pain\u2014Then Said Nothing Happened",
+      "titles": [],
+      "long": "duY5KNoRZcY",
+      "animated": true,
+      "episodes": [],
+      "format": "animated",
+      "series": "One Piece",
+      "shorts": [],
+      "images": [
+        {
+          "id": "kaggle:edge-case-animate:0",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "official One Piece TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Roronoa Zoro from One Piece, with short green hair, dark eyes, three left-ear earrings, a bare chest with a diagonal scar, green haramaki, black trousers, and three sheathed swords, standing bloodied in Thriller Bark's ruined courtyard among cracked paving stones and dead trees., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:1",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "official One Piece TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Roronoa Zoro from One Piece, with short green hair, dark eyes, three left-ear earrings, a bare chest with a diagonal scar, green haramaki, black trousers, and three sheathed swords, bowing in Thriller Bark's ruined courtyard among broken masonry beneath the gloomy sky., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:2",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "official One Piece TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Roronoa Zoro from One Piece, with short green hair, dark eyes, three left-ear earrings, a bare chest with a diagonal scar, green haramaki, black trousers, and three sheathed swords, staggering in Thriller Bark's ruined courtyard amid a glowing red haze above cracked stone., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:3",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "official One Piece TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Roronoa Zoro from One Piece, with short green hair, dark eyes, three left-ear earrings, a bare chest with a diagonal scar, green haramaki, black trousers, and three sheathed swords, standing bloodied in Thriller Bark's ruined courtyard with arms folded above bloodstained paving stones., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
           "generated": true,
           "animated": true
         }
