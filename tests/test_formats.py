@@ -120,7 +120,12 @@ main.research.find_topics = lambda key, cfg: [
     {"title": "Trending thing", "channel": "C", "views": 100000, "multiple": 4.0}]
 main.demand.searched_for = lambda seeds, region: []
 main.top_eps.top_episodes = lambda **k: []
-main.script_gen.generate = lambda key, model, prompt, fallbacks=(): script_for(prompt)
+def fake_generate(key, model, prompt, fallbacks=()):
+    calls["prompt"] = prompt
+    return script_for(prompt)
+
+
+main.script_gen.generate = fake_generate
 main._narrate = fake_narrate
 main._scene_image = fake_image
 main.kaggle_clips.generate = fake_kaggle
@@ -136,7 +141,7 @@ main.yt.set_thumbnail = lambda yt, vid, path: calls.setdefault("covers", []).app
 def run(mode, state):
     """One pipeline run in a fresh build dir, against a given state."""
     calls.clear()
-    main.BUILD = WORK / f"build_{mode}_{len(state['videos'])}"
+    main.BUILD = WORK / f"build_{mode}_{len(list(WORK.glob('build_*')))}"
     main.STATE = WORK / "state.json"
     main.STATE.write_text(json.dumps(state))
     if mode == "mix":
@@ -169,6 +174,10 @@ w, h = next((s["width"], s["height"]) for s in v["streams"] if s["codec_type"] =
 assert (w, h) == (1080, 1920) and kinds == {"video", "audio"}, v
 assert up["title"].endswith("#Shorts") and not up["synthetic"], up
 assert state["videos"][-1]["format"] == cfg["video"]["mode"]
+first = cfg["niches"][0]
+if first.get("shows"):
+    assert state["videos"][-1].get("series") == first["shows"][0], state["videos"][-1]
+    assert f"this video is about {first['shows'][0]}" in calls["prompt"], "series not in prompt"
 cover = probe(calls["covers"][0], "stream=width,height")["streams"][0]
 assert (cover["width"], cover["height"]) == (1080, 1920), cover
 # Captions burned in: the finished Short must differ from its caption-free
@@ -188,16 +197,23 @@ assert diff > 2, f"no captions in the Short (band diff {diff:.2f})"
 print(f"REGULAR OK     {cfg['video']['mode']}: 1 vertical Short, {float(v['format']['duration']):.1f}s, narrated, not flagged synthetic")
 
 # --- 2. animated mix (second slot of the weighted rotation) ------------
-state = run("animated", fresh_state(animated_done=1))
+plain = next(i for i, n in enumerate(rotation) if not n.get("format"))
+state = run("animated", fresh_state(animated_done=plain))
 up = calls["uploads"][0]
 assert up["synthetic"], "animated upload not flagged as synthetic media"
 assert len(calls.get("covers", [])) == 1, "animated Short got no cover"
+if cfg["animate"].get("music_bed"):
+    assert "(public domain, CC0)" in up["description"], "music bed not credited"
+    assert up["path"].name == "long_bed.mp4", up["path"]
 assert calls["size"] == (cfg["animate"]["kaggle"]["width"], cfg["animate"]["kaggle"]["height"]), calls["size"]
 entry = state["videos"][-1]
-assert entry["niche"] == names[1] and entry["format"] == "animated", entry
-style = rotation[1]["clip_style"].strip()
+assert entry["niche"] == names[plain] and entry["format"] == "animated", entry
+style = rotation[plain]["clip_style"].strip()
 quality = cfg["animate"]["kaggle"]["quality"].strip()
-assert calls["prompts"][0] == f"{style}, scene 0, {quality}", calls["prompts"][0]
+assert calls["prompts"][0].endswith(f"{style}, scene 0, {quality}"), calls["prompts"][0]
+if rotation[plain].get("characters") and rotation[plain].get("shows"):
+    # Real-character anime asks for the series' own art style first.
+    assert calls["prompts"][0].startswith(f"official {rotation[plain]['shows'][0]} TV anime art style"), calls["prompts"][0]
 print(f"ANIMATED OK    {entry['niche']}, 4 clips at {calls['size'][0]}x{calls['size'][1]}, style + quality on every prompt, synthetic flag set")
 
 # --- 3. reel --------------------------------------------------------------

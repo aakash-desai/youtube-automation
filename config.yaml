@@ -69,8 +69,42 @@ research:
 #                asks for generic props instead and the video ends up
 #                illustrated with measuring tape. Costs ~18 min of extra
 #                run time at the current 2 RPM image quota.
+# `weight` works here as in animate.niches: turns per cycle, 0 drops it.
 niches:
   - name: anime
+    weight: 2
+    # Worked through in order, one series per anime video (regular and
+    # animated share the count); every 5th video is a free pick outside
+    # the list. The owner's priority list, Dec 2026.
+    shows: &anime_shows
+      - One Piece
+      - "Hell's Paradise"
+      - Naruto
+      - Jujutsu Kaisen
+      - Attack on Titan
+      - Sakamoto Days
+      - Hunter x Hunter
+      - Demon Slayer
+      - Shangri-La Frontier
+      - My Hero Academia
+      - Death Note
+      - That Time I Got Reincarnated as a Slime
+      - "Parasyte: The Maxim"
+      - Dragon Ball
+      - Black Clover
+      - Solo Leveling
+      - Tougen Anki
+      - Overgeared
+      - Kaiju No. 8
+      - Bleach
+      - Lord of Mysteries
+      - "Wistoria: Wand and Sword"
+      - "Frieren: Beyond Journey's End"
+      - Kingdom
+      - One Punch Man
+      - Dandadan
+      - Orient
+      - Rurouni Kenshin
     category_id: "1"
     channels: []
     searches: ["anime explained", "best anime", "anime theory"]
@@ -137,6 +171,7 @@ niches:
       watermark, no logos
 
   - name: bollywood
+    weight: 0                   # 11 median views; dropped Dec 2026
     language: hi                # Hindi narration, Hinglish titles
     voice: hi-IN-MadhurNeural
     category_id: "24"           # Entertainment: India files trailers here
@@ -362,6 +397,18 @@ animate:
   # generation on a T4 (8-9 minutes a clip, measured).
   clips: 4
   seconds: 5
+  # A quiet public-domain (CC0) track from reel.tracks under the narration
+  # of every animated video, credited in the description. YouTube's Audio
+  # Library has no API and its licence does not allow re-hosting tracks in
+  # a public repo, so CC0 is what can be automated.
+  music_bed: true
+  # Animated transitions between clips, cycled in order (ffmpeg xfade
+  # names): swirl, circle, slide, white flash, slide up, motion blur.
+  # Timed so no cut moves -- captions, narration and beats stay in sync.
+  # zoomin was tried and dropped: it magnifies the outgoing frame into
+  # visible blocks.
+  transitions: [radial, circleopen, smoothleft, fadewhite, slideup, hblur]
+  transition_seconds: 0.35
 
   # The animated Short's own subjects, used instead of the regular
   # rotation and cycled one per animated post. Same keys as an entry in
@@ -399,7 +446,8 @@ animate:
         baby animal. Warm and light, never sad, never an animal in danger.
 
     - name: anime
-      weight: 2
+      weight: 4                 # took the dropped niches' slots
+      shows: *anime_shows
       category_id: "1"          # Film & Animation
       region: US
       channels: []
@@ -414,6 +462,7 @@ animate:
         anime style animation, cel-shaded, clean linework, vibrant colour
 
     - name: gaming
+      weight: 0                 # 88 views animated; stays as a regular niche
       category_id: "20"         # Gaming
       region: US
       channels: []
@@ -429,17 +478,21 @@ animate:
     # A music reel: six original anime-style scenes, each in a different
     # look, cut on the beat of a public-domain track. No narration.
     - name: anime-reel
-      weight: 0                 # 11 views; dropped Dec 2026
+      # Rebuilt Dec 2026 after 11 views as a mood reel of original
+      # figures: now one listed series' best moments, from its top-rated
+      # episodes, with the real characters.
       format: reel
+      shows: *anime_shows
+      episodes: true
+      characters: true
       kaggle: {width: 576, height: 1024}   # 6 clips; see kaggle.width
       category_id: "1"
       region: US
       channels: []
       searches: ["anime edit", "anime amv", "anime moments"]
-      characters: true
       angle: >-
-        a fast visual reel of famous anime characters from many different
-        series -- action, atmosphere and spectacle, one per clip.
+        one anime series' greatest moments -- the scenes from its
+        highest-rated episodes that fans remember most, one per clip.
       clip_style: >-
         anime style animation, cel-shaded, clean linework, vibrant colour
 
@@ -459,6 +512,7 @@ animate:
         cinematic film still, anamorphic lens, dramatic lighting
 
     - name: bollywood
+      weight: 0                 # dropped Dec 2026; Hindi support kept
       language: hi                # Hindi narration, Hinglish titles
       voice: hi-IN-MadhurNeural
       category_id: "24"

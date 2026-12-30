@@ -534,6 +534,24 @@ pictures should look:
 
 The rotation is currently anime, gaming, movies, bollywood, gaming-tech.
 
+### Anime: one series at a time, drawn like the episode
+
+The anime strands (`anime`, and `anime-reel` in `animate.niches`) share a
+`shows` priority list and work through it in order, one series per video
+-- regular and animated together, so a series never runs twice in a row.
+Every 5th video is a free pick of a popular series outside the list. The
+series' highest-rated MyAnimeList episodes are looked up for each video.
+
+`characters: true` puts the real characters in the clips: named, with
+their canonical design and the series' own locations spelled out, in the
+series' official TV art style, identically in every clip. A reel is one
+series' best moments, one clip per top-rated episode, cut to a CC0 track.
+
+Narrated animated videos also get a quiet CC0 music bed (`music_bed`) and
+animated transitions between clips (`transitions`) that never move a cut.
+YouTube's Audio Library cannot be used: it has no API, and its licence
+does not cover re-hosting tracks in a public repo.
+
 ### Hindi strands: `language` and `voice`
 
 `language: hi` makes a strand Hindi: narration in spoken Hindi

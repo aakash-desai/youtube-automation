@@ -337,6 +337,46 @@ def video_clip(src, out, seconds, width, height, fps, stretch_from=None):
     ])
 
 
+def _duration(path):
+    return float(subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "csv=p=0", str(path)], capture_output=True, text=True,
+        check=True).stdout)
+
+
+def xfade_concat(paths, out, transitions, seconds=0.35):
+    """Join clips with animated transitions -- zoom, swirl, wipes -- without
+    moving any cut.
+
+    xfade overlaps two clips, which would shorten the video and pull every
+    caption and beat out of sync. So each clip but the last holds its final
+    frame for the transition's length (tpad), and each transition starts
+    exactly where the plain cut would have been: the total length and every
+    boundary stay where the narration and the music expect them.
+    """
+    n = len(paths)
+    durations = [_duration(p) for p in paths]
+    parts = []
+    for i in range(n):
+        pad = f",tpad=stop_mode=clone:stop_duration={seconds}" if i < n - 1 else ""
+        parts.append(f"[{i}:v]settb=AVTB{pad}[c{i}]")
+    last, at = "[c0]", 0.0
+    for i in range(1, n):
+        at += durations[i - 1]
+        kind = transitions[(i - 1) % len(transitions)]
+        parts.append(f"{last}[c{i}]xfade=transition={kind}:duration={seconds}"
+                     f":offset={at:.3f}[x{i}]")
+        last = f"[x{i}]"
+    args = ["ffmpeg", "-y"]
+    for p in paths:
+        args += ["-i", str(p)]
+    run(args + [
+        "-filter_complex", ";".join(parts), "-map", last,
+        "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+        "-pix_fmt", "yuv420p", str(out),
+    ])
+
+
 def concat(paths, out, workdir, name):
     """Concatenate same-codec files without re-encoding."""
     listing = Path(workdir) / f"{name}.txt"
@@ -385,6 +425,25 @@ def mux_music(video, music, out, start, seconds, fade=1.5):
         "-map", "0:v", "-map", "1:a", "-t", f"{seconds:.3f}",
         "-af", (f"afade=t=in:st=0:d=0.05,"
                 f"afade=t=out:st={max(seconds - fade, 0):.3f}:d={fade}"),
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", str(out),
+    ])
+
+
+def add_bed(video, music, out, volume=0.12, fade=1.5):
+    """Mix a music bed quietly under a narrated video's own audio.
+
+    0.12 is about 18 dB down: present, never competing with the voice.
+    The bed is looped if the video is longer than the track, faded in and
+    out, and cut at the video's end. Video is stream-copied.
+    """
+    seconds = _duration(video)
+    run([
+        "ffmpeg", "-y", "-i", str(video), "-stream_loop", "-1", "-i", str(music),
+        "-filter_complex", (
+            f"[1:a]volume={volume},afade=t=in:st=0:d={fade},"
+            f"afade=t=out:st={max(seconds - fade, 0):.3f}:d={fade}[bed];"
+            f"[0:a][bed]amix=inputs=2:duration=first:normalize=0[a]"),
+        "-map", "0:v", "-map", "[a]", "-t", f"{seconds:.3f}",
         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", str(out),
     ])
 

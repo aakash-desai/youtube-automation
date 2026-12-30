@@ -30,7 +30,7 @@ def _get(path, **params):
     return response.json().get("data") or []
 
 
-def top_episodes(shows=15, limit=12, covered=()):
+def top_episodes(shows=15, limit=12, covered=(), title=None):
     """Best-scored episodes across the `shows` most popular anime.
 
     Each result is {"key", "anime", "episode", "title", "score"}, best
@@ -47,7 +47,9 @@ def top_episodes(shows=15, limit=12, covered=()):
     """
     covered = set(covered)
     try:
-        popular = _get("top/anime", filter="bypopularity", limit=shows)
+        popular = (_get("anime", q=title, limit=1, order_by="members", sort="desc")
+                   if title else
+                   _get("top/anime", filter="bypopularity", limit=shows))
     except (requests.RequestException, ValueError) as exc:
         print(f"[episodes] could not read the popular list: {exc}")
         return []

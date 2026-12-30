@@ -57,6 +57,13 @@ RIGHTS_REJECTIONS = {
 CREDIT_CHARS = 110
 
 
+def _weighted(niches):
+    """A rotation in which `weight: 2` gives a niche two turns a cycle,
+    interleaved so it never runs twice in a row; `weight: 0` drops it."""
+    rounds = max(n.get("weight", 1) for n in niches)
+    return [n for r in range(rounds) for n in niches if n.get("weight", 1) > r]
+
+
 def _todays_niche(cfg, state):
     """Pick this run's niche, cycling through the configured list.
 
@@ -72,7 +79,7 @@ def _todays_niche(cfg, state):
     # The monthly animated Short has its own niche and must not take a
     # turn: counting it would silently skip one strand every month.
     regular = [v for v in state["videos"] if not v.get("animated")]
-    return niches[len(regular) % len(niches)]
+    return _weighted(niches)[len(regular) % len(_weighted(niches))]
 
 
 def _narrate(scenes, cfg, azure, voice_name=None):
@@ -388,7 +395,18 @@ def _animate_all(scenes, anim_cfg, build_dir, style=""):
     return out
 
 
-def _reel_track(reel_cfg, state, contact=""):
+def _join(clips, out, animated, anim_cfg):
+    """Animated videos get transitions between clips (anim_cfg
+    `transitions`); everything else is a plain stream-copy concat."""
+    kinds = anim_cfg.get("transitions") or []
+    if animated and kinds and len(clips) > 1:
+        render.xfade_concat(clips, out, kinds,
+                            float(anim_cfg.get("transition_seconds", 0.35)))
+    else:
+        render.concat(clips, out, BUILD, "v")
+
+
+def _reel_track(reel_cfg, state, contact="", done=None):
     """This reel's music: the next track in rotation, downloaded.
 
     Fetched before the Kaggle job starts, so a bad URL fails in seconds
@@ -397,7 +415,8 @@ def _reel_track(reel_cfg, state, contact=""):
     tracks = reel_cfg.get("tracks") or []
     if not tracks:
         sys.exit("animate.reel.tracks is empty -- a reel has no music")
-    done = sum(1 for v in state["videos"] if v.get("format") == "reel")
+    if done is None:
+        done = sum(1 for v in state["videos"] if v.get("format") == "reel")
     track = tracks[done % len(tracks)]
     url = f"{reel_cfg['source'].rstrip('/')}/{track['file']}"
     agent = "yt-autopilot/1.0" + (f" (+{contact})" if contact else "")
@@ -541,9 +560,7 @@ def main():
         # Its own rotation, counted on animated posts only. `weight: 2`
         # gives a niche two turns a cycle, interleaved so it never runs
         # twice in a row; `weight: 0` drops it.
-        rounds = max(n.get("weight", 1) for n in anim_niches)
-        rotation = [n for r in range(rounds) for n in anim_niches
-                    if n.get("weight", 1) > r]
+        rotation = _weighted(anim_niches)
         done = sum(1 for v in state["videos"] if v.get("animated"))
         niche = rotation[done % len(rotation)]
         use_footage = False
@@ -579,6 +596,20 @@ def main():
     # about what Indian viewers are looking for.
     searched = demand.searched_for(niche.get("searches") or [], search["region"])
 
+    # A niche with a `shows` list works through it in order, one series
+    # per video, counted across every niche and post that uses the list so
+    # the same series never runs twice in a row. Every 5th video is a free
+    # pick of some other popular series: the list has priority, not a
+    # monopoly.
+    if niche.get("shows"):
+        # Shared by every niche on the list (anime and the reel), so a
+        # reel never repeats the series the last anime video covered.
+        k = sum(1 for v in state["videos"] if "series" in v)
+        shows = niche["shows"]
+        show = None if (k + 1) % 5 == 0 else shows[(k - k // 5) % len(shows)]
+        niche = {**niche, "show": show}
+        print(f"[niche] series: {show or 'free pick outside the list'}")
+
     # Best-rated episodes of popular anime, for a niche that asks. Keys
     # already used are passed in so the same favourite is not picked
     # every run -- that list barely moves week to week.
@@ -586,7 +617,7 @@ def main():
     if niche.get("episodes"):
         covered = [k for v in state["videos"]
                    for k in (v.get("episodes") or [v.get("episode")]) if k]
-        best = top_eps.top_episodes(covered=covered)
+        best = top_eps.top_episodes(covered=covered, title=niche.get("show"))
         for e in best[:3]:
             print(f"[episodes] {e['score']:.2f}  {e['anime']} ep {e['episode']}")
 
@@ -654,6 +685,17 @@ def main():
                "height": cfg["shorts"]["height"],
                "orientation": "portrait",
                "images_per_scene": int(cfg["script"].get("mix_images", 2))}
+    # A quiet CC0 music bed under narrated animated videos. Optional: a
+    # failed download costs the music, never the video.
+    bed = None
+    if animated and not reel and anim_cfg.get("music_bed"):
+        try:
+            bed = _reel_track(
+                reel_cfg, state, (cfg.get("footage") or {}).get("contact", ""),
+                done=sum(1 for v in state["videos"] if v.get("animated")))
+            print(f"[music] bed: {bed[0]['title']}")
+        except Exception as exc:
+            print(f"[music] bed skipped: {str(exc)[:120]}")
     if reel:
         track, music = _reel_track(reel_cfg, state,
                                    (cfg.get("footage") or {}).get("contact", ""))
@@ -688,8 +730,14 @@ def main():
         if niche.get("kaggle"):
             anim_cfg = {**anim_cfg, "kaggle": {**(anim_cfg.get("kaggle") or {}),
                                                **niche["kaggle"]}}
-        anim_clips = _animate_all(scenes, anim_cfg, BUILD,
-                                  style=(niche.get("clip_style") or "").strip())
+        style = (niche.get("clip_style") or "").strip()
+        # A real-character video about a known series asks for that
+        # series' own look, so a clip reads as a frame of the episode
+        # rather than generic anime.
+        if niche.get("characters") and niche.get("show"):
+            style = (f"official {niche['show']} TV anime art style, frame from "
+                     f"the original anime episode, {style}")
+        anim_clips = _animate_all(scenes, anim_cfg, BUILD, style=style)
     if reel:
         # No voice: every scene is one beat-aligned cut. Boundaries are
         # snapped to the frame grid, so per-clip rounding cannot add up
@@ -844,7 +892,7 @@ def main():
 
         if reel:
             total = sum(scene["duration"] for scene in scenes)
-            render.concat(clips, BUILD / "long_mute.mp4", BUILD, "v")
+            _join(clips, BUILD / "long_mute.mp4", animated, anim_cfg)
             long_mp4 = BUILD / "long.mp4"
             render.mux_music(BUILD / "long_mute.mp4", music, long_mp4,
                              beat_start, total)
@@ -858,7 +906,7 @@ def main():
 
             srt = BUILD / "long.srt"
             render.srt_for(segments, srt)
-            render.concat(clips, BUILD / "long_mute.mp4", BUILD, "v")
+            _join(clips, BUILD / "long_mute.mp4", animated, anim_cfg)
             render.concat(waves, BUILD / "long.wav", BUILD, "a")
 
             long_mp4 = BUILD / "long.mp4"
@@ -866,6 +914,10 @@ def main():
                 BUILD / "long_mute.mp4", BUILD / "long.wav", srt, long_mp4,
                 render.style_for(render.LONG_STYLE, niche.get("language"))
             )
+            if bed:
+                with_bed = BUILD / "long_bed.mp4"
+                render.add_bed(long_mp4, bed[1], with_bed)
+                long_mp4 = with_bed
             print(f"[render] long-form {(at + outro_len) / 60:.1f} min")
 
     # 4. Publish the long-form, then the Shorts that point back at it.
@@ -888,6 +940,8 @@ def main():
         # CC0 asks for no credit; giving it anyway costs one line and
         # answers the first comment every music reel gets.
         description += f"\n\nMusic: {track['title']} (public domain, CC0)"
+    elif bed:
+        description += f"\n\nMusic: {bed[0]['title']} (public domain, CC0)"
 
     if not shorts_only:
         title = script["title"]
@@ -1013,6 +1067,7 @@ def main():
         "episodes": [k for k in (script.get("episode_keys") or [])
                      if k in {e["key"] for e in best}],
         "format": "reel" if reel else "versus" if versus else mode,
+        **({"series": niche.get("show")} if niche.get("shows") else {}),
         "shorts": short_ids,
         # Kept so a copyright dispute months from now has evidence.
         "images": used,

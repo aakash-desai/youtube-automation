@@ -176,6 +176,15 @@ def niche_block(niche):
 
     label = niche["name"].replace("-", " ").upper()
     language = HINDI if niche.get("language") == "hi" else ""
+    if niche.get("shows"):
+        if niche.get("show"):
+            language += (f"\nSERIES: this video is about {niche['show']} and nothing "
+                         f"else -- one character or story from {niche['show']} only. "
+                         f"Use the candidates below for what is trending, but stay "
+                         f"inside this series.\n")
+        else:
+            language += ("\nSERIES: pick a popular anime that is NOT one of these, "
+                         "which have their own turns: " + ", ".join(niche["shows"]) + ".\n")
     angle = (niche.get("angle") or "").strip().rstrip(".")
     subject = f" It must be about {angle}." if angle else ""
 
@@ -227,6 +236,11 @@ def episodes_block(episodes, count=1):
             "higher ones:\nwhy fans rate it above every other episode of "
             "its show -- what it does,\nwhat it pays off, why it landed."
             if count <= 1 else
+            # All from one series (a reel of that series' best moments).
+            f"Use {count} of these episodes, one iconic moment from each "
+            "per scene,\npreferring the higher ones -- the moments fans "
+            "remember them for."
+            if len({e["anime"] for e in episodes}) == 1 else
             f"Make this video a mix of {count} of these episodes, one per "
             "scene, preferring\nthe higher ones and never two from the same "
             "show: why fans rate each one\nabove the rest of its show.")
@@ -374,8 +388,11 @@ The title promises the set, for example "3 Anime Episodes Fans Rank Above
 Everything Else" -- in your own words. Never say "number one" or "at
 number three"; just move on to the next item."""
 
-REEL_FOCUS = """Pick the anime theme or mood from the over-performing list that best suits a
-fast, music-driven visual reel."""
+# A reel is one series' greatest moments, by request: built on the
+# episodes MyAnimeList fans rate highest, cut to music.
+REEL_FOCUS = """This reel is ONE series' most iconic moments -- the scenes fans rate and
+remember most, taken from that series' highest-rated episodes listed
+below. Never mix in another series."""
 
 # "What if these two fought?" Asked for by name. The narration names the
 # real characters -- discussing them is commentary -- but the clips are
@@ -445,8 +462,13 @@ forehead scar, hanafuda earrings and a green-and-black checkered haori,
 swinging a black katana trailing swirling blue water". Write a
 character's description IDENTICALLY every time they appear -- the story's
 main character appears in every clip, looking exactly as they do in the
-anime. Still ONE character per clip doing ONE thing. 25 to 45 words.
-Anime characters only -- never a real person's likeness."""
+anime. Set each clip in the series' OWN place, named and described as it
+looks on screen -- "on the grassy deck of the Thousand Sunny under a
+blue sky", "on a Hidden Leaf Village rooftop with the Hokage faces
+behind" -- never a generic background. The goal is a frame that could
+have come straight from the original episode. Still ONE character per
+clip doing ONE thing. 30 to 55 words. Anime characters only -- never a
+real person's likeness."""
 
 # A regular mix: one vertical Short of still images, one item per scene.
 MIX_RULES = """Write exactly {scenes} scenes making ONE vertical Short. Each scene is ONE of
@@ -465,16 +487,15 @@ Set "short_worthy": false on all of them -- the whole video is the Short."""
 REEL_RULES = """This is a music reel, not a narrated video. Write exactly {scenes} scenes and
 leave every "narration" as an empty string "".
 
-Each scene's "visual_query" is a prompt for a short animated clip, in a
-DIFFERENT kind of anime from every other scene: a shonen rooftop battle, a
-quiet pastoral countryside, a neon cyberpunk city at night, a dark fantasy
-duel, a magical transformation, a sports anime moment, and so on. Every
-scene is an ORIGINAL figure or place -- never a named or recognisable
-character, series, studio or logo. One subject doing one dramatic thing,
-and where. Ten to twenty words. No text in the picture.
+Each scene's "visual_query" is a prompt for a short animated clip of ONE
+iconic moment from the series' highest-rated episodes, one moment per
+episode where the list allows, in story order, building to the most
+famous one last. One character doing one dramatic thing, and where. No
+text in the picture.
 
-The title is the reel's theme or mood, under 60 characters. "chapter" can
-be empty. Set "short_worthy": false on all of them."""
+The title names the series and promises its best moments, under 60
+characters. "chapter" can be empty. Set "short_worthy": false on all of
+them."""
 
 
 # The default: a video that is still worth watching in a year, which
@@ -545,7 +566,7 @@ def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
         evergreen=TIMELY if timely else EVERGREEN,
         focus=focus,
         niche=niche_block(niche) + episodes_block(
-            episodes, count=scenes if mix else 1),
+            episodes, count=scenes if (mix or reel) else 1),
         recent=recent_block(recent_titles),
         visuals=visuals,
         candidates="\n".join(_candidate_line(c) for c in candidates),
