@@ -196,7 +196,21 @@ def main():
     # Keeps one module on the GPU at a time -- the VAE is evicted while
     # the transformer runs. This is the thing that makes a 5B video
     # model fit in 15 GiB at all.
-    pipe.enable_model_cpu_offload()
+    if images:
+        # Image-to-video gives every video token its own timestep
+        # embedding, which with the whole 10 GB transformer resident ran a
+        # 576x1024 clip out of memory by 0.3 GiB (31 Dec smoke test).
+        # Block-level offload keeps one transformer block on the card at
+        # a time -- ~9 GiB freed for a couple of minutes' transfers a clip.
+        cuda, cpu = torch.device("cuda"), torch.device("cpu")
+        pipe.transformer.enable_group_offload(
+            onload_device=cuda, offload_device=cpu,
+            offload_type="block_level", num_blocks_per_group=1)
+        pipe.vae.enable_group_offload(
+            onload_device=cuda, offload_device=cpu, offload_type="leaf_level")
+        print("[load] group offload (image-to-video)", flush=True)
+    else:
+        pipe.enable_model_cpu_offload()
 
     # Deliberately not printed before the first clip: cpu_offload moves
     # nothing to the card until a forward pass asks for it, so free VRAM
