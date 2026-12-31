@@ -29,7 +29,8 @@
     "king-viral-dance-film-glimpse",
     "srk-viral-dance-not-new-film-proof",
     "anime-battle-tricks-tunnels-carbon-erased-memories",
-    "one-piece-zoro-nothing-happened-sacrifice"
+    "one-piece-zoro-nothing-happened-sacrifice",
+    "hells-paradise-gabimaru-execution-reason-to-live"
   ],
   "videos": [
     {
@@ -4068,6 +4069,57 @@
           "licence": "generated",
           "source": "",
           "query": "official One Piece TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Roronoa Zoro from One Piece, with short green hair, dark eyes, three left-ear earrings, a bare chest with a diagonal scar, green haramaki, black trousers, and three sheathed swords, standing bloodied in Thriller Bark's ruined courtyard with arms folded above bloodstained paving stones., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "niche": "anime",
+      "topic": "hells-paradise-gabimaru-execution-reason-to-live",
+      "title": "Hell's Paradise: The Sword That Exposed Gabimaru's Reason to Live",
+      "titles": [],
+      "long": "oVw-coatDjI",
+      "animated": true,
+      "episodes": [],
+      "format": "animated",
+      "series": "Hell's Paradise",
+      "shorts": [],
+      "images": [
+        {
+          "id": "kaggle:edge-case-animate:0",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "official Hell's Paradise TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Gabimaru from Hell's Paradise, a lean sixteen-year-old boy with an angular face, narrow golden eyes, a blank expression, spiky white hair, no facial scars, a red high-collared shinobi jacket, gray trousers, and bandaged hands, standing amid flames at the shogunate's execution grounds, beneath a gray sky., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:1",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "official Hell's Paradise TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Gabimaru from Hell's Paradise, a lean sixteen-year-old boy with an angular face, narrow golden eyes, a blank expression, spiky white hair, no facial scars, a red high-collared shinobi jacket, gray trousers, and bandaged hands, recoiling at the shogunate's execution grounds, beside weathered timber platforms under overcast skies., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:2",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "official Hell's Paradise TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Gabimaru from Hell's Paradise, a lean sixteen-year-old boy with an angular face, narrow golden eyes, a blank expression, spiky white hair, no facial scars, a red high-collared shinobi jacket, gray trousers, and bandaged hands, standing inside the shogunate's prison, behind dark wooden bars illuminated by pale daylight., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:3",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "official Hell's Paradise TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Gabimaru from Hell's Paradise, a lean sixteen-year-old boy with an angular face, narrow golden eyes, a blank expression, spiky white hair, no facial scars, a red high-collared shinobi jacket, gray trousers, and bandaged hands, looking upward inside the shogunate's prison, beneath wooden rafters streaked with soft daylight., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
           "generated": true,
           "animated": true
         }
