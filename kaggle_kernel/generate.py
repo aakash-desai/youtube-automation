@@ -79,8 +79,9 @@ PACKAGES = ["diffusers", "transformers", "accelerate", "ftfy",
 def _first_frame(url, width, height):
     """An image URL as an RGB frame of exactly width x height.
 
-    Cropped to cover, centre kept: the character is almost always
-    mid-shot, and the model needs the frame at the clip's own size.
+    Cropped to cover, anchored near the top: a wiki's infobox picture is
+    a tall full-body shot, and a centre crop kept the torso and cut the
+    face -- the model then invented one (31 Dec smoke test).
     """
     import io
     import urllib.request
@@ -88,7 +89,8 @@ def _first_frame(url, width, height):
     req = urllib.request.Request(url, headers={"User-Agent": PARAMS["agent"]})
     with urllib.request.urlopen(req, timeout=60) as r:
         image = Image.open(io.BytesIO(r.read())).convert("RGB")
-    return ImageOps.fit(image, (width, height), Image.LANCZOS)
+    return ImageOps.fit(image, (width, height), Image.LANCZOS,
+                        centering=(0.5, 0.1))
 
 
 def main():
@@ -206,8 +208,10 @@ def main():
         pipe.transformer.enable_group_offload(
             onload_device=cuda, offload_device=cpu,
             offload_type="block_level", num_blocks_per_group=1)
-        pipe.vae.enable_group_offload(
-            onload_device=cuda, offload_device=cpu, offload_type="leaf_level")
+        # The VAE stays on the card: leaf-level offload re-sent every
+        # layer for every decode tile and made one clip take 59 minutes
+        # at a 2.8 GiB peak.
+        pipe.vae.to(cuda)
         print("[load] group offload (image-to-video)", flush=True)
     else:
         pipe.enable_model_cpu_offload()

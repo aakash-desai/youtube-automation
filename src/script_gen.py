@@ -484,8 +484,11 @@ OFFICIAL = """PICTURES: this video uses the series' official anime screenshots a
 panels. Give every scene a "character": the full name of the ONE
 character it shows, exactly as the series' wiki titles them (e.g.
 "Roronoa Zoro", "Satoru Gojo"). Mostly the story's main character; name
-another only when the scene is about them. "visual_query" is still
-required, as a fallback."""
+another only when the scene is about them. In an animated video each
+clip starts from an official screenshot of that character, so its
+"visual_query" describes what happens from there: the motion and the
+camera, with the character's face staying in view and no one else
+stepping in."""
 
 # A regular mix: one vertical Short of still images, one item per scene.
 MIX_RULES = """Write exactly {scenes} scenes making ONE vertical Short. Each scene is ONE of
