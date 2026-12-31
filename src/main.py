@@ -17,6 +17,7 @@ import animate
 import footage
 import images
 import kaggle_clips
+import official_images
 import render
 import research
 import script_gen
@@ -132,6 +133,47 @@ def _narrate(scenes, cfg, azure, voice_name=None):
 SHOTS = ("wide establishing shot", "medium shot", "close-up detail")
 
 
+def _official(niche, scenes, build, per, agent, video=False):
+    """The series' own anime and manga images for every scene, or {}.
+
+    By request, anime videos show the real characters rather than
+    generated look-alikes. An animated video uses them as each clip's
+    first frame (`video`: anime screenshots first, since a colour frame
+    animates better than a manga panel). Each scene names its character; a character's
+    pictures are fetched once and dealt out across their scenes without
+    repeats. All-or-nothing: if any scene comes up empty, the caller
+    generates the whole video instead, so one video never mixes the two.
+    """
+    wiki = (niche.get("wikis") or {}).get(niche.get("show") or "")
+    if not (niche.get("official_images") and wiki):
+        return {}
+    pool, out = {}, {}
+    for i, scene in enumerate(scenes):
+        who = (scene.get("character") or "").strip()
+        if not who:
+            return {}
+        if who not in pool:
+            pool[who] = official_images.find(niche["show"], who, agent,
+                                             want=12, override=wiki)
+            if video:
+                pool[who].sort(key=lambda f: f["kind"] != "anime")
+        paths = []
+        while pool[who] and len(paths) < per:
+            image = pool[who].pop(0)
+            path = build / f"off{i:02d}_{len(paths)}.img"
+            try:
+                official_images.download(image["url"], path, agent)
+            except Exception as exc:
+                print(f"[official] {image['title']}: {str(exc)[:80]}")
+                continue
+            paths.append((path, image))
+        if not paths:
+            print(f"[official] no images for {who!r} -- generating instead")
+            return {}
+        out[i] = paths
+    return out
+
+
 def _scene_image(i, scene, out, vid, azure, image_api, used_ids, shot=None):
     """One scene's picture: generated if Azure is configured, else stock.
 
@@ -200,7 +242,7 @@ def _set_short_thumbnail(youtube, video_id, text, clip, channel):
     """
     try:
         still = BUILD / f"cover_{video_id}.png"
-        render.frame(clip, still, at=2.5)
+        render.frame(clip, still, at=min(2.5, render._duration(clip) / 2))
         cover = BUILD / f"cover_{video_id}.jpg"
         render.thumbnail(still, cover, text, channel, BUILD, vertical=True)
         if not yt.wait_processed(youtube, video_id):
@@ -332,7 +374,7 @@ def _hashtags(tags, limit=HASHTAG_LIMIT):
     return " ".join(out)
 
 
-def _animate_all(scenes, anim_cfg, build_dir, style=""):
+def _animate_all(scenes, anim_cfg, build_dir, style="", images=None):
     """Every animated clip for the run, as {scene index: (path, source)}.
 
     Batched rather than generated inside the scene loop because Kaggle
@@ -343,6 +385,9 @@ def _animate_all(scenes, anim_cfg, build_dir, style=""):
 
     A short return is normal. A clip that fails is simply absent, and
     the caller falls back to a generated still for that scene.
+
+    `images`, one URL per scene, makes Kaggle animate each clip from that
+    picture instead of from text alone.
     """
     provider = (anim_cfg.get("provider") or "replicate").lower()
     # A video model draws what it is told, in whatever look it defaults
@@ -364,7 +409,9 @@ def _animate_all(scenes, anim_cfg, build_dir, style=""):
              "width": int(kag["width"]), "height": int(kag["height"]),
              "seconds": int(anim_cfg.get("seconds", 5)),
              "fps": int(kag["fps"]), "steps": int(kag["steps"]),
-             "guidance": float(kag.get("guidance", 5.0))},
+             "guidance": float(kag.get("guidance", 5.0)),
+             **({"images": images, "agent": official_images.AGENT}
+                if images else {})},
             kag["owner"], kag["slug"], build_dir / "kaggle",
             build_dir / "kernel", kag.get("machine", "NvidiaTeslaT4"),
             int(kag.get("timeout_minutes", 120)),
@@ -682,7 +729,7 @@ def main():
 
     # 2. Narration for the whole run, then imagery scene by scene.
     vid = cfg["video"]
-    anim_clips = {}
+    anim_clips, official = {}, {}
     clip_seconds = float(anim_cfg.get("seconds", 5))
     if mix:
         # A regular mix is a single vertical Short of stills, one item
@@ -743,7 +790,18 @@ def main():
         if niche.get("characters") and niche.get("show"):
             style = (f"official {niche['show']} TV anime art style, frame from "
                      f"the original anime episode, {style}")
-        anim_clips = _animate_all(scenes, anim_cfg, BUILD, style=style)
+        # By request, a real video rather than stills: the series' own
+        # screenshot of the character is each clip's first frame, and the
+        # model animates it from there. A clip that fails falls back to
+        # that same picture with camera motion.
+        official = _official(niche, scenes, BUILD, 1, official_images.AGENT,
+                             video=True)
+        images = None
+        if official:
+            images = [official[i][0][1]["url"] for i in range(len(scenes))]
+            print(f"[official] {len(images)} clips start from official images")
+        anim_clips = _animate_all(scenes, anim_cfg, BUILD, style=style,
+                                  images=images)
     if reel:
         # No voice: every scene is one beat-aligned cut. Boundaries are
         # snapped to the frame grid, so per-clip rounding cannot add up
@@ -788,6 +846,9 @@ def main():
     # One still held for 25 seconds reads as a slideshow however good the
     # picture is. Cutting every 8 or so seconds is what holds attention.
     per_scene = max(1, int(vid.get("images_per_scene", 1)))
+    if not animated:
+        official = _official(niche, scenes, BUILD, per_scene,
+                             official_images.AGENT)
 
     used_images, used = set(), []
     for i, scene in enumerate(scenes):
@@ -809,7 +870,20 @@ def main():
                 render.video_clip(src, clip, span,
                                   vid["width"], vid["height"], vid["fps"],
                                   stretch_from=clip_seconds)
+                if i in official:
+                    picture = {**picture, "credit": f"{niche['show']} official "
+                               f"artwork via {niche['wikis'][niche['show']]}.fandom.com"}
                 print(f"[scene {i:02d}] animated clip")
+            elif i in official:
+                src, image = official[i][k % len(official[i])]
+                render.poster_clip(src, clip, span,
+                                   vid["width"], vid["height"], vid["fps"],
+                                   motion=shot_no)
+                wiki = niche["wikis"][niche["show"]]
+                picture = {"id": f"official:{image['url']}", "poster": True,
+                           "credit": f"{niche['show']} official artwork via "
+                                     f"{wiki}.fandom.com"}
+                print(f"[scene {i:02d}] official {image['kind']}: {image['title']}")
 
             # Real footage next: it moves. A generated still is on-topic
             # but static, so it is the fallback rather than the default.
@@ -841,7 +915,8 @@ def main():
 
             used_images.add(picture["id"])
             used.append(picture)
-            scene["sources"].append({"path": src, "footage": bool(picture.get("footage"))})
+            scene["sources"].append({"path": src, "footage": bool(picture.get("footage")),
+                                     "poster": bool(picture.get("poster"))})
             scene["clips"].append(clip)
 
         shots = used[-per_scene:]
@@ -956,7 +1031,7 @@ def main():
         long_id = yt.upload(
             youtube, long_mp4, title, description,
             script["tags"], privacy, upload_category,
-            synthetic=animated,
+            synthetic=animated and bool(anim_clips),
         )
         print(f"[upload] {'reel' if reel else 'animated short' if animated else 'mix short' if mix else 'long-form'} "
               f"https://youtu.be/{long_id}")
@@ -992,7 +1067,7 @@ def main():
                     cfg["shorts"]["width"], cfg["shorts"]["height"], vid["fps"],
                 )
             else:
-                render.still_clip(
+                (render.poster_clip if source.get("poster") else render.still_clip)(
                     source["path"], piece, span,
                     cfg["shorts"]["width"], cfg["shorts"]["height"], vid["fps"],
                     motion=i * len(scene["sources"]) + k,

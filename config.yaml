@@ -76,6 +76,39 @@ niches:
     # Worked through in order, one series per anime video (regular and
     # animated share the count); every 5th video is a free pick outside
     # the list. The owner's priority list, Dec 2026.
+    # Official anime and manga images from each series' Fandom wiki
+    # (src/official_images.py), by request. Subdomains checked from a
+    # runner on 31 Dec 2026; a series missing here falls back to
+    # generated clips (Shangri-La Frontier has no wiki).
+    official_images: true
+    wikis: &anime_wikis
+      One Piece: onepiece
+      Hell's Paradise: jigokuraku
+      Naruto: naruto
+      Jujutsu Kaisen: jujutsu-kaisen
+      Attack on Titan: attackontitan
+      Sakamoto Days: sakamoto-days
+      Hunter x Hunter: hunterxhunter
+      Demon Slayer: demonslayer
+      My Hero Academia: myheroacademia
+      Death Note: deathnote
+      That Time I Got Reincarnated as a Slime: tensura
+      "Parasyte: The Maxim": parasyte
+      Dragon Ball: dragonball
+      Black Clover: blackclover
+      Solo Leveling: solo-leveling
+      Tougen Anki: tougen-anki
+      Overgeared: overgeared
+      "Kaiju No. 8": kaiju-no-8
+      Bleach: bleach
+      Lord of Mysteries: lordofthemysteries
+      "Wistoria: Wand and Sword": wistoria
+      "Frieren: Beyond Journey's End": frieren
+      Kingdom: kingdom
+      One Punch Man: onepunchman
+      Dandadan: dandadan
+      Orient: orient
+      Rurouni Kenshin: kenshin
     shows: &anime_shows
       - One Piece
       - "Hell's Paradise"
@@ -448,6 +481,8 @@ animate:
     - name: anime
       weight: 4                 # took the dropped niches' slots
       shows: *anime_shows
+      official_images: true
+      wikis: *anime_wikis
       category_id: "1"          # Film & Animation
       region: US
       channels: []
@@ -483,6 +518,8 @@ animate:
       # episodes, with the real characters.
       format: reel
       shows: *anime_shows
+      official_images: true
+      wikis: *anime_wikis
       episodes: true
       characters: true
       kaggle: {width: 576, height: 1024}   # 6 clips; see kaggle.width

@@ -36,6 +36,11 @@ PARAMS = {
     "guidance": 3.5,
     "negative": "blurry, low quality, watermark, text, caption, logo, "
                 "distorted face, extra limbs, static image",
+    # Optional, one image URL per prompt: each clip starts from that
+    # picture (image-to-video) instead of from text alone. Used for the
+    # series' official screenshots, so the character keeps their face.
+    "images": [],
+    "agent": "yt-autopilot/1.0 (+https://github.com/aakash-desai/youtube-automation)",
 }
 
 import gc
@@ -69,6 +74,21 @@ MIN_LUMA = 6.0
 
 PACKAGES = ["diffusers", "transformers", "accelerate", "ftfy",
             "imageio", "imageio-ffmpeg"]
+
+
+def _first_frame(url, width, height):
+    """An image URL as an RGB frame of exactly width x height.
+
+    Cropped to cover, centre kept: the character is almost always
+    mid-shot, and the model needs the frame at the clip's own size.
+    """
+    import io
+    import urllib.request
+    from PIL import Image, ImageOps
+    req = urllib.request.Request(url, headers={"User-Agent": PARAMS["agent"]})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        image = Image.open(io.BytesIO(r.read())).convert("RGB")
+    return ImageOps.fit(image, (width, height), Image.LANCZOS)
 
 
 def main():
@@ -151,7 +171,23 @@ def main():
             model_id, subfolder="vae", dtype=torch.float32)
     # `dtype`, not `torch_dtype`: diffusers deprecated the old name and
     # removes it at 1.0, and nothing here pins a diffusers version.
-    pipe = DiffusionPipeline.from_pretrained(model_id, dtype=dtype, **parts)
+    images = PARAMS.get("images") or []
+    pipe = None
+    if images:
+        # TI2V-5B does text and image-to-video with one set of weights;
+        # the image-to-video pipeline class is what takes the picture.
+        # If it will not load, text-only clips beat no clips.
+        try:
+            from diffusers import WanImageToVideoPipeline
+            pipe = WanImageToVideoPipeline.from_pretrained(
+                model_id, dtype=dtype, **parts)
+            print("[load] image-to-video pipeline", flush=True)
+        except Exception as exc:
+            print(f"[load] image-to-video failed, text only: {exc}"[:300],
+                  flush=True)
+            images = []
+    if pipe is None:
+        pipe = DiffusionPipeline.from_pretrained(model_id, dtype=dtype, **parts)
     for trick in ("enable_tiling", "enable_slicing"):
         if hasattr(pipe.vae, trick):
             getattr(pipe.vae, trick)()
@@ -195,8 +231,14 @@ def main():
         entry = {"index": i, "prompt": prompt}
         broke_at.clear()
         try:
+            extra = {}
+            if images:
+                extra["image"] = _first_frame(images[i], int(PARAMS["width"]),
+                                              int(PARAMS["height"]))
+                entry["image"] = images[i]
             # Embeddings, not words: the text encoder no longer exists.
             result = pipe(
+                **extra,
                 prompt_embeds=embedded[i][0],
                 negative_prompt_embeds=embedded[i][1],
                 width=int(PARAMS["width"]),

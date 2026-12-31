@@ -228,6 +228,31 @@ def thumbnail(src, out, text, channel="", workdir=".", vertical=False):
     ])
 
 
+def poster_clip(src, out, seconds, width, height, fps, motion=0):
+    """An official image of any shape as a moving clip.
+
+    A 16:9 anime screenshot or a tall manga panel is fitted over a
+    blurred, darkened copy of itself, then given the same slow Ken Burns
+    motion as any still. Covering the frame instead would cut most of a
+    landscape screenshot away.
+    """
+    framed = Path(out).with_suffix(".png")
+    run([
+        "ffmpeg", "-y", "-i", str(src), "-filter_complex", (
+            f"[0:v]split=2[bg][fg];"
+            f"[bg]scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},boxblur=24:2,eq=brightness=-0.15[blur];"
+            # Up to 1.8x wider than the frame, centre kept: a 16:9
+            # screenshot fitted whole would fill a third of a vertical
+            # frame, and the character is almost always mid-shot.
+            f"[fg]scale={int(width * 1.8)}:{height}:force_original_aspect_ratio="
+            f"decrease:flags=lanczos,crop=w=min(iw\\,{width}):h=ih[img];"
+            f"[blur][img]overlay=(W-w)/2:(H-h)/2"),
+        "-frames:v", "1", str(framed),
+    ])
+    still_clip(framed, out, seconds, width, height, fps, motion)
+
+
 def still_clip(src, out, seconds, width, height, fps, motion=0):
     """Animate a still into a clip of exactly `seconds` (Ken Burns).
 

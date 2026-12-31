@@ -84,7 +84,8 @@ Return ONLY this JSON, no markdown fence:
   "episode_keys": ["only if a top-episode list was given"],
   "scenes": [
     {{"narration": "...", "visual_query": "...", "chapter": "...",
-     "title": "only in Shorts mode", "short_worthy": false}}
+     "title": "only in Shorts mode", "character": "only for anime series",
+     "short_worthy": false}}
   ]
 }}"""
 
@@ -477,6 +478,15 @@ have come straight from the original episode. Still ONE character per
 clip doing ONE thing. 30 to 55 words. Anime characters only -- never a
 real person's likeness."""
 
+# The pictures come from the series' own wiki (official_images.py), so
+# the model only has to say whose picture each scene needs.
+OFFICIAL = """PICTURES: this video uses the series' official anime screenshots and manga
+panels. Give every scene a "character": the full name of the ONE
+character it shows, exactly as the series' wiki titles them (e.g.
+"Roronoa Zoro", "Satoru Gojo"). Mostly the story's main character; name
+another only when the scene is about them. "visual_query" is still
+required, as a fallback."""
+
 # A regular mix: one vertical Short of still images, one item per scene.
 MIX_RULES = """Write exactly {scenes} scenes making ONE vertical Short. Each scene is ONE of
 the different items: name it in the first few words, then give the single
@@ -568,6 +578,8 @@ def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
         rules += "\n\n" + RETENTION
     if animated and (niche or {}).get("characters"):
         rules += "\n\n" + CANON
+    if (niche or {}).get("official_images") and (niche or {}).get("show"):
+        rules += "\n\n" + OFFICIAL
     return PROMPT.format(
         format_rules=rules,
         evergreen=TIMELY if timely else EVERGREEN,

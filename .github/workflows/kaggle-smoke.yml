@@ -30,6 +30,9 @@ on:
       prompt:
         description: "What to generate"
         default: "a paper boat drifting down a rain-filled gutter at night"
+      character:
+        description: "Optional 'Show|Character' (e.g. One Piece|Roronoa Zoro): start the clip from that character's official wiki image"
+        default: ""
 
 permissions:
   contents: read
@@ -75,6 +78,7 @@ jobs:
           HEIGHT: ${{ inputs.height }}
           PROMPT: ${{ inputs.prompt }}
           GUIDANCE: ${{ inputs.guidance }}
+          CHARACTER: ${{ inputs.character }}
         run: |
           python - <<'PY'
           import json, os, sys
@@ -82,8 +86,10 @@ jobs:
           import yaml
           sys.path.insert(0, "src")
           import kaggle_clips
+          import official_images
 
-          kag = yaml.safe_load(open("config.yaml"))["animate"]["kaggle"]
+          config = yaml.safe_load(open("config.yaml"))
+          kag = config["animate"]["kaggle"]
           out = Path("smoke_out")
           # Defaults are 256x448 at 6 steps: whether output is black, or
           # whether loading fits in RAM, does not depend on resolution.
@@ -94,6 +100,16 @@ jobs:
                     "seconds": int(os.environ["SECONDS_"]), "fps": int(kag["fps"]),
                     "steps": int(os.environ["STEPS"]),
                     "guidance": float(os.environ["GUIDANCE"])}
+          if os.environ.get("CHARACTER"):
+              show, who = os.environ["CHARACTER"].split("|", 1)
+              wiki = config["niches"][0]["wikis"][show]
+              found = official_images.find(show, who, official_images.AGENT,
+                                           override=wiki)
+              found.sort(key=lambda f: f["kind"] != "anime")
+              if not found:
+                  sys.exit(f"no wiki images for {who} on {wiki}.fandom.com")
+              print(f"first frame: {found[0]['title']} {found[0]['url']}")
+              params.update(images=[found[0]["url"]], agent=official_images.AGENT)
           failed = None
           try:
               kaggle_clips.generate(params, kag["owner"], "edge-case-smoke", out,

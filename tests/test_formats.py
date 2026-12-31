@@ -79,7 +79,8 @@ def script_for(prompt):
             "tags": ["anime", "test"], "thumbnail_text": "x", "thumbnail_visual": "x",
             "episode_keys": [],
             "scenes": [{"narration": "" if reel else "One short sentence about an item here.",
-                        "visual_query": f"scene {k}", "chapter": "", "short_worthy": False}
+                        "visual_query": f"scene {k}", "chapter": "", "short_worthy": False,
+                        "character": "Roronoa Zoro"}
                        for k in range(n)]}
 
 
@@ -98,6 +99,7 @@ def fake_image(i, scene, src, vid, azure, image_api, used, shot=None):
 def fake_kaggle(params, owner, slug, out_dir, workdir, machine, timeout):
     calls["prompts"] = params["prompts"]
     calls["size"] = (params["width"], params["height"])
+    calls["images"] = params.get("images")
     return {i: FIX / f"clip{i}.mp4" for i in range(len(params["prompts"]))}
 
 
@@ -125,6 +127,14 @@ def fake_generate(key, model, prompt, fallbacks=()):
     return script_for(prompt)
 
 
+# No wiki images unless a test hands some out, so the other formats
+# exercise the generated fallback.
+OFFICIAL = []
+main.official_images.find = lambda show, who, agent, want=8, override=None: [
+    {"url": f"https://{override}.fandom.com/{k}.png", "title": f"File:{who} {k}.png",
+     "kind": "anime", "width": 1920, "height": 1080} for k in range(len(OFFICIAL))]
+main.official_images.download = lambda url, out, agent: shutil.copy(
+    OFFICIAL[int(url.rsplit("/", 1)[1].split(".")[0]) % len(OFFICIAL)], out)
 main.script_gen.generate = fake_generate
 main._narrate = fake_narrate
 main._scene_image = fake_image
@@ -215,6 +225,24 @@ if rotation[plain].get("characters") and rotation[plain].get("shows"):
     # Real-character anime asks for the series' own art style first.
     assert calls["prompts"][0].startswith(f"official {rotation[plain]['shows'][0]} TV anime art style"), calls["prompts"][0]
 print(f"ANIMATED OK    {entry['niche']}, 4 clips at {calls['size'][0]}x{calls['size'][1]}, style + quality on every prompt, synthetic flag set")
+
+# --- 2b. the same anime video with the series' official images --------
+if rotation[plain].get("official_images"):
+    ff("-f", "lavfi", "-i", "testsrc2=s=1920x1080", "-frames:v", "1", str(FIX / "wide.png"))
+    OFFICIAL[:] = [FIX / "wide.png"] * 12
+    state = run("animated", fresh_state(animated_done=plain))
+    OFFICIAL.clear()
+    up = calls["uploads"][0]
+    imgs = calls.get("images") or []
+    assert len(imgs) == 4 and all("fandom.com" in u for u in imgs), imgs
+    assert len(set(imgs)) == 4, f"an image was reused: {imgs}"
+    assert up["synthetic"], "animated clips not flagged as synthetic media"
+    show = state["videos"][-1]["series"]
+    assert f"{show} official artwork via {rotation[plain]['wikis'][show]}.fandom.com" in up["description"], up["description"]
+    assert "Roronoa Zoro" in calls["prompt"] or '"character"' in calls["prompt"], "prompt does not ask for characters"
+    w, h = (probe(up["path"], "stream=width,height")["streams"][0][k] for k in ("width", "height"))
+    assert (w, h) == (cfg["shorts"]["width"], cfg["shorts"]["height"]) or (w, h) == (cfg["animate"]["kaggle"]["width"], cfg["animate"]["kaggle"]["height"]), (w, h)
+    print(f"OFFICIAL OK    {show}: 4 clips animated from 4 different wiki images, credited, {w}x{h}")
 
 # --- 3. reel --------------------------------------------------------------
 # The reel may be weighted out of the rotation; force it so the format

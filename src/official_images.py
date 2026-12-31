@@ -15,6 +15,7 @@ import re
 import requests
 
 TIMEOUT = 20
+AGENT = "yt-autopilot/1.0 (+https://github.com/aakash-desai/youtube-automation)"
 # Files on a character page that are never a picture of the character.
 SKIP = re.compile(r"icon|symbol|flag|logo|signature|jolly|emblem|sticker|"
                   r"chibi|map|kanji|card|sprite|portrait_frame|\.svg|\.gif",
@@ -50,12 +51,15 @@ def find(show, character, agent, want=8, override=None):
                         srsearch=character, srlimit=1)["query"]["search"]
             if not hits:
                 continue
-            page = hits[0]["title"]
-            files = _api(sub, agent, action="query", titles=page,
-                         prop="images", imlimit=200)
+            page = hits[0]["title"].split("/")[0]
+            # Many wikis keep most pictures on a /Gallery subpage.
+            files = _api(sub, agent, action="query",
+                         titles=f"{page}|{page}/Gallery",
+                         prop="images", imlimit=500)
             pages = files["query"]["pages"].values()
-            names = [i["title"] for p in pages for i in p.get("images", [])
-                     if not SKIP.search(i["title"])]
+            names = list(dict.fromkeys(
+                i["title"] for p in pages for i in p.get("images", [])
+                if not SKIP.search(i["title"])))
             if not names:
                 continue
             found = []

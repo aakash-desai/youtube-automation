@@ -547,6 +547,18 @@ their canonical design and the series' own locations spelled out, in the
 series' official TV art style, identically in every clip. A reel is one
 series' best moments, one clip per top-rated episode, cut to a CC0 track.
 
+`official_images: true` (with the `wikis` map of series to Fandom
+subdomain) uses the characters' real pictures. The script names the
+character in each scene; `src/official_images.py` pulls that character's
+anime screenshots and manga panels from the series' Fandom wiki. In
+animated videos each screenshot is the first frame of a Kaggle
+image-to-video clip, so the character keeps their real face and moves.
+Regular Shorts show the pictures with camera motion. A clip that fails
+falls back to its picture with camera motion. A series with no wiki, or a
+character with no pictures, falls back to text-only clips. The images
+belong to the series' rights holders and are credited in the description.
+Test one with `kaggle-smoke` (`character: One Piece|Roronoa Zoro`).
+
 Narrated animated videos also get a quiet CC0 music bed (`music_bed`) and
 animated transitions between clips (`transitions`) that never move a cut.
 YouTube's Audio Library cannot be used: it has no API, and its licence
