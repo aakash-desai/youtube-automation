@@ -386,8 +386,8 @@ def _animate_all(scenes, anim_cfg, build_dir, style="", images=None):
     A short return is normal. A clip that fails is simply absent, and
     the caller falls back to a generated still for that scene.
 
-    `images`, one URL per scene, makes Kaggle animate each clip from that
-    picture instead of from text alone.
+    `images`, one base64 JPEG per scene (render.first_frame), makes
+    Kaggle animate each clip from that picture instead of from text alone.
     """
     provider = (anim_cfg.get("provider") or "replicate").lower()
     # A video model draws what it is told, in whatever look it defaults
@@ -410,8 +410,7 @@ def _animate_all(scenes, anim_cfg, build_dir, style="", images=None):
              "seconds": int(anim_cfg.get("seconds", 5)),
              "fps": int(kag["fps"]), "steps": int(kag["steps"]),
              "guidance": float(kag.get("guidance", 5.0)),
-             **({"images": images, "agent": official_images.AGENT}
-                if images else {})},
+             **({"frames": images} if images else {})},
             kag["owner"], kag["slug"], build_dir / "kaggle",
             build_dir / "kernel", kag.get("machine", "NvidiaTeslaT4"),
             int(kag.get("timeout_minutes", 120)),
@@ -798,7 +797,10 @@ def main():
                              video=True)
         images = None
         if official:
-            images = [official[i][0][1]["url"] for i in range(len(scenes))]
+            kag = anim_cfg.get("kaggle") or {}
+            images = [render.first_frame(official[i][0][0], BUILD / f"first{i:02d}.jpg",
+                                         int(kag["width"]), int(kag["height"]))
+                      for i in range(len(scenes))]
             print(f"[official] {len(images)} clips start from official images")
         anim_clips = _animate_all(scenes, anim_cfg, BUILD, style=style,
                                   images=images)

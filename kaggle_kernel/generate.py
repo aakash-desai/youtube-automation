@@ -36,11 +36,12 @@ PARAMS = {
     "guidance": 3.5,
     "negative": "blurry, low quality, watermark, text, caption, logo, "
                 "distorted face, extra limbs, static image",
-    # Optional, one image URL per prompt: each clip starts from that
-    # picture (image-to-video) instead of from text alone. Used for the
-    # series' official screenshots, so the character keeps their face.
-    "images": [],
-    "agent": "yt-autopilot/1.0 (+https://github.com/aakash-desai/youtube-automation)",
+    # Optional, one base64 JPEG per prompt, already cropped to the clip's
+    # size: each clip starts from that picture (image-to-video) instead
+    # of from text alone. Used for the series' official screenshots, so
+    # the character keeps their face. Sent inline rather than as URLs
+    # because the wiki's image CDN answered Kaggle with 403.
+    "frames": [],
 }
 
 import gc
@@ -76,21 +77,17 @@ PACKAGES = ["diffusers", "transformers", "accelerate", "ftfy",
             "imageio", "imageio-ffmpeg"]
 
 
-def _first_frame(url, width, height):
-    """An image URL as an RGB frame of exactly width x height.
+def _first_frame(data, width, height):
+    """A base64 JPEG as an RGB frame of exactly width x height.
 
-    Cropped to cover, anchored near the top: a wiki's infobox picture is
-    a tall full-body shot, and a centre crop kept the torso and cut the
-    face -- the model then invented one (31 Dec smoke test).
+    The caller crops it already (render.first_frame); the fit here only
+    guards against a size mismatch.
     """
+    import base64
     import io
-    import urllib.request
     from PIL import Image, ImageOps
-    req = urllib.request.Request(url, headers={"User-Agent": PARAMS["agent"]})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        image = Image.open(io.BytesIO(r.read())).convert("RGB")
-    return ImageOps.fit(image, (width, height), Image.LANCZOS,
-                        centering=(0.5, 0.1))
+    image = Image.open(io.BytesIO(base64.b64decode(data))).convert("RGB")
+    return ImageOps.fit(image, (width, height), Image.LANCZOS)
 
 
 def main():
@@ -173,7 +170,7 @@ def main():
             model_id, subfolder="vae", dtype=torch.float32)
     # `dtype`, not `torch_dtype`: diffusers deprecated the old name and
     # removes it at 1.0, and nothing here pins a diffusers version.
-    images = PARAMS.get("images") or []
+    images = PARAMS.get("frames") or []
     pipe = None
     if images:
         # TI2V-5B does text and image-to-video with one set of weights;
@@ -253,7 +250,7 @@ def main():
             if images:
                 extra["image"] = _first_frame(images[i], int(PARAMS["width"]),
                                               int(PARAMS["height"]))
-                entry["image"] = images[i]
+                entry["image"] = True
             # Embeddings, not words: the text encoder no longer exists.
             result = pipe(
                 **extra,

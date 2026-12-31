@@ -1,5 +1,6 @@
 """Assemble scenes into a finished video with ffmpeg."""
 
+import base64
 import subprocess
 from pathlib import Path
 
@@ -226,6 +227,25 @@ def thumbnail(src, out, text, channel="", workdir=".", vertical=False):
         "-vf", ",".join(layers),
         "-frames:v", "1", "-q:v", "3", str(out),
     ])
+
+
+def first_frame(src, out, width, height):
+    """An official picture as an image-to-video start frame, base64 JPEG.
+
+    Kept near the face: a wiki's infobox picture is a tall full-body
+    shot, and fitting it whole left a face too small for the model to
+    hold, while a centre crop cut it off entirely and the model invented
+    one (31 Dec smoke tests). A picture much taller than wide is cut to
+    its top 60% -- head to waist -- before the cover crop.
+    """
+    run([
+        "ffmpeg", "-y", "-i", str(src), "-vf", (
+            "crop=w=iw:h=if(gt(ih\\,1.3*iw)\\,ih*0.6\\,ih):x=0:y=0,"
+            f"scale={width}:{height}:force_original_aspect_ratio=increase"
+            f":flags=lanczos,crop={width}:{height}"),
+        "-frames:v", "1", "-q:v", "2", str(out),
+    ])
+    return base64.b64encode(Path(out).read_bytes()).decode()
 
 
 def poster_clip(src, out, seconds, width, height, fps, motion=0):

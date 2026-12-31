@@ -109,7 +109,14 @@ jobs:
               if not found:
                   sys.exit(f"no wiki images for {who} on {wiki}.fandom.com")
               print(f"first frame: {found[0]['title']} {found[0]['url']}")
-              params.update(images=[found[0]["url"]], agent=official_images.AGENT)
+              import render
+              out.mkdir(parents=True, exist_ok=True)
+              src = official_images.download(found[0]["url"], Path("first.img"),
+                                             official_images.AGENT)
+              # Kept in the artifact so the frame the model started from
+              # can be compared with the clip.
+              params["frames"] = [render.first_frame(
+                  src, out / "first_frame.jpg", params["width"], params["height"])]
           failed = None
           try:
               kaggle_clips.generate(params, kag["owner"], "edge-case-smoke", out,

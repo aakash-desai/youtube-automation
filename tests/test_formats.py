@@ -99,7 +99,7 @@ def fake_image(i, scene, src, vid, azure, image_api, used, shot=None):
 def fake_kaggle(params, owner, slug, out_dir, workdir, machine, timeout):
     calls["prompts"] = params["prompts"]
     calls["size"] = (params["width"], params["height"])
-    calls["images"] = params.get("images")
+    calls["frames"] = params.get("frames")
     return {i: FIX / f"clip{i}.mp4" for i in range(len(params["prompts"]))}
 
 
@@ -133,8 +133,12 @@ OFFICIAL = []
 main.official_images.find = lambda show, who, agent, want=8, override=None: [
     {"url": f"https://{override}.fandom.com/{k}.png", "title": f"File:{who} {k}.png",
      "kind": "anime", "width": 1920, "height": 1080} for k in range(len(OFFICIAL))]
-main.official_images.download = lambda url, out, agent: shutil.copy(
-    OFFICIAL[int(url.rsplit("/", 1)[1].split(".")[0]) % len(OFFICIAL)], out)
+def fake_download(url, out, agent):
+    calls.setdefault("downloads", []).append(url)
+    shutil.copy(OFFICIAL[int(url.rsplit("/", 1)[1].split(".")[0]) % len(OFFICIAL)], out)
+
+
+main.official_images.download = fake_download
 main.script_gen.generate = fake_generate
 main._narrate = fake_narrate
 main._scene_image = fake_image
@@ -233,9 +237,12 @@ if rotation[plain].get("official_images"):
     state = run("animated", fresh_state(animated_done=plain))
     OFFICIAL.clear()
     up = calls["uploads"][0]
-    imgs = calls.get("images") or []
-    assert len(imgs) == 4 and all("fandom.com" in u for u in imgs), imgs
-    assert len(set(imgs)) == 4, f"an image was reused: {imgs}"
+    frames = calls.get("frames") or []
+    assert len(frames) == 4, len(frames)
+    first = main.BUILD / "first00.jpg"
+    size = probe(first, "stream=width,height")["streams"][0]
+    assert (size["width"], size["height"]) == (cfg["animate"]["kaggle"]["width"], cfg["animate"]["kaggle"]["height"]), size
+    assert len(set(calls["downloads"])) == 4, f"an image was reused: {calls['downloads']}"
     assert up["synthetic"], "animated clips not flagged as synthetic media"
     show = state["videos"][-1]["series"]
     assert f"{show} official artwork via {rotation[plain]['wikis'][show]}.fandom.com" in up["description"], up["description"]
