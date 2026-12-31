@@ -53,6 +53,9 @@ jobs:
       # clean install fails with ModuleNotFoundError before doing anything.
       - run: pip install -q kaggle six pyyaml
 
+      # render.first_frame crops the character input's picture with ffmpeg.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
       # The CLI rejected a non-empty secret. A token pasted with a trailing
       # newline or space looks right in the UI and fails auth, so it is
       # stripped into the token file the CLI also reads. Only the token's
