@@ -1,0 +1,31 @@
+name: diag
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - run: |
+          mkdir -p out
+          python - <<'PY'
+          import sys; sys.path.insert(0, "src")
+          from pathlib import Path
+          import official_images as oi
+          agent = "yt-autopilot/1.0 (+https://github.com/aakash-desai/youtube-automation)"
+          for show, who in [("One Piece", "Roronoa Zoro"), ("Hell's Paradise", "Gabimaru"), ("Jujutsu Kaisen", "Satoru Gojo"), ("Naruto", "Naruto Uzumaki"), ("Demon Slayer", "Tanjiro Kamado")]:
+              imgs = oi.find(show, who, agent, want=6)
+              for k, f in enumerate(imgs):
+                  print(f"  {f['kind']:6} {f['width']}x{f['height']}  {f['title']}")
+                  if k < 3:
+                      try: oi.download(f["url"], Path("out") / f"{who.split()[-1]}_{k}.img", agent)
+                      except Exception as e: print("   dl fail", e)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official
+          path: out/
