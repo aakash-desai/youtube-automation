@@ -374,7 +374,7 @@ def _hashtags(tags, limit=HASHTAG_LIMIT):
     return " ".join(out)
 
 
-def _animate_all(scenes, anim_cfg, build_dir, style="", images=None):
+def _animate_all(scenes, anim_cfg, build_dir, style="", frames=None):
     """Every animated clip for the run, as {scene index: (path, source)}.
 
     Batched rather than generated inside the scene loop because Kaggle
@@ -386,7 +386,7 @@ def _animate_all(scenes, anim_cfg, build_dir, style="", images=None):
     A short return is normal. A clip that fails is simply absent, and
     the caller falls back to a generated still for that scene.
 
-    `images`, one base64 JPEG per scene (render.first_frame), makes
+    `frames`, one base64 JPEG per scene (render.first_frame), makes
     Kaggle animate each clip from that picture instead of from text alone.
     """
     provider = (anim_cfg.get("provider") or "replicate").lower()
@@ -410,7 +410,7 @@ def _animate_all(scenes, anim_cfg, build_dir, style="", images=None):
              "seconds": int(anim_cfg.get("seconds", 5)),
              "fps": int(kag["fps"]), "steps": int(kag["steps"]),
              "guidance": float(kag.get("guidance", 5.0)),
-             **({"frames": images} if images else {})},
+             **({"frames": frames} if frames else {})},
             kag["owner"], kag["slug"], build_dir / "kaggle",
             build_dir / "kernel", kag.get("machine", "NvidiaTeslaT4"),
             int(kag.get("timeout_minutes", 120)),
@@ -795,15 +795,15 @@ def main():
         # that same picture with camera motion.
         official = _official(niche, scenes, BUILD, 1, official_images.AGENT,
                              video=True)
-        images = None
+        frames = None
         if official:
             kag = anim_cfg.get("kaggle") or {}
-            images = [render.first_frame(official[i][0][0], BUILD / f"first{i:02d}.jpg",
+            frames = [render.first_frame(official[i][0][0], BUILD / f"first{i:02d}.jpg",
                                          int(kag["width"]), int(kag["height"]))
                       for i in range(len(scenes))]
-            print(f"[official] {len(images)} clips start from official images")
+            print(f"[official] {len(frames)} clips start from official images")
         anim_clips = _animate_all(scenes, anim_cfg, BUILD, style=style,
-                                  images=images)
+                                  frames=frames)
     if reel:
         # No voice: every scene is one beat-aligned cut. Boundaries are
         # snapped to the frame grid, so per-clip rounding cannot add up

@@ -32,6 +32,17 @@ for name in ("AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_KEY", "AZURE_SPEECH_KEY"):
 
 import main  # noqa: E402
 
+# A local variable named like an imported module hides that module for
+# the whole function: `images = None` in main() broke images.client() on
+# a path this test does not reach (31 Dec run 53050618224).
+import ast  # noqa: E402
+_tree = ast.parse((ROOT / "src" / "main.py").read_text(encoding="utf-8"))
+_mods = {a.asname or a.name.split(".")[0] for n in _tree.body
+         if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names}
+_shadow = [(n.id, n.lineno) for n in ast.walk(_tree)
+           if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and n.id in _mods]
+assert not _shadow, f"main.py assigns to imported module names: {_shadow}"
+
 WORK = Path(tempfile.mkdtemp(prefix="ytfmt_"))
 FIX = WORK / "fixtures"
 FIX.mkdir()
