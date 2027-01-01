@@ -30,7 +30,8 @@
     "srk-viral-dance-not-new-film-proof",
     "anime-battle-tricks-tunnels-carbon-erased-memories",
     "one-piece-zoro-nothing-happened-sacrifice",
-    "hells-paradise-gabimaru-execution-reason-to-live"
+    "hells-paradise-gabimaru-execution-reason-to-live",
+    "spider-man-4-needle-claim-human-vulnerability"
   ],
   "videos": [
     {
@@ -4120,6 +4121,56 @@
           "licence": "generated",
           "source": "",
           "query": "official Hell's Paradise TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Gabimaru from Hell's Paradise, a lean sixteen-year-old boy with an angular face, narrow golden eyes, a blank expression, spiky white hair, no facial scars, a red high-collared shinobi jacket, gray trousers, and bandaged hands, looking upward inside the shogunate's prison, beneath wooden rafters streaked with soft daylight., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        }
+      ]
+    },
+    {
+      "date": "2027-01-01",
+      "niche": "movies",
+      "topic": "spider-man-4-needle-claim-human-vulnerability",
+      "title": "Spider-Man 4's Viral Needle Claim Misses Peter's Real Weakness",
+      "titles": [],
+      "long": "ON6rWSnA2q8",
+      "animated": true,
+      "episodes": [],
+      "format": "animated",
+      "shorts": [],
+      "images": [
+        {
+          "id": "kaggle:edge-case-animate:0",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film still, anamorphic lens, dramatic lighting, A weary adult in a plain gray coat standing on a rain-soaked rooftop at night., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:1",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film still, anamorphic lens, dramatic lighting, A weary adult in a plain gray coat kneeling in an empty alley at night., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:2",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film still, anamorphic lens, dramatic lighting, A weary adult in a plain gray coat pausing beneath a flickering streetlight at night., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:3",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "cinematic film still, anamorphic lens, dramatic lighting, A weary adult in a plain gray coat walking along a deserted city bridge at dawn., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
           "generated": true,
           "animated": true
         }
