@@ -36,7 +36,12 @@ def _api(sub, agent, **params):
                      params={"format": "json", **params},
                      headers={"User-Agent": agent}, timeout=TIMEOUT)
     r.raise_for_status()
-    return r.json()
+    data = r.json()
+    # MediaWiki reports a bad request as 200 with an "error" object and
+    # no "query"; say what it was instead of a bare KeyError.
+    if "error" in data:
+        raise ValueError(f"api error: {data['error'].get('info', data['error'])}")
+    return data
 
 
 def find(show, character, agent, want=8, override=None):

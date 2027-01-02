@@ -1,0 +1,32 @@
+name: diag
+# TEMPORARY: checks official_images.find from a runner. Delete after use.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pyyaml
+      - run: |
+          python - <<'PY'
+          import sys, yaml, requests
+          sys.path.insert(0, "src")
+          import official_images as o
+          wikis = yaml.safe_load(open("config.yaml"))["niches"][0]["wikis"]
+          for show, who in [("Naruto", "Naruto Uzumaki"), ("One Piece", "Roronoa Zoro"),
+                            ("Jujutsu Kaisen", "Satoru Gojo"), ("Demon Slayer", "Tanjiro Kamado"),
+                            ("Hell's Paradise", "Gabimaru"), ("Bleach", "Ichigo Kurosaki")]:
+              sub = wikis[show]
+              for titles in (f"{who}", f"{who}|{who}/Gallery"):
+                  r = requests.get(f"https://{sub}.fandom.com/api.php", params={"format": "json",
+                      "action": "query", "titles": titles, "prop": "images", "imlimit": 500},
+                      headers={"User-Agent": o.AGENT}, timeout=20).json()
+                  print(show, repr(titles), "->", list(r), str(r.get("error") or {k: len(v.get("images", [])) for k, v in r.get("query", {}).get("pages", {}).items()})[:200])
+              found = o.find(show, who, o.AGENT, want=60, override=sub)
+              print("  find:", len(found), [f["title"] for f in found[:3]])
+          PY
