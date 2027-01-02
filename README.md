@@ -226,10 +226,12 @@ for a run and look at the result before letting it publish again.
 
 ## The schedule
 
-**Nine Shorts a week: one animated every day, plus two regular.**
-`animate.yml` fires at 17:30 UTC and lands near 21:00 UTC once the Kaggle
-render is done; `publish.yml` adds one single-topic regular Short on
-Monday and Friday at 20:20 UTC. The animated Shorts had a median of ~400
+**Seven Shorts and one long video a week.** `animate.yml` makes one
+animated Short Sunday to Thursday, firing at 17:30 UTC and landing near
+21:00 UTC once the Kaggle render is done; `publish.yml` adds one
+single-topic regular Short on Monday and Friday at 20:20 UTC; and
+`weekly.yml` makes the weekly long anime video (below) on Friday and
+Saturday, in the GPU time the two skipped animated Shorts would use. The animated Shorts had a median of ~400
 views against ~30-150 for the regular ones in the first weeks. One a day,
 not more, so the free GPU budget goes into quality per video.
 `python src/stats.py` (or the `stats` workflow) reruns the numbers.
@@ -242,6 +244,30 @@ Mixes were tried in December 2026 -- several items per video, the anime
 reel, two-character "versus" fights -- and are switched off: regular
 mixes drew ~48 median views, the reel 11 and versus 80, and the
 multi-character anime videos did not hold together as stories.
+
+### The weekly long video
+
+One 10-12 minute, 16:9 **character deep dive** a week (`src/weekly.py`,
+`weekly` in config.yaml): one character's story from one series, walked
+through in order with the analysis at each turning point -- what the
+anime essay channels near the top of median views do, and not a recap,
+which keeps it clear of YouTube's "inauthentic content" rule. The series
+rotates through the anime list. 8-15 minutes is where anime analysis
+videos sit and where engagement peaks
+([OverseerOS](https://www.overseeros.com/blog/youtube-video-length-study),
+[faceless.my](https://faceless.my/niches/faceless-anime-channel/)), and
+past 8 minutes allows mid-roll ads.
+
+Its ~12 animated clips take ~7 hours on Kaggle, longer than a GitHub job
+may run, so it is two jobs: **Friday** (`weekly.py start`) writes the
+22-scene script, fetches the official pictures and starts the Kaggle
+kernel (`edge-case-weekly`, image-to-video at 1024x576) without waiting,
+leaving the plan in `weekly/pending.json`; **Saturday** (`weekly.py
+finish`) collects the clips, narrates, and builds each scene from its
+clip plus official screenshots and manga panels with camera motion
+(~7 s a shot), joined with transitions, captions, chapters, a CC0 music
+bed and a cover from the series' own art. A clip that failed or is late
+is replaced by pictures; nothing else waits on Kaggle.
 
 ### How many
 

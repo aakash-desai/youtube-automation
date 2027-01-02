@@ -103,23 +103,29 @@ def _stage(workdir, params, owner, slug, machine):
     return workdir
 
 
-def generate(params, owner, slug, out_dir, workdir,
-             machine="NvidiaTeslaT4", timeout_minutes=120):
-    """Run the kernel and return the clips it produced, in prompt order.
+def push(params, owner, slug, workdir, machine="NvidiaTeslaT4"):
+    """Start the kernel and return its ref without waiting for it.
+
+    The weekly video's clips take longer than a GitHub job may run, so
+    one job pushes them and a later one collects them.
+    """
+    ref = f"{owner}/{slug}"
+    params = {"negative": NEGATIVE, **params}
+    _stage(Path(workdir), params, owner, slug, machine)
+    print(f"[kaggle] pushing {ref} ({len(params['prompts'])} clips, "
+          f"{machine})")
+    print(f"[kaggle] {_kaggle('kernels', 'push', '-p', str(workdir))}")
+    return ref
+
+
+def collect(ref, out_dir, timeout_minutes, expected):
+    """Wait for a pushed kernel, then return its clips in prompt order.
 
     Returns {prompt_index: Path}. Short of the number asked for is a
     normal outcome, not an error: a clip that fails or comes back black
     is left out so the caller falls back to a still for that scene.
     """
-    ref = f"{owner}/{slug}"
-    out_dir, workdir = Path(out_dir), Path(workdir)
-    params = {"negative": NEGATIVE, **params}
-    _stage(workdir, params, owner, slug, machine)
-
-    print(f"[kaggle] pushing {ref} ({len(params['prompts'])} clips, "
-          f"{machine})")
-    print(f"[kaggle] {_kaggle('kernels', 'push', '-p', str(workdir))}")
-
+    out_dir = Path(out_dir)
     deadline = time.monotonic() + timeout_minutes * 60
     status, waited = "queued", 0
     while status in RUNNING:
@@ -161,7 +167,7 @@ def generate(params, owner, slug, out_dir, workdir,
     for path in sorted(out_dir.glob("clip*.mp4")):
         index = int(re.search(r"clip(\d+)", path.name).group(1))
         clips[index] = path
-    print(f"[kaggle] {len(clips)}/{len(params['prompts'])} clips retrieved")
+    print(f"[kaggle] {len(clips)}/{expected} clips retrieved")
     if not clips:
         raise RuntimeError(f"{ref} finished as {status!r} and produced "
                            "no usable clips")
@@ -171,3 +177,10 @@ def generate(params, owner, slug, out_dir, workdir,
 def available():
     """Whether the CLI is installed. The token is checked by the CLI."""
     return shutil.which("kaggle") is not None
+
+
+def generate(params, owner, slug, out_dir, workdir,
+             machine="NvidiaTeslaT4", timeout_minutes=120):
+    """Run the kernel and return the clips it produced, in prompt order."""
+    ref = push(params, owner, slug, workdir, machine)
+    return collect(ref, out_dir, timeout_minutes, len(params["prompts"]))

@@ -11,7 +11,9 @@ on:
     # Fired well ahead of the ~21:00 UTC (4pm US Eastern) landing slot,
     # because a run at 704x1280 takes ~3h20m (a reel ~2h30m). On
     # Mon/Fri the regular run queues behind it in the shared group.
-    - cron: "30 17 * * *"
+    # Sunday to Thursday only: Friday and Saturday's GPU time goes to
+    # the weekly long video (weekly.yml), by request.
+    - cron: "30 17 * * 0-4"
   workflow_dispatch:
     inputs:
       niche:

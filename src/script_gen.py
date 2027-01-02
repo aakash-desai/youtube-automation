@@ -544,20 +544,62 @@ cannot see in the list. If you are not certain, frame it as what the
 trailer suggests or what fans expect, or leave it out."""
 
 
+# The weekly long-form video: one character's story, 10-12 minutes. Built
+# for what the anime essay channels that top median views do: analysis a
+# fan has not heard before, not a plot summary -- which is also what keeps
+# it clear of YouTube's "inauthentic content" rule on mass-produced video.
+WEEKLY_FOCUS = """This is the channel's weekly long video: a CHARACTER DEEP DIVE, 10 to 12
+minutes, about ONE character from the series named above -- pick the
+character from that series whose story fans care about most and that
+this channel has not covered yet. The whole video stays on that one
+character and that one series.
+
+It is analysis, not a recap. Walk through the character's story in
+order, but at every turning point say WHY it matters: what it reveals
+about them, what it cost them, how it changes what comes after. A fan
+who has seen every episode should still learn something or see it
+differently."""
+
+WEEKLY_RULES = """Write exactly {scenes} scenes, in this order: the hook (who they are and the
+question the video answers), where they came from, the turning points
+of their story in order, their defining fights or moments, the people
+who shaped them, and finally what the character means -- the payoff
+that answers the opening question.
+
+Each scene's narration is 65-80 words of plain spoken English -- no stage
+directions, no "welcome back", no asking for likes or subscribes. The
+first sentence of scene 1 gives a reason to stay: a surprising claim,
+real stakes, or the question the ending answers. Around the middle,
+tease what the final scene reveals. Every scene adds something new.
+
+Facts must be canon. Name arcs, places, techniques and other characters
+exactly as the series does. Never invent an episode or chapter number,
+a quote, or an event you are not sure of -- leave it out instead.
+Open scene 1 with one short line warning of spoilers.
+
+Each scene's "chapter" names its part of the story, so the chapter list
+reads as the character's timeline. "description" here is 3-4 sentences.
+Set "short_worthy" to false everywhere."""
+
+
 def build_prompt(candidates, covered, scenes, shorts, searched=(), niche=None,
                  illustrated=False, recent_titles=(), shorts_only=False,
                  animated=False, clip_seconds=5, timely=False, episodes=(),
-                 mix=False, reel=False, versus=False):
+                 mix=False, reel=False, versus=False, weekly=False):
     """The prompt, independent of which provider will answer it.
 
     mix: one vertical Short of several different items over stills.
     animated: the same, over generated video clips.
     reel: generated anime clips cut to music, no narration.
     versus: an animated "who would win" fight between two characters.
+    weekly: the weekly long-form character deep dive.
     """
     focus = (REEL_FOCUS if reel else VERSUS_FOCUS if versus else
              MIX_FOCUS if mix else STORY_FOCUS if animated else DEEP_FOCUS)
-    if reel:
+    if weekly:
+        focus = WEEKLY_FOCUS
+        rules, visuals = WEEKLY_RULES.format(scenes=scenes), ""
+    elif reel:
         rules, visuals = REEL_RULES.format(scenes=scenes), ""
     elif mix:
         rules = MIX_RULES.format(scenes=scenes)

@@ -1,0 +1,115 @@
+name: weekly
+
+# The weekly long-form anime video (src/weekly.py), by request: one
+# 10-12 minute character deep dive a week. Its ~12 animated clips take
+# about 7 hours on Kaggle -- longer than a GitHub job may run -- so
+# Friday's run writes the script and starts them, and Saturday's
+# collects them and builds and uploads the video. The daily animated
+# Shorts skip those two days (animate.yml) to leave the GPU time free.
+on:
+  schedule:
+    - cron: "0 9 * * 5"     # Friday: start
+    - cron: "0 9 * * 6"     # Saturday: finish
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "start or finish"
+        required: true
+        default: "start"
+
+permissions:
+  contents: write
+
+# Shares the group with the other publishing workflows: they all write
+# state/published.json.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    # finish waits up to weekly.wait_minutes (240) for Kaggle, then
+    # renders about 100 shots; GitHub's ceiling is 360.
+    timeout-minutes: 345
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Which phase
+        id: phase
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            phase="${{ inputs.phase }}"
+          elif [ "${{ github.event.schedule }}" = "0 9 * * 5" ]; then
+            phase=start
+          else
+            phase=finish
+          fi
+          echo "phase=$phase" >> "$GITHUB_OUTPUT"
+          echo "phase: $phase"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ffmpeg and fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-core
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt kaggle six
+
+      - name: Cache Piper voice
+        uses: actions/cache@v4
+        with:
+          path: voices
+          key: piper-${{ hashFiles('config.yaml') }}
+
+      - name: Run the phase
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_KEY: ${{ secrets.AZURE_OPENAI_KEY }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: python src/weekly.py ${{ steps.phase.outputs.phase }}
+
+      - name: Commit the plan
+        if: steps.phase.outputs.phase == 'start'
+        run: |
+          git config user.name  "yt-autopilot"
+          git config user.email "yt-autopilot@users.noreply.github.com"
+          git add weekly/pending.json
+          git commit -m "weekly: started $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
+
+      - name: Record what was published
+        if: steps.phase.outputs.phase == 'finish'
+        run: |
+          git config user.name  "yt-autopilot"
+          git config user.email "yt-autopilot@users.noreply.github.com"
+          python src/record_state.py "weekly: $(date -u +%Y-%m-%d)"
+          # record_state resets to main, which brings the plan back.
+          git rm -q weekly/pending.json
+          git commit -m "weekly: finished $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
+
+      - name: Keep the render
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-${{ github.run_id }}
+          path: |
+            build/long*.mp4
+            build/long.srt
+          retention-days: 7
+          if-no-files-found: ignore

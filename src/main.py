@@ -79,7 +79,8 @@ def _todays_niche(cfg, state):
                 "searches": []}
     # The monthly animated Short has its own niche and must not take a
     # turn: counting it would silently skip one strand every month.
-    regular = [v for v in state["videos"] if not v.get("animated")]
+    regular = [v for v in state["videos"]
+               if not v.get("animated") and v.get("format") != "weekly"]
     return _weighted(niches)[len(regular) % len(_weighted(niches))]
 
 
@@ -569,6 +570,25 @@ def _report_rejections(youtube, state):
     return problems
 
 
+def _write_script(cfg, azure, prompt):
+    """The script from Azure when configured, else Gemini's free tier."""
+    az_endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT")
+    az_key = os.environ.get("AZURE_OPENAI_KEY")
+    if az_endpoint and az_key and (azure.get("openai") or {}).get("chat_deployment"):
+        try:
+            script = script_gen.generate_azure(
+                az_endpoint, az_key, azure["openai"]["chat_deployment"], prompt
+            )
+            print(f"[script] azure {azure['openai']['chat_deployment']}")
+            return script
+        except Exception as exc:
+            print(f"[script] azure failed ({str(exc)[:160]}); falling back to gemini")
+    return script_gen.generate(
+        need("GEMINI_API_KEY"), cfg["script"]["model"], prompt,
+        cfg["script"].get("fallback_models") or (),
+    )
+
+
 def main():
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
     state = load_state()
@@ -704,21 +724,7 @@ def main():
     az_endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT")
     az_key = os.environ.get("AZURE_OPENAI_KEY")
 
-    script = None
-    if az_endpoint and az_key and (azure.get("openai") or {}).get("chat_deployment"):
-        try:
-            script = script_gen.generate_azure(
-                az_endpoint, az_key, azure["openai"]["chat_deployment"], prompt
-            )
-            print(f"[script] azure {azure['openai']['chat_deployment']}")
-        except Exception as exc:
-            print(f"[script] azure failed ({str(exc)[:160]}); falling back to gemini")
-
-    if script is None:
-        script = script_gen.generate(
-            need("GEMINI_API_KEY"), cfg["script"]["model"], prompt,
-            cfg["script"].get("fallback_models") or (),
-        )
+    script = _write_script(cfg, azure, prompt)
     scenes = script["scenes"]
     if shorts_only:
         # Each scene is an upload here; a model that writes one extra

@@ -709,7 +709,7 @@ upload:
 
     {chapters}
 
-    A new Short every day.
+    New Shorts most days, and a full anime deep dive every Saturday.
 
     {hashtags}
 
@@ -717,3 +717,23 @@ upload:
 
   # Used only when description_template is empty.
   footer: ""
+
+# The weekly long-form anime video (src/weekly.py, weekly.yml), by
+# request: a 10-12 minute character deep dive, one series a week from
+# the anime list. 8-15 minutes is where anime analysis and lore videos
+# sit and where engagement peaks (Jan 2027 check); past 8 minutes also
+# allows mid-roll ads. 22 scenes x ~30s of narration.
+weekly:
+  niche: anime            # shows, wikis and voice come from this niche
+  scenes: 22
+  images_per_scene: 4     # official screenshots/panels, ~7s each
+  shot_seconds: 7
+  # Image-to-video clips spread through the video, first and last scene
+  # included. ~33 min each at 1024x576 on the T4, so 12 is ~7 hours --
+  # the GPU time of the two daily Shorts skipped on Fri/Sat.
+  clips: 12
+  slug: edge-case-weekly  # its own kernel, so it never touches the daily one
+  wait_minutes: 240       # Saturday's wait for Friday's clips, if late
+  kaggle:
+    width: 1024
+    height: 576
