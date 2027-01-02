@@ -31,7 +31,8 @@
     "anime-battle-tricks-tunnels-carbon-erased-memories",
     "one-piece-zoro-nothing-happened-sacrifice",
     "hells-paradise-gabimaru-execution-reason-to-live",
-    "spider-man-4-needle-claim-human-vulnerability"
+    "spider-man-4-needle-claim-human-vulnerability",
+    "naruto-spares-nagato-villagers-revived"
   ],
   "videos": [
     {
@@ -4171,6 +4172,57 @@
           "licence": "generated",
           "source": "",
           "query": "cinematic film still, anamorphic lens, dramatic lighting, A weary adult in a plain gray coat walking along a deserted city bridge at dawn., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "niche": "anime",
+      "topic": "naruto-spares-nagato-villagers-revived",
+      "title": "Naruto Chose Mercy\u2014and the Dead Came Back",
+      "titles": [],
+      "long": "lNSoFvAl0nM",
+      "animated": true,
+      "episodes": [],
+      "format": "animated",
+      "series": "Naruto",
+      "shorts": [],
+      "images": [
+        {
+          "id": "kaggle:edge-case-animate:0",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "official Naruto TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Naruto Uzumaki from Naruto Shippuden, a sixteen-year-old lean boy with an angular face, determined blue eyes, spiky blond hair, three whisker marks per cheek, black forehead protector, and orange-and-black jumpsuit, clenches his fist in Hidden Leaf Village's dusty crater beneath shattered rooftops and pale daylight; camera approaches his visible face., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:1",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "official Naruto TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Naruto Uzumaki from Naruto Shippuden, a sixteen-year-old lean boy with an angular face, determined blue eyes, spiky blond hair, three whisker marks per cheek, black forehead protector, and orange-and-black jumpsuit, tightens his jaw inside Nagato's paper-tree hideout, surrounded by layered white paper walls and dim light; camera holds his face., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:2",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "official Naruto TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Naruto Uzumaki from Naruto Shippuden, a sixteen-year-old lean boy with an angular face, determined blue eyes, spiky blond hair, three whisker marks per cheek, black forehead protector, and orange-and-black jumpsuit, slowly raises his chin inside Nagato's paper-tree hideout, its layered white walls softly lit; camera stays on his face., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
+          "generated": true,
+          "animated": true
+        },
+        {
+          "id": "kaggle:edge-case-animate:3",
+          "credit": "",
+          "licence": "generated",
+          "source": "",
+          "query": "official Naruto TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Naruto Uzumaki from Naruto Shippuden, a sixteen-year-old lean boy with an angular face, determined blue eyes, spiky blond hair, three whisker marks per cheek, black forehead protector, and orange-and-black jumpsuit, smiles faintly amid Hidden Leaf Village's broken timber and dusty rubble under warm daylight; camera moves toward his face., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
           "generated": true,
           "animated": true
         }
