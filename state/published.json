@@ -32,7 +32,8 @@
     "one-piece-zoro-nothing-happened-sacrifice",
     "hells-paradise-gabimaru-execution-reason-to-live",
     "spider-man-4-needle-claim-human-vulnerability",
-    "naruto-spares-nagato-villagers-revived"
+    "naruto-spares-nagato-villagers-revived",
+    "jujutsu-kaisen-yuji-mahito-im-you-predator-reversal"
   ],
   "videos": [
     {
@@ -4225,6 +4226,40 @@
           "query": "official Naruto TV anime art style, frame from the original anime episode, anime style animation, cel-shaded, clean linework, vibrant colour, Naruto Uzumaki from Naruto Shippuden, a sixteen-year-old lean boy with an angular face, determined blue eyes, spiky blond hair, three whisker marks per cheek, black forehead protector, and orange-and-black jumpsuit, smiles faintly amid Hidden Leaf Village's broken timber and dusty rubble under warm daylight; camera moves toward his face., masterpiece, best quality, highly detailed, sharp focus, smooth natural motion, cinematic lighting",
           "generated": true,
           "animated": true
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "niche": "anime",
+      "topic": "jujutsu-kaisen-yuji-mahito-im-you-predator-reversal",
+      "title": "Mahito Became the Prey When Yuji Said I'm You",
+      "titles": [
+        "Mahito Became the Prey When Yuji Said I'm You"
+      ],
+      "long": null,
+      "animated": false,
+      "episodes": [],
+      "format": "shorts",
+      "series": "Jujutsu Kaisen",
+      "shorts": [
+        "H157lPwDvO0"
+      ],
+      "images": [
+        {
+          "id": "official:https://static.wikia.nocookie.net/jujutsu-kaisen/images/d/da/Binding_Vow_%28Anime%29.png/revision/latest?cb=20231211193225",
+          "poster": true,
+          "credit": "Jujutsu Kaisen official artwork via jujutsu-kaisen.fandom.com"
+        },
+        {
+          "id": "official:https://static.wikia.nocookie.net/jujutsu-kaisen/images/5/52/Slaughter_Demon_%28Anime%29.png/revision/latest?cb=20201017023049",
+          "poster": true,
+          "credit": "Jujutsu Kaisen official artwork via jujutsu-kaisen.fandom.com"
+        },
+        {
+          "id": "official:https://static.wikia.nocookie.net/jujutsu-kaisen/images/7/7e/Yuji%27s_Cursed_Energy_%28Anime%29.png/revision/latest?cb=20210220055114",
+          "poster": true,
+          "credit": "Jujutsu Kaisen official artwork via jujutsu-kaisen.fandom.com"
         }
       ]
     }
